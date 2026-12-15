@@ -4,7 +4,7 @@
  * fields", and the workflow uses the VIN one to apply a decode before the
  * person sees the proposal.
  */
-import type { BookRecord, PsaRecord } from '@/lib/run-events';
+import type { BookRecord, PsaRecord, VinRecord } from '@/lib/run-events';
 
 /** "MICKEY MANTLE" to "Mickey Mantle"; text that isn't all capitals is left alone. */
 export function titleCase(s: string | null): string | null {
@@ -37,4 +37,26 @@ export function psaFields(r: PsaRecord): Record<string, unknown> {
     gradingService: 'PSA',
     certificationNumber: r.certNumber,
   });
+}
+
+/** NHTSA's decode of a VIN, in Vaultry's vehicle fields. The decode wins over what the model read. */
+export function vinFields(r: VinRecord): Record<string, unknown> {
+  return nonEmpty({
+    vin: r.vin,
+    year: r.year,
+    make: titleCase(r.make),
+    model: r.model,
+    engine: r.engine,
+    bodyStyle: r.bodyStyle,
+    drivetrain: r.drivetrain,
+    transmission: r.transmission,
+  });
+}
+
+/**
+ * A proposal with a record's fields laid over it. Those fields came from the
+ * record, not the model's knowledge, so they leave `inferred`.
+ */
+export function applyRecord<P extends { inferred: string[] }>(proposal: P, fields: Record<string, unknown>): P {
+  return { ...proposal, ...fields, inferred: proposal.inferred.filter((k) => !(k in fields)) };
 }

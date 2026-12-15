@@ -8,6 +8,7 @@ export const COLLECTION_TYPE: Record<SupportedKind, string> = {
   book: 'books',
   stamp: 'stamps',
   bullion: 'bullion',
+  vehicle: 'vehicles',
 };
 
 const DESCRIPTION: Record<SupportedKind, string> = {
@@ -17,6 +18,7 @@ const DESCRIPTION: Record<SupportedKind, string> = {
   book: 'Added by Snap from a photo of the book.',
   stamp: 'Added by Snap from a photo of the stamp.',
   bullion: 'Added by Snap from a photo of the bar or round.',
+  vehicle: 'Added by Snap from a photo of the vehicle or its VIN.',
 };
 
 /**

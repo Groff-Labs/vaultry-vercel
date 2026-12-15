@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { withBase } from '@/lib/base-path';
 import { useEffect, useMemo, useState } from 'react';
-import { bookFields, psaFields } from '@/lib/records';
+import { bookFields, psaFields, vinFields } from '@/lib/records';
 import { STAGES, type RunEvent, type Stage } from '@/lib/run-events';
 import type { SupportedKind } from '@/lib/schemas';
 
@@ -77,6 +77,15 @@ const FIELD_LABELS: Record<string, string> = {
   mint: 'Refiner or mint',
   assayer: 'Assayer',
   assayNumber: 'Serial or assay number',
+  vin: 'VIN',
+  make: 'Make',
+  model: 'Model',
+  bodyStyle: 'Body style',
+  engine: 'Engine',
+  drivetrain: 'Drivetrain',
+  transmission: 'Transmission',
+  exteriorColor: 'Exterior color',
+  mileage: 'Mileage',
 };
 
 /** Field groups, in display order. Fields not listed fall into the first group. */
@@ -108,9 +117,14 @@ const GROUPS: Record<SupportedKind, Array<{ title: string; fields: string[] }>> 
     { title: 'What it is', fields: ['name', 'metalType', 'form', 'weight', 'weightUnit', 'purity', 'mint', 'year'] },
     { title: 'Provenance', fields: ['assayer', 'assayNumber'] },
   ],
+  vehicle: [
+    { title: 'What it is', fields: ['name', 'year', 'make', 'model', 'vin', 'bodyStyle'] },
+    { title: 'Mechanical', fields: ['engine', 'drivetrain', 'transmission'] },
+    { title: 'Details', fields: ['exteriorColor', 'mileage'] },
+  ],
 };
 /** Numeric fields and what a person may type into each. Kept as text while typing, parsed on save. */
-const NUMBER_FIELDS: Record<string, RegExp> = { year: /^\d{1,4}$/, weight: /^\d{1,6}(\.\d{1,4})?$/ };
+const NUMBER_FIELDS: Record<string, RegExp> = { year: /^\d{1,4}$/, weight: /^\d{1,6}(\.\d{1,4})?$/, mileage: /^\d{1,7}$/ };
 const BOOLEAN_FIELDS = new Set(['autograph', 'memorabilia', 'isKeyIssue', 'isSigned', 'isFirstEdition']);
 /** Kinds whose catalog match can supply a cover image. */
 const COVER_KINDS = new Set<SupportedKind>(['trading_card', 'comic_book']);
@@ -143,6 +157,14 @@ function catalogRecord(events: Event[]): CatalogRecord | null {
         applied: false,
       };
     }
+    if (e.type === 'vin_record') {
+      return {
+        heading: `NHTSA's decode of VIN ${e.record.vin}`,
+        fields: vinFields(e.record),
+        note: `Already applied to the fields below: the decode is the source of truth for what it returns. Edit anything after.${e.record.notes ? ` NHTSA notes: ${e.record.notes}` : ''}`,
+        applied: true,
+      };
+    }
     if (e.type === 'psa_record') {
       return {
         heading: `PSA's record for cert ${e.record.certNumber}`,
@@ -155,7 +177,7 @@ function catalogRecord(events: Event[]): CatalogRecord | null {
   return null;
 }
 /** What Snap catalogs, for the "not supported" sentence. */
-const SUPPORTED_LIST = 'coins, trading cards, comics, books, stamps and bullion';
+const SUPPORTED_LIST = 'coins, trading cards, comics, books, stamps, bullion and vehicles';
 
 /** Follow the run's event stream, reconnecting from the last event after a drop. */
 function useRunEvents(runId: string) {

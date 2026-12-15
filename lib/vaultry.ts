@@ -13,7 +13,7 @@ import { getVercelOidcToken } from '@vercel/oidc';
 import { FatalError, RetryableError } from 'workflow';
 import { log } from '@/lib/log';
 import { recordVaultryCall } from '@/lib/metrics';
-import type { BookRecord, CardCandidate, ComicCandidate, PsaRecord } from '@/lib/run-events';
+import type { BookRecord, CardCandidate, ComicCandidate, PsaRecord, VinRecord } from '@/lib/run-events';
 
 const AUDIENCE = process.env.VAULTRY_INTAKE_AUDIENCE ?? 'vaultry-intake';
 
@@ -110,4 +110,7 @@ export const vaultry = {
    * lookup failure and keeps what the model read from the slab label.
    */
   lookupPsa: (cert: string) => call<PsaRecord>(`/lookups/psa/${encodeURIComponent(cert)}`),
+
+  /** NHTSA's decode of a VIN; Vaultry answers 404 when NHTSA decodes nothing. */
+  lookupVin: (vin: string) => call<VinRecord>(`/lookups/vin/${encodeURIComponent(vin)}`),
 };

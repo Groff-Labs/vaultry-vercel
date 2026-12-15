@@ -1,6 +1,6 @@
 import { generateText, Output } from 'ai';
 import type { z } from 'zod';
-import { BookProposalSchema, CardProposalSchema, CoinProposalSchema, ComicProposalSchema, BullionProposalSchema, ITEM_KINDS, StampProposalSchema, type ItemKind, type SupportedKind } from '@/lib/schemas';
+import { BookProposalSchema, CardProposalSchema, CoinProposalSchema, ComicProposalSchema, BullionProposalSchema, ITEM_KINDS, StampProposalSchema, VehicleProposalSchema, type ItemKind, type SupportedKind } from '@/lib/schemas';
 import { MODELS, gatewayOptions } from './models';
 
 export interface Photo {
@@ -50,6 +50,7 @@ const CLASSIFY_PROMPT = [
   '- book',
   '- stamp: a postage stamp, loose or on a cover',
   '- bullion: a bar, round or ingot of precious metal with no face value, often stamped with weight and fineness or sealed in an assay card',
+  '- vehicle: a car, truck or motorcycle, or its VIN plate, dashboard VIN tag or door-jamb sticker',
   '- other: anything else',
 ].join('\n');
 
@@ -111,6 +112,9 @@ export const extractStamp = (photo: Photo, tenant?: string) =>
 export const extractBullion = (photo: Photo, tenant?: string) =>
   extract(BullionProposalSchema, 'Propose catalog fields for this bar, round or ingot of precious metal. Read the metal, weight, unit, fineness and refiner from the piece or its assay card exactly as stamped; list in `inferred` every field you did not read in the photo.', photo, tenant);
 
+export const extractVehicle = (photo: Photo, tenant?: string) =>
+  extract(VehicleProposalSchema, 'Propose catalog fields for this vehicle. Read the VIN exactly as printed if a VIN plate, tag or sticker is visible, and any make, model, year or paint code printed with it; list in `inferred` every field you did not read in the photo.', photo, tenant);
+
 /** The extract call for each kind Snap catalogs. The workflow, the evals and scripts all use this one map. */
 export const EXTRACT_BY_KIND = {
   coin: extractCoin,
@@ -119,4 +123,5 @@ export const EXTRACT_BY_KIND = {
   book: extractBook,
   stamp: extractStamp,
   bullion: extractBullion,
+  vehicle: extractVehicle,
 } as const satisfies Record<SupportedKind, (photo: Photo, tenant?: string) => Promise<unknown>>;
