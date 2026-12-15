@@ -1,5 +1,5 @@
 const STEPS = [
-  { title: 'Photo', body: 'One coin, card, comic or book, taken with your phone or chosen from a file.' },
+  { title: 'Photo', body: "One item, or a vehicle's VIN plate, taken with your phone or chosen from a file." },
   { title: 'AI proposes', body: 'A vision model reads the item and suggests the catalog fields.' },
   { title: 'You check', body: 'Edit anything that looks wrong. Fields it guessed are marked.' },
   { title: 'Saved to Vaultry', body: 'Only when you press Save, with your photo attached.' },

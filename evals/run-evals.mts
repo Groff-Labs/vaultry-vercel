@@ -18,7 +18,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gateway } from 'ai';
-import { classifyPhoto, extractBook, extractCard, extractCoin, extractComic, type CallInfo } from '@/lib/ai/vision';
+import { EXTRACT_BY_KIND, classifyPhoto, type CallInfo } from '@/lib/ai/vision';
 import { MODELS } from '@/lib/ai/models';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -32,9 +32,9 @@ type Rule =
   | { range: [number, number] }
   | { null: true };
 
-const EXTRACT = { coin: extractCoin, trading_card: extractCard, comic_book: extractComic, book: extractBook } as const;
+const EXTRACT = EXTRACT_BY_KIND;
 /** The per-field key prefix in the summary. */
-const PREFIX = { coin: 'coin', trading_card: 'card', comic_book: 'comic', book: 'book' } as const;
+const PREFIX = { coin: 'coin', trading_card: 'card', comic_book: 'comic', book: 'book', stamp: 'stamp', bullion: 'bullion', vehicle: 'vehicle' } as const satisfies Record<keyof typeof EXTRACT, string>;
 
 interface Label {
   kind: keyof typeof EXTRACT;

@@ -11,6 +11,8 @@ const SAMPLES = [
   { file: 'card-t206-willie-keeler.jpg', label: 'T206 Willie Keeler card' },
   { file: 'comic-whiz-comics-2.jpg', label: 'Whiz Comics #2 (1940)' },
   { file: 'book-huckleberry-finn-1885.jpg', label: 'Huckleberry Finn (1885)' },
+  { file: 'stamp-1918-inverted-jenny.jpg', label: 'Inverted Jenny stamp (1918)' },
+  { file: 'bullion-johnson-matthey-500g-silver.jpg', label: 'Johnson Matthey 500 g silver bar' },
 ];
 
 const LONG_EDGE = 1600;
@@ -116,7 +118,7 @@ export function Uploader() {
             <span className="block h-full bg-primary transition-all" style={{ width: `${phase.percent}%` }} />
           </span>
         ) : (
-          <span className="text-sm text-text-secondary">One coin, card, comic or book, front or cover facing the camera. JPEG, PNG or WebP.</span>
+          <span className="text-sm text-text-secondary">One item, its front, cover, label or VIN plate facing the camera. JPEG, PNG or WebP.</span>
         )}
         <input
           type="file"
@@ -124,7 +126,7 @@ export function Uploader() {
           capture="environment"
           className="sr-only"
           disabled={busy}
-          aria-label="Photo of a coin, a trading card, a comic or a book"
+          aria-label="Photo of the item to add"
           onChange={(e) => {
             const f = e.target.files?.[0];
             if (f) void begin(f);

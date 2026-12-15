@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { withBase } from '@/lib/base-path';
 import { useEffect, useMemo, useState } from 'react';
-import { STAGES, type BookRecord, type RunEvent, type Stage } from '@/lib/run-events';
+import { bookFields, psaFields, vinFields } from '@/lib/records';
+import { STAGES, type RunEvent, type Stage } from '@/lib/run-events';
 import type { SupportedKind } from '@/lib/schemas';
 
 type Event = RunEvent & { at: string };
@@ -62,6 +63,29 @@ const FIELD_LABELS: Record<string, string> = {
   isSigned: 'Signed',
   genre: 'Genre',
   isFirstEdition: 'First edition',
+  country: 'Country',
+  color: 'Color',
+  scottNumber: 'Scott number',
+  perforation: 'Perforation',
+  printMethod: 'Print method',
+  watermark: 'Watermark',
+  metalType: 'Metal',
+  form: 'Form',
+  purity: 'Fineness',
+  weight: 'Weight',
+  weightUnit: 'Unit (oz, g or kg)',
+  mint: 'Refiner or mint',
+  assayer: 'Assayer',
+  assayNumber: 'Serial or assay number',
+  vin: 'VIN',
+  make: 'Make',
+  model: 'Model',
+  bodyStyle: 'Body style',
+  engine: 'Engine',
+  drivetrain: 'Drivetrain',
+  transmission: 'Transmission',
+  exteriorColor: 'Exterior color',
+  mileage: 'Mileage',
 };
 
 /** Field groups, in display order. Fields not listed fall into the first group. */
@@ -84,8 +108,23 @@ const GROUPS: Record<SupportedKind, Array<{ title: string; fields: string[] }>> 
     { title: 'What it is', fields: ['name', 'title', 'author', 'publisher', 'year', 'isbn', 'edition', 'printing', 'binding', 'language', 'genre'] },
     { title: 'Features', fields: ['isFirstEdition', 'dustJacket', 'isSigned'] },
   ],
+  stamp: [
+    { title: 'What it is', fields: ['name', 'country', 'year', 'denomination', 'color', 'scottNumber'] },
+    { title: 'Production', fields: ['perforation', 'printMethod', 'watermark'] },
+    { title: 'Condition', fields: ['grade', 'certificationService', 'certificationNumber'] },
+  ],
+  bullion: [
+    { title: 'What it is', fields: ['name', 'metalType', 'form', 'weight', 'weightUnit', 'purity', 'mint', 'year'] },
+    { title: 'Provenance', fields: ['assayer', 'assayNumber'] },
+  ],
+  vehicle: [
+    { title: 'What it is', fields: ['name', 'year', 'make', 'model', 'vin', 'bodyStyle'] },
+    { title: 'Mechanical', fields: ['engine', 'drivetrain', 'transmission'] },
+    { title: 'Details', fields: ['exteriorColor', 'mileage'] },
+  ],
 };
-const NUMBER_FIELDS = new Set(['year']);
+/** Numeric fields and what a person may type into each. Kept as text while typing, parsed on save. */
+const NUMBER_FIELDS: Record<string, RegExp> = { year: /^\d{1,4}$/, weight: /^\d{1,6}(\.\d{1,4})?$/, mileage: /^\d{1,7}$/ };
 const BOOLEAN_FIELDS = new Set(['autograph', 'memorabilia', 'isKeyIssue', 'isSigned', 'isFirstEdition']);
 /** Kinds whose catalog match can supply a cover image. */
 const COVER_KINDS = new Set<SupportedKind>(['trading_card', 'comic_book']);
@@ -98,6 +137,47 @@ interface Pick {
   imageUrl: string | null;
 }
 const HIDDEN_FIELDS = new Set(['kind']);
+
+/** A catalog record from one of Vaultry's lookups, as the confirm form shows it. */
+interface CatalogRecord {
+  heading: string;
+  fields: Record<string, unknown>;
+  note: string;
+  /** True when the run already applied it (a VIN decode); no button then. */
+  applied: boolean;
+}
+
+function catalogRecord(events: Event[]): CatalogRecord | null {
+  for (const e of events) {
+    if (e.type === 'book_record') {
+      return {
+        heading: "Vaultry's ISBN lookup found this record",
+        fields: bookFields(e.record),
+        note: `From ${e.record.source === 'openlibrary' ? 'Open Library' : 'Google Books'}. Edit anything after.`,
+        applied: false,
+      };
+    }
+    if (e.type === 'vin_record') {
+      return {
+        heading: `NHTSA's decode of VIN ${e.record.vin}`,
+        fields: vinFields(e.record),
+        note: `Already applied to the fields below: the decode is the source of truth for what it returns. Edit anything after.${e.record.notes ? ` NHTSA notes: ${e.record.notes}` : ''}`,
+        applied: true,
+      };
+    }
+    if (e.type === 'psa_record') {
+      return {
+        heading: `PSA's record for cert ${e.record.certNumber}`,
+        fields: psaFields(e.record),
+        note: "From PSA, through Vaultry's PSA lookup. Edit anything after.",
+        applied: false,
+      };
+    }
+  }
+  return null;
+}
+/** What Snap catalogs, for the "not supported" sentence. */
+const SUPPORTED_LIST = 'coins, trading cards, comics, books, stamps, bullion and vehicles';
 
 /** Follow the run's event stream, reconnecting from the last event after a drop. */
 function useRunEvents(runId: string) {
@@ -155,7 +235,7 @@ const SETTLED: Record<DoneEvent['outcome'], { status: StageStatus; detail: strin
   created: null,
   discarded: { status: 'skipped', detail: 'Discarded' },
   expired: { status: 'skipped', detail: 'No check within 24 hours' },
-  not_supported: { status: 'skipped', detail: 'Not a coin, a trading card, a comic or a book' },
+  not_supported: { status: 'skipped', detail: 'Not something Snap catalogs yet' },
   failed: { status: 'failed', detail: 'Stopped' },
 };
 
@@ -189,7 +269,7 @@ export function RunView({ runId, photo }: { runId: string; photo: string | null 
   const proposal = events.find((e): e is ProposalEvent => e.type === 'proposal');
   const cards = events.find((e): e is Extract<Event, { type: 'candidates' }> => e.type === 'candidates');
   const comics = events.find((e): e is Extract<Event, { type: 'comic_candidates' }> => e.type === 'comic_candidates');
-  const bookRecord = events.find((e): e is Extract<Event, { type: 'book_record' }> => e.type === 'book_record')?.record ?? null;
+  const record = catalogRecord(events);
   const picks: Pick[] = cards
     ? cards.cards.map((c) => ({ id: c.cardId, name: c.name, detail: [c.setName, c.number, c.year].filter(Boolean).join(' · '), imageUrl: c.imageUrl }))
     : comics
@@ -240,7 +320,7 @@ export function RunView({ runId, photo }: { runId: string; photo: string | null 
       {/* Once the run ends, the result leads on small screens instead of sitting under the progress list. */}
       <section className={`space-y-6 ${done ? 'order-first md:order-none' : ''}`}>
         {done ? <DoneBanner done={done} /> : null}
-        {proposal && waiting && !done ? <ConfirmForm runId={runId} proposal={proposal} picks={picks} bookRecord={bookRecord} /> : null}
+        {proposal && waiting && !done ? <ConfirmForm runId={runId} proposal={proposal} picks={picks} record={record} /> : null}
         {!proposal && !done ? (
           <Panel>
             <p className="font-medium">Reading your photo</p>
@@ -356,7 +436,7 @@ function doneSentence(done: DoneEvent): string {
     case 'created':
       return `${done.item?.name ?? 'The item'} is saved in Vaultry.`;
     case 'not_supported':
-      return "This photo doesn't look like a coin, a trading card, a comic or a book, so nothing was saved. Snap handles those four for now.";
+      return `This photo doesn't look like something Snap catalogs yet, so nothing was saved. Snap handles ${SUPPORTED_LIST}.`;
     case 'discarded':
       return 'Discarded. Nothing was saved to Vaultry.';
     case 'expired':
@@ -408,8 +488,10 @@ function DoneBanner({ done }: { done: DoneEvent }) {
   );
 }
 
-function ConfirmForm({ runId, proposal, picks, bookRecord }: { runId: string; proposal: ProposalEvent; picks: Pick[]; bookRecord: BookRecord | null }) {
+function ConfirmForm({ runId, proposal, picks, record }: { runId: string; proposal: ProposalEvent; picks: Pick[]; record: CatalogRecord | null }) {
   const [values, setValues] = useState<Record<string, unknown>>(proposal.fields);
+  // What a person has typed into a number field, so a half-typed "1." stays visible while values keeps the last valid number.
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [cover, setCover] = useState<string | null>(null);
   const [sending, setSending] = useState<'save' | 'discard' | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -444,18 +526,16 @@ function ConfirmForm({ runId, proposal, picks, bookRecord }: { runId: string; pr
 
   function setField(key: string, raw: string, previous: unknown) {
     const trimmed = raw.trim();
-    const next = trimmed === '' ? null : NUMBER_FIELDS.has(key) ? (/^\d{1,4}$/.test(trimmed) ? Number(trimmed) : previous) : raw;
+    const pattern = NUMBER_FIELDS[key];
+    if (pattern) setDrafts((d) => ({ ...d, [key]: raw }));
+    const next = trimmed === '' ? null : pattern ? (pattern.test(trimmed) ? Number(trimmed) : previous) : raw;
     setValues((v) => ({ ...v, [key]: next }));
   }
 
-  /** Copy the ISBN record's non-empty fields over the AI's. */
-  function applyBookRecord(record: BookRecord) {
-    const fromRecord = Object.fromEntries(
-      (['title', 'author', 'publisher', 'year', 'language', 'binding'] as const)
-        .map((k) => [k, record[k]] as const)
-        .filter(([, v]) => v !== null && v !== ''),
-    );
+  /** Copy a catalog record's fields over the AI's, and clear their check badges. */
+  function applyFields(fromRecord: Record<string, unknown>) {
     setValues((v) => ({ ...v, ...fromRecord }));
+    setDrafts((d) => Object.fromEntries(Object.entries(d).filter(([k]) => !(k in fromRecord))));
     setInferred((prev) => new Set([...prev].filter((k) => !(k in fromRecord))));
   }
 
@@ -503,29 +583,29 @@ function ConfirmForm({ runId, proposal, picks, bookRecord }: { runId: string; pr
         </fieldset>
       ) : null}
 
-      {bookRecord ? (
-        <section aria-labelledby="book-record-heading" className="space-y-3 rounded-lg border border-border bg-bg-secondary p-5">
-          <h2 id="book-record-heading" className="text-sm font-semibold text-text-primary">
-            Vaultry&apos;s ISBN lookup found this record
+      {record ? (
+        <section aria-labelledby="record-heading" className="space-y-3 rounded-lg border border-border bg-bg-secondary p-5">
+          <h2 id="record-heading" className="text-sm font-semibold text-text-primary">
+            {record.heading}
           </h2>
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-            {(['title', 'author', 'publisher', 'year', 'binding', 'language'] as const)
-              .filter((k) => bookRecord[k] !== null && bookRecord[k] !== '')
-              .map((k) => (
-                <div key={k} className="contents">
-                  <dt className="text-text-secondary">{FIELD_LABELS[k]}</dt>
-                  <dd className="text-text-primary">{String(bookRecord[k])}</dd>
-                </div>
-              ))}
+            {Object.entries(record.fields).map(([k, v]) => (
+              <div key={k} className="contents">
+                <dt className="text-text-secondary">{FIELD_LABELS[k] ?? k}</dt>
+                <dd className="text-text-primary">{String(v)}</dd>
+              </div>
+            ))}
           </dl>
-          <button
-            type="button"
-            onClick={() => applyBookRecord(bookRecord)}
-            className="rounded-lg border border-border bg-bg-primary px-4 py-2 text-sm font-medium text-text-primary transition-colors hover:bg-bg-tertiary"
-          >
-            Use these fields
-          </button>
-          <p className="text-xs text-text-muted">From {bookRecord.source === 'openlibrary' ? 'Open Library' : 'Google Books'}. Edit anything after.</p>
+          {record.applied ? null : (
+            <button
+              type="button"
+              onClick={() => applyFields(record.fields)}
+              className="rounded-lg border border-border bg-bg-primary px-4 py-2 text-sm font-medium text-text-primary transition-colors hover:bg-bg-tertiary"
+            >
+              Use these fields
+            </button>
+          )}
+          <p className="text-xs text-text-muted">{record.note}</p>
         </section>
       ) : null}
 
@@ -533,8 +613,8 @@ function ConfirmForm({ runId, proposal, picks, bookRecord }: { runId: string; pr
         group.fields.length === 0 ? null : (
           <fieldset key={group.title} className="space-y-3 rounded-lg border border-border bg-bg-secondary p-5">
             <legend className="px-1 text-sm font-semibold text-text-primary">{group.title}</legend>
-            {group.title === 'Condition' && proposal.kind === 'coin' ? (
-              <p className="text-xs text-text-secondary">A grade from a photo is an estimate. Confirm it against the coin or its slab.</p>
+            {group.title === 'Condition' && (proposal.kind === 'coin' || proposal.kind === 'stamp') ? (
+              <p className="text-xs text-text-secondary">A grade from a photo is an estimate. Confirm it against the item or its certificate.</p>
             ) : null}
             <div className="grid gap-4 sm:grid-cols-2">
               {group.fields.map((key) => {
@@ -556,8 +636,8 @@ function ConfirmForm({ runId, proposal, picks, bookRecord }: { runId: string; pr
                     </label>
                     <input
                       id={id}
-                      value={value == null ? '' : String(value)}
-                      inputMode={NUMBER_FIELDS.has(key) ? 'numeric' : undefined}
+                      value={key in drafts ? drafts[key] : value == null ? '' : String(value)}
+                      inputMode={key === 'weight' ? 'decimal' : NUMBER_FIELDS[key] ? 'numeric' : undefined}
                       placeholder="Unknown"
                       onChange={(e) => setField(key, e.target.value, value)}
                       className="w-full rounded-lg border border-border bg-bg-primary px-3 py-2 text-sm text-text-primary placeholder:text-text-muted focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"

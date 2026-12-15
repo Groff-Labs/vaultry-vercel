@@ -9,7 +9,7 @@ export default function Home() {
       <div className="space-y-3">
         <h1 className="text-3xl font-semibold tracking-tight">Add an item from a photo</h1>
         <p className="max-w-2xl text-text-secondary">
-          Photograph a coin, a trading card, a comic book or a book. Snap proposes the catalog fields, you check and edit them, and only then is the item saved to the
+          Photograph a coin, a trading card (raw or graded), a comic, a book, a stamp, a bullion bar or a vehicle&apos;s VIN plate. Snap proposes the catalog fields, you check and edit them, and only then is the item saved to the
           Vaultry demo collection, with your photo.
         </p>
       </div>

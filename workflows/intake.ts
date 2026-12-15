@@ -11,13 +11,16 @@
 import { gateway } from 'ai';
 import { get } from '@vercel/blob';
 import { FatalError, RetryableError, defineHook, getStepMetadata, getWorkflowMetadata, getWritable, sleep } from 'workflow';
-import { classifyPhoto, extractBook, extractCard, extractCoin, extractComic, type CallInfo, type Photo } from '@/lib/ai/vision';
+import { EXTRACT_BY_KIND, classifyPhoto, type CallInfo, type Photo } from '@/lib/ai/vision';
 import { emit } from '@/lib/emit';
 import { plausibleIsbn } from '@/lib/isbn';
+import { plausiblePsaCert } from '@/lib/psa';
+import { applyRecord, vinFields } from '@/lib/records';
+import { plausibleVin } from '@/lib/vin';
 import { log } from '@/lib/log';
 import { recordModelCall, recordModelCost, recordRun } from '@/lib/metrics';
 import type { RunEvent, Stage } from '@/lib/run-events';
-import type { BookProposal, CardProposal, CoinProposal, ComicProposal, SupportedKind } from '@/lib/schemas';
+import type { BookProposal, CardProposal, CoinProposal, ComicProposal, StampProposal, BullionProposal, VehicleProposal, SupportedKind } from '@/lib/schemas';
 import { ConfirmSchema } from '@/lib/schemas/confirm';
 import { vaultry, vaultryUrl } from '@/lib/vaultry';
 import { COLLECTION_TYPE, toVaultryItem } from '@/lib/vaultry-mapping';
@@ -67,7 +70,7 @@ async function runIntake(input: IntakeInput, at: { stage: Stage }) {
   const extracted = await extractStep(input, kind);
   at.stage = 'enrich';
   // Pricing and the catalog lookup don't depend on each other.
-  const [matches] = await Promise.all([
+  const [enriched] = await Promise.all([
     enrichStep(kind, extracted.proposal),
     costStep([
       { step: 'classify', ...classified.call },
@@ -75,10 +78,14 @@ async function runIntake(input: IntakeInput, at: { stage: Stage }) {
     ]),
   ]);
 
+  // A record the run trusts over the model (a VIN decode) is applied before
+  // the person sees the fields; other records are offered on the form.
+  const proposal = enriched.applied ? applyRecord(extracted.proposal, enriched.applied) : extracted.proposal;
+
   at.stage = 'confirm';
   const token = await newConfirmToken();
   const hook = confirmHook.create({ token });
-  await askForConfirmation(kind, extracted.proposal, token, matches);
+  await askForConfirmation(kind, proposal, token, enriched.matches, enriched.source);
 
   const decision = await Promise.race([hook, sleep(CONFIRM_WINDOW).then(() => null)]);
   if (!decision) {
@@ -117,24 +124,27 @@ async function classifyStep(input: IntakeInput) {
   return { kind, call };
 }
 
+const NOT_SUPPORTED = 'Not something Snap catalogs yet';
+
 const KIND_LABEL: Record<SupportedKind | 'other', string> = {
   coin: 'A coin',
   trading_card: 'A trading card',
   comic_book: 'A comic book',
   book: 'A book',
-  other: 'Not a coin, a trading card, a comic or a book',
+  stamp: 'A stamp',
+  bullion: 'A bar or round of precious metal',
+  vehicle: 'A vehicle',
+  other: NOT_SUPPORTED,
 };
 
-type Proposal = CoinProposal | CardProposal | ComicProposal | BookProposal;
-
-const EXTRACT = { coin: extractCoin, trading_card: extractCard, comic_book: extractComic, book: extractBook } as const;
+type Proposal = CoinProposal | CardProposal | ComicProposal | BookProposal | StampProposal | BullionProposal | VehicleProposal;
 
 async function extractStep(input: IntakeInput, kind: SupportedKind) {
   'use step';
   const { attempt } = getStepMetadata();
   await emit({ type: 'stage', stage: 'extract', status: attempt > 1 ? 'retrying' : 'running' });
   const photo = await loadPhoto(input.photoPathname, input.contentType);
-  const { proposal, call } = await EXTRACT[kind](photo, input.tenant);
+  const { proposal, call } = await EXTRACT_BY_KIND[kind](photo, input.tenant);
   const fellBack = call.servedModel !== call.requestedModel;
   recordModelCall('extract', call);
   log.info('snap.extracted', { kind, model: call.servedModel, fallback: fellBack, ms: call.ms, attempt, inferredFields: proposal.inferred.length });
@@ -148,19 +158,32 @@ async function extractStep(input: IntakeInput, kind: SupportedKind) {
 }
 
 /**
- * Catalog matches from Vaultry's own lookups: Scryfall or Pokemon TCG for
- * game cards, Comic Vine for comics, the ISBN lookup for books that show one.
- * Optional: a failure skips it. Returns how many matches the page shows.
+ * Catalog matches from Vaultry's own lookups: PSA for a card in a PSA slab,
+ * Scryfall or Pokemon TCG for other game cards, Comic Vine for comics, the
+ * ISBN lookup for books that show one, NHTSA's decode for a readable VIN.
+ * Optional: a failure skips it. Returns how many matches the page shows, and
+ * any fields the run applies itself (a VIN decode).
  */
-async function enrichStep(kind: SupportedKind, proposal: Proposal): Promise<number> {
+async function enrichStep(kind: SupportedKind, proposal: Proposal): Promise<{ matches: number; source?: string; applied?: Record<string, unknown> }> {
   'use step';
   const skip = async (detail: string) => {
     await emit({ type: 'stage', stage: 'enrich', status: 'skipped', detail });
-    return 0;
+    return { matches: 0 };
   };
+  let applied: Record<string, unknown> | undefined;
   let lookup: { source: string; run: () => Promise<number> };
-  if (kind === 'trading_card') {
-    const card = proposal as CardProposal;
+  const card = kind === 'trading_card' ? (proposal as CardProposal) : null;
+  const psaCert = card ? plausiblePsaCert(card.gradingService, card.certificationNumber) : null;
+  if (card && psaCert) {
+    // A slab's cert number names exactly one card: PSA's record beats a name search.
+    lookup = {
+      source: 'psa',
+      run: async () => {
+        await emit({ type: 'psa_record', record: await vaultry.lookupPsa(psaCert) });
+        return 1;
+      },
+    };
+  } else if (card) {
     const source = card.kind === 'magic' ? 'scryfall' : card.kind === 'pokemon' ? 'pokemon-tcg' : null;
     if (!source) return skip('No catalog lookup for sports cards');
     lookup = {
@@ -193,24 +216,68 @@ async function enrichStep(kind: SupportedKind, proposal: Proposal): Promise<numb
         return 1;
       },
     };
+  } else if (kind === 'vehicle') {
+    const vin = plausibleVin((proposal as VehicleProposal).vin);
+    if (!vin) return skip('No complete VIN in the photo to decode');
+    lookup = {
+      source: 'vin',
+      run: async () => {
+        const record = await vaultry.lookupVin(vin);
+        // NHTSA's decode is the source of truth for what it returns.
+        applied = vinFields(record);
+        await emit({ type: 'vin_record', record });
+        return 1;
+      },
+    };
   } else {
-    return skip('No catalog lookup for coins');
+    return skip(NO_LOOKUP[kind] ?? 'No catalog lookup for this kind');
   }
 
   await emit({ type: 'stage', stage: 'enrich', status: 'running' });
   try {
     const n = await lookup.run();
-    await emit({ type: 'stage', stage: 'enrich', status: 'done', detail: `${n} ${n === 1 ? 'match' : 'matches'} from Vaultry's ${SOURCE_LABEL[lookup.source] ?? lookup.source} lookup` });
-    return n;
+    const detail = lookup.source === 'vin'
+      ? 'Decoded by NHTSA through Vaultry; applied to the fields'
+      : `${n} ${n === 1 ? 'match' : 'matches'} from Vaultry's ${SOURCE_LABEL[lookup.source] ?? lookup.source} lookup`;
+    await emit({ type: 'stage', stage: 'enrich', status: 'done', detail });
+    return { matches: n, source: lookup.source, applied };
   } catch (err) {
     // Enrichment helps but isn't needed to save the item.
-    log.warn('snap.enrich_skipped', { source: lookup.source, error: err instanceof Error ? err.name : 'unknown' });
-    return skip(`Lookup unavailable: ${err instanceof Error ? err.message : 'error'}`);
+    const status = vaultryStatus(err);
+    log.warn('snap.enrich_skipped', { source: lookup.source, status, error: err instanceof Error ? err.name : 'unknown' });
+    return skip(skipNote(lookup.source, status, err));
   }
+}
+
+/** The HTTP status in a Vaultry error message ("Vaultry 503 on GET ..."), if any. */
+function vaultryStatus(err: unknown): number | null {
+  const m = err instanceof Error ? err.message.match(/^Vaultry (\d{3}) /) : null;
+  return m ? Number(m[1]) : null;
+}
+
+/** What the page says when a lookup didn't help. The fields the model read stay either way. */
+function skipNote(source: string, status: number | null, err: unknown): string {
+  if (source === 'psa') {
+    if (status === 503 || status === 403) return "PSA lookup isn't enabled for this demo; kept what was read from the slab label";
+    if (status === 404) return 'PSA has no record for that cert number; kept what was read from the slab label';
+    if (status === 429) return "PSA's daily lookup quota is used up; kept what was read from the slab label";
+    return 'PSA lookup unavailable; kept what was read from the slab label';
+  }
+  if (source === 'vin') {
+    if (status === 404) return "NHTSA couldn't decode that VIN; check it against the plate";
+    return 'VIN decode unavailable; kept what was read from the photo';
+  }
+  return `Lookup unavailable: ${err instanceof Error ? err.message : 'error'}`;
 }
 enrichStep.maxRetries = 0;
 
-const SOURCE_LABEL: Record<string, string> = { scryfall: 'Scryfall', 'pokemon-tcg': 'Pokemon TCG', 'comic-vine': 'Comic Vine', isbn: 'ISBN' };
+const NO_LOOKUP: Partial<Record<SupportedKind, string>> = {
+  coin: 'No catalog lookup for coins',
+  stamp: 'No catalog lookup for stamps',
+  bullion: 'No catalog lookup for bullion',
+};
+
+const SOURCE_LABEL: Record<string, string> = { scryfall: 'Scryfall', 'pokemon-tcg': 'Pokemon TCG', 'comic-vine': 'Comic Vine', isbn: 'ISBN', psa: 'PSA', vin: 'VIN' };
 
 /** What the model calls cost, from AI Gateway's own record of each generation. */
 async function costStep(calls: Array<CallInfo & { step: string }>) {
@@ -242,13 +309,17 @@ async function newConfirmToken(): Promise<string> {
   return crypto.randomUUID();
 }
 
-const PICK_PROMPT: Partial<Record<SupportedKind, string>> = {
-  trading_card: 'Check the fields and pick a matching card',
-  comic_book: 'Check the fields and pick a matching issue',
-  book: 'Check the fields against the catalog record',
+/** What the confirm stage asks, by the lookup that found something. */
+const PICK_PROMPT: Record<string, string> = {
+  scryfall: 'Check the fields and pick a matching card',
+  'pokemon-tcg': 'Check the fields and pick a matching card',
+  'comic-vine': 'Check the fields and pick a matching issue',
+  isbn: 'Check the fields against the catalog record',
+  psa: "Check the fields against PSA's record",
+  vin: 'Check the decoded fields against the vehicle',
 };
 
-async function askForConfirmation(kind: SupportedKind, proposal: Proposal, confirmToken: string, matchCount: number) {
+async function askForConfirmation(kind: SupportedKind, proposal: Proposal, confirmToken: string, matchCount: number, source?: string) {
   'use step';
   const { inferred, ...fields } = proposal;
   await emit({ type: 'proposal', kind, fields, inferred, confirmToken });
@@ -256,7 +327,7 @@ async function askForConfirmation(kind: SupportedKind, proposal: Proposal, confi
     type: 'stage',
     stage: 'confirm',
     status: 'waiting',
-    detail: matchCount > 0 && PICK_PROMPT[kind] ? PICK_PROMPT[kind] : 'Check the fields, edit any, then save',
+    detail: matchCount > 0 && source && PICK_PROMPT[source] ? PICK_PROMPT[source] : 'Check the fields, edit any, then save',
   });
 }
 

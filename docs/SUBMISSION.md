@@ -73,7 +73,7 @@ Two arrows cross the boundary, and Vaultry controls both. Going in, the person r
 | Choice | Why | Trade-off, and the alternative |
 |---|---|---|
 | **Workflow** for each photo's run | Every side effect is a step whose result is recorded, so a crash or redeploy resumes from the last finished step: no second paid model call, no second item. The run pauses on a hook while a person checks the fields, and waits up to 24 hours using no compute. | The alternative is a queue plus a state table plus a scheduler for the timeout, which Vaultry would have to build and operate. The cost: workflow code must be deterministic (all I/O in steps), and its streams can only be written from steps. |
-| **AI SDK structured output** (zod schemas) | Classify uses a closed choice (coin, card, comic, book, other); extract uses one schema per type whose field names match Vaultry's detail fields. Every field the photo may not show is nullable, and the model lists the fields it inferred rather than read, so the confirm screen can flag them. | AI SDK 7 also ships experimental Extractions; it has no boolean or enum field types, which card fields need, so the stable API won. |
+| **AI SDK structured output** (zod schemas) | Classify uses a closed choice (coin, card, comic, book, stamp, bullion, vehicle, other); extract uses one schema per type whose field names match Vaultry's detail fields. Every field the photo may not show is nullable, and the model lists the fields it inferred rather than read, so the confirm screen can flag them. | AI SDK 7 also ships experimental Extractions; it has no boolean or enum field types, which card fields need, so the stable API won. |
 | **AI Gateway** | One API for three models. Haiku classifies (cheap), Sonnet extracts (reads fine print), and Gemini 3.7 Flash is a different-provider fallback. Every call sets zero data retention and no prompt training, because collectors' photos can show their homes. The Gateway's own record of each generation gives the measured cost per item, and the tenant is passed as the Gateway `user` for spend attribution. | Zero data retention narrows the providers that can serve a request; if none qualifies, the request fails rather than routing elsewhere. |
 | **Private Blob, client upload** | The browser resizes the photo to 1600 px and uploads it straight to private storage with a short-lived token that only a signed-in session gets. The upload never passes through a function, so the 4.5 MB body limit doesn't apply; the run reads the photo back from Blob when it attaches it in Vaultry. | The alternative is a presigned S3 upload into Vaultry's bucket. That keeps photos in AWS (see the curveball notes) but needs a signing endpoint in Vaultry. |
 | **Vercel OIDC instead of a shared secret** | Vaultry's intake API verifies the token's signature against the Vercel team issuer, a custom audience (`vaultry-intake`, so a token minted for anything else can't be replayed), the Vercel team and project ids (ids, not slugs, which can be renamed or reclaimed) and the environment. No secret exists on either side to leak or rotate. | Trust depends on Vercel's issuer and keys being reachable; if they aren't, intake answers 401. |
@@ -85,13 +85,13 @@ Two arrows cross the boundary, and Vaultry controls both. Going in, the person r
 
 - **App:** https://app.vaultry.app/snap
 - **Snap login:** username `reviewer`; the password is sent separately.
-- **Vaultry login** (to see the item land): `vercel-interviewer`, with a password and a TOTP key sent separately. It is a member of a dedicated demo tenant that holds made-up coins, cards, comics and books only.
+- **Vaultry login** (to see the item land): `vercel-interviewer`, with a password and a TOTP key sent separately. It is a member of a dedicated demo tenant that holds made-up collectibles only.
 - **Code:** this repository. The Vaultry side is a private repository; its design is summarized below and in Vaultry's ADR-025.
 
 **Two-minute walkthrough:**
 
 1. Start in Vaultry: sign in as the reviewer and press **Add from photo** in the sidebar, which opens Snap at `/snap` on the same domain. (Or open Snap directly at the demo URL.) Sign in to Snap, then take a photo of a coin, a card, a comic or a book, or pick one of the four public-domain samples.
-2. Watch the run: *Identify the item*, *Read the details*, *Match Vaultry's catalog*. The match comes from Vaultry's own lookups through the intake API: Scryfall or Pokemon TCG for a Magic or Pokemon card, Comic Vine for a comic, and the ISBN lookup for a book whose photo shows an ISBN. Coins, sports cards and books without an ISBN skip it.
+2. Watch the run: *Identify the item*, *Read the details*, *Match Vaultry's catalog*. The match comes from Vaultry's own lookups through the intake API: Scryfall or Pokemon TCG for a Magic or Pokemon card, Comic Vine for a comic, the ISBN lookup for a book whose photo shows an ISBN, PSA's record for a card in a PSA slab, and NHTSA's decode for a readable VIN, which the run applies itself. Coins, stamps, bullion, raw sports cards and books without an ISBN skip it.
 3. Check the fields. Ones marked **check** came from collecting knowledge, not from the photo. Edit anything, then press **Save to Vaultry**. Nothing is written before this.
 4. Open the link to the item in Vaultry: it has your edits, your photo captioned "Added by Snap", and Snap as its creator.
 5. The cost panel shows each model call, which model answered (and whether the fallback was used), its latency and its measured cost.
@@ -106,7 +106,7 @@ Snap moves through five stages. Each has a gate to pass before the next, and eac
 | Stage | What happens | Gate to the next stage |
 |---|---|---|
 | **Preview** | Every pull request gets its own Vercel deployment. CI runs lint, typecheck, build, Semgrep, osv-scanner and gitleaks, and `main` requires all six to pass. | Checks green and a person has used the preview. |
-| **Validation** | A change to a prompt, schema or model re-runs the evals: 26 labeled public-domain photos, scored per field, across three models. The preview is exercised up to the confirm screen. | Accuracy and cost per item hold against the last run. |
+| **Validation** | A change to a prompt, schema or model re-runs the evals: 36 labeled public-domain or CC0 photos, scored per field, across three models. The preview is exercised up to the confirm screen. | Accuracy and cost per item hold against the last run. |
 | **Canary** | Two kinds. By deployment: Vercel Rolling Releases sends a share of traffic to the new deployment (for example 10%, then 50%) before the rest. By audience: the demo tenant today, then opt-in beta tenants, then one plan tier, through a Vaultry entitlement. | The failed-run and intake-error monitors stay quiet and AI spend stays inside the budget. |
 | **Cutover** | The rolling release completes and the entitlement turns on for every plan. | Done. |
 | **Rollback** | Three levers, each at a different layer (below). | |
@@ -134,6 +134,7 @@ Snap moves through five stages. Each has a gate to pass before the next, and eac
 | Business | Time to add an item | 30 s to 15 min by hand, including research | About 4 s from confirm to saved on a preview (including a simulated retry), plus the person's check; target under 30 s in all |
 | Business | Trials reaching activation | Kept private | Measure after launch; no number claimed |
 | Technical | Fields filled correctly | | 72 of 72 scored fields on 18 labeled public-domain photos with Sonnet 5.5, and the same with the Gemini fallback; Haiku 91.7%. A smoke test on museum photos, not a benchmark (below) |
+| Technical | Fields filled correctly, stamps and bullion | | 50 of 50 on 10 public-domain or CC0 photos, with all three models. Graded cards and vehicles have no photo evals: no license-clear photo of a PSA slab or a VIN plate exists to publish |
 | Technical | AI cost per item | | Measured $0.0079 to $0.0089 (classify about $0.0004, extract $0.0075 to $0.0084); target under $0.02 |
 | Technical | Latency | | Classify 1.3 to 2.5 s; extract 2 to 4 s |
 | Technical | Failure handling | | A lost Vaultry reply retried and returned the same item (tested on a preview). Provider fallback to Gemini 3.7 Flash is configured; not yet exercised by a real outage |
@@ -157,7 +158,7 @@ What I would tell you before kickoff.
 
 - **One demo tenant, no per-user identity.** On purpose: a mistake in Snap or the model can't reach customer data. The OIDC token proves Snap is calling, not who it acts for. The signed grant in section 5 closes this.
 - **Previews stop at Save.** Vaultry trusts only Snap's production deployment, so a preview gets as far as the confirm screen and then a 401.
-- **Four collection types:** coins, trading cards, comic books and books. Each new type needs a schema, a prompt, a Vaultry mapping and its own evals.
+- **Seven collection types:** coins, trading cards (raw or PSA-graded), comic books, books, stamps, bullion and vehicles. Each new type needs a schema, a prompt, a Vaultry mapping and its own evals. PSA's record needs a PSA entitlement on the demo tenant, which it doesn't have today, so a slab's fields come from what the model reads on the label.
 
 **Risks, and what covers them**
 
