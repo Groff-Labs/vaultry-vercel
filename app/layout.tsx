@@ -7,8 +7,8 @@ const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] });
 const geistMono = Geist_Mono({ variable: '--font-geist-mono', subsets: ['latin'] });
 
 // Filled in when the repo goes public (it starts private).
-const REPO_URL = 'REPO_URL';
-const WRITEUP_URL = 'WRITEUP_URL';
+const REPO_URL = 'https://github.com/Groff-Labs/vaultry-vercel';
+const WRITEUP_URL = 'https://github.com/Groff-Labs/vaultry-vercel/blob/main/docs/SUBMISSION.md';
 
 export const metadata: Metadata = {
   title: { template: '%s | Snap for Vaultry', default: 'Snap for Vaultry' },

@@ -14,6 +14,7 @@ The demo writes only to a dedicated Vaultry demo tenant with made-up coins and c
 
 ## How it works
 
+- Snap is served at `/snap` on the Vaultry app's own domain, through Vaultry's CloudFront and WAF; in Vaultry's demo tenant, "Add from photo" opens it. Snap answers only requests that carry CloudFront's origin secret, and CloudFront forwards only Snap's cookie.
 - The browser resizes the photo to 1600 px and uploads it straight to private Vercel Blob with a short-lived token.
 - A durable Workflow run classifies the photo (Haiku 5.5), then extracts typed fields (Sonnet 5.5, with Gemini 3.7 Flash as a different-provider fallback), all through AI Gateway with zero data retention.
 - For Magic and Pokemon cards, the run asks Vaultry's own Scryfall or Pokemon TCG lookup for matching cards.

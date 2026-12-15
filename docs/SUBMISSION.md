@@ -34,28 +34,30 @@ flowchart LR
 
 ```mermaid
 flowchart LR
+  user[Collector's browser] --> cf
+  subgraph aws [AWS: stays as it is]
+    cf["CloudFront + WAF<br/>(the Vaultry app's domain)"]
+    api["ECS: Hono API + SPA<br/>/api/v1/intake"]
+    aurora[("Aurora<br/>RLS per tenant")]
+    s3[("S3 photos")]
+    cf -->|"everything else"| api --> aurora
+    api --> s3
+  end
   subgraph vercel [Vercel: new]
-    app["Next.js app<br/>(upload, run page, confirm)"]
+    app["Snap: Next.js app at /snap<br/>(upload, run page, confirm)"]
     blob[("Private Blob<br/>photos")]
     wf["Workflow run<br/>classify, extract, enrich,<br/>wait for a person, create"]
     gw["AI Gateway<br/>Sonnet 5.5, Haiku 5.5,<br/>Gemini 3.7 Flash fallback"]
-    app -->|client upload| blob
     app -->|start, stream, resume| wf
     wf --> gw
     wf --> blob
   end
-  subgraph aws [AWS: stays as it is]
-    cf[CloudFront + WAF]
-    api["ECS: Hono API<br/>/api/v1/intake"]
-    aurora[("Aurora<br/>RLS per tenant")]
-    s3[("S3 photos")]
-    cf --> api --> aurora
-    api --> s3
-  end
-  wf ==>|"HTTPS + Vercel OIDC token<br/>(the only crossing)"| cf
+  cf -->|"/snap: Snap's own origin secret,<br/>only Snap's cookie"| app
+  user -.->|client upload| blob
+  wf ==>|"HTTPS + Vercel OIDC token<br/>(the only call into Vaultry)"| cf
 ```
 
-The thick arrow is the whole boundary. Snap never touches Aurora or S3 directly; it calls one narrow API that Vaultry owns, and Vaultry decides what that API may do.
+Two arrows cross the boundary, and Vaultry controls both. Going in, the person reaches Snap through Vaultry's own CloudFront and WAF at `/snap`, so they never leave Vaultry's domain; Snap answers only requests carrying a secret that CloudFront adds, and CloudFront forwards only Snap's own cookie, never Vaultry's session. Coming back, Snap calls one narrow intake API with a Vercel OIDC token. Snap never touches Aurora or S3 directly, and Vaultry decides what that API may do.
 
 **What stays on AWS, and why:**
 
@@ -74,6 +76,7 @@ The thick arrow is the whole boundary. Snap never touches Aurora or S3 directly;
 | **Private Blob, client upload** | The browser resizes the photo to 1600 px and uploads it straight to private storage with a short-lived token that only a signed-in session gets. The upload never passes through a function, so the 4.5 MB body limit doesn't apply; the run reads the photo back from Blob when it attaches it in Vaultry. | The alternative is a presigned S3 upload into Vaultry's bucket. That keeps photos in AWS (see the curveball notes) but needs a signing endpoint in Vaultry. |
 | **Vercel OIDC instead of a shared secret** | Vaultry's intake API verifies the token's signature against the Vercel team issuer, a custom audience (`vaultry-intake`, so a token minted for anything else can't be replayed), the Vercel team and project ids (ids, not slugs, which can be renamed or reclaimed) and the environment. No secret exists on either side to leak or rotate. | Trust depends on Vercel's issuer and keys being reachable; if they aren't, intake answers 401. |
 | **Tracing, logs, metrics and alerts** | One run is one trace, from the request that starts it through both model calls, the person's pause and the calls into Vaultry, so a slow or failed item is one search away. Structured logs carry the run id; custom metrics track runs by outcome, AI cost and latency per step and model, and Vaultry's response times; alerts fire on a failed production run, any non-2xx from Vaultry, and AI spend over $2 a day. | AI SDK telemetry records the prompt by default, and here the prompt is the collector's photo, so every model call turns input and output recording off; spans keep model, tokens and timing. Logs and metrics are written only from steps, because the workflow function replays. Vaultry's own CloudWatch and Sentry stay where they are, so a cross-boundary incident means looking in two places. |
+| **Vercel behind Vaultry's own edge** | Snap is served at `/snap` on the Vaultry app's domain through Vaultry's existing CloudFront and WAF, so a person goes from "Add from photo" in Vaultry to Snap and back without changing domain, and the WAF sees every request. This is the same pattern phase 2 would use to move the frontends. | Three things had to be designed rather than copied. CloudFront's managed "all viewer headers" policy forwards every cookie, which would send a signed-in customer's Vaultry session to Vercel, so `/snap` has its own policy (only Snap's cookie) plus an edge function that strips the rest and a build test that fails if any non-AWS origin could receive a Vaultry cookie. Snap gets its own origin secret, never the one that guards Vaultry's API, and refuses production requests without it, so the vercel.app address can't be used to go around the WAF (it redirects to `/snap`). And Next's image optimizer fetches images server-side, around CloudFront, so the sample thumbnails are plain files. |
 | **Cache Components** | Every page ships a static shell from the CDN and streams the session-gated part in (partial prerendering). | Any read of request data or the clock must sit inside a Suspense boundary or follow `io()`; one such read broke sign-in on a preview until fixed. |
 
 ## 4. The working demo
@@ -85,7 +88,7 @@ The thick arrow is the whole boundary. Snap never touches Aurora or S3 directly;
 
 **Two-minute walkthrough:**
 
-1. Sign in, then take a photo of a coin or a card, or pick one of the three public-domain samples.
+1. Start in Vaultry: sign in as the reviewer and press **Add from photo** in the sidebar, which opens Snap at `/snap` on the same domain. (Or open Snap directly at the demo URL.) Sign in to Snap, then take a photo of a coin or a card, or pick one of the three public-domain samples.
 2. Watch the run: *Identify the item*, *Read the details*, *Match a catalog card*. For a Magic or Pokemon card, the match comes from Vaultry's own Scryfall or Pokemon TCG lookup through the intake API; coins and sports cards skip it.
 3. Check the fields. Ones marked **check** came from collecting knowledge, not from the photo. Edit anything, then press **Save to Vaultry**. Nothing is written before this.
 4. Open the link to the item in Vaultry: it has your edits, your photo captioned "Added by Snap", and Snap as its creator.
@@ -140,6 +143,7 @@ Haiku read every coin field correctly; its six misses were card fields left empt
 - **A millisecond idempotency gap.** If the API task dies between inserting the item and marking its key done, a retry after 60 seconds takes over the key and can create a second item. Documented in Vaultry's ADR-025.
 - **Model errors.** Rare varieties, worn dates and grades are the weak spots. Grades are always marked as estimates and never saved without a person's check; the eval set measures the rest.
 - **WAF and IP-based limits.** Calls arrive from Vercel's shared egress, so per-IP rules see one client. Intake has its own limit (30 a minute, counted in Postgres). The first version exempted the whole intake path from the AWS Common Rule Set and the multipart SQL-injection rule; that was too broad and is closed. Now only one request skips them: a multipart `POST` to `/api/v1/intake/items/<id>/photos`, whose photo the Common Rule Set's 8 KB body rule would block. Every other intake request gets both rule sets, and a new edge rule blocks any intake request without a `Bearer ey...` token (every Vercel OIDC token is a JWT), with the path decoded first so an encoded path can't route around it. Behind that, the API verifies the token before it reads the body, caps the photo at 10 MB, accepts image types only and re-encodes the image.
+- **Two ways in, one guarded.** The vercel.app address redirects to `/snap` on the Vaultry app's domain, and non-page requests to it get 403, so all traffic passes Vaultry's WAF. Snap's previews stay on Vercel behind Vercel's own deployment protection, and Vaultry's intake API trusts only production tokens, so a preview can't write to Vaultry.
 - **Private network path.** Today the call crosses the public internet over TLS to CloudFront. Secure Compute (an Enterprise feature) is the path if Vaultry ever requires a private connection.
 - **Zero data retention depends on providers.** If no qualifying provider is available for a model, the request fails rather than routing elsewhere.
 - **AI disclosure.** The UI says the fields are AI-proposed and marks inferred ones. A customer-facing launch needs the same in Vaultry's terms and on the item itself.
