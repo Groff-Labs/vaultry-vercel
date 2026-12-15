@@ -1,0 +1,144 @@
+# Snap: photo intake for Vaultry on Vercel
+
+For Vaultry's engineering lead. This is the proposal and the record of the first slice: what hurts today, where Vercel fits, what was built, how it was tested, and what comes next.
+
+## 1. The problem
+
+Vaultry is a live multi-tenant SaaS for collectors, with paying customers and a one-person engineering team. It runs entirely on AWS: one Bun container on ECS Fargate serves both the Hono API and the React single-page app, behind CloudFront and a WAF. Aurora Serverless (Postgres) with row-level security per tenant is the system of record; photos live in S3.
+
+Three problems, in order of business cost:
+
+1. **Adding items by hand is the slowest part of onboarding.** A coin has dozens of numismatic fields and a trading card has its own set. Trials convert when they reach activation, and typing every field is where they stall.
+   - Median time to add an item by hand: **TODO (Michael)**
+   - Share of trials that add fewer than N items: **TODO (Michael)**
+   - Trial conversion: **TODO (Michael)**
+2. **The frontend and the API ship as one unit.** Every UI change is a container build and a rolling deploy. Rollback means redeploying an older image, and no pull request gets a preview.
+3. **There is nowhere to try a change except production.** A full AWS staging environment cost **TODO (Michael): Dev account monthly cost** and is turned off.
+
+The business consequence: slow onboarding costs trial conversions, and coupled releases with no staging make every change slower and riskier for a team of one.
+
+## 2. Architecture
+
+### Today
+
+```mermaid
+flowchart LR
+  user[Collector's browser] --> cf[CloudFront + WAF]
+  cf --> ecs["ECS Fargate: one container<br/>Hono API + React SPA"]
+  ecs --> aurora[("Aurora Postgres<br/>row-level security per tenant")]
+  ecs --> s3[("S3: photos, backups")]
+  mkt[vaultry.app marketing site] --> s3m[("S3 + CloudFront<br/>static export")]
+```
+
+### With Snap (phase 1)
+
+```mermaid
+flowchart LR
+  subgraph vercel [Vercel: new]
+    app["Next.js app<br/>(upload, run page, confirm)"]
+    blob[("Private Blob<br/>photos")]
+    wf["Workflow run<br/>classify, extract, enrich,<br/>wait for a person, create"]
+    gw["AI Gateway<br/>Sonnet 5.5, Haiku 5.5,<br/>Gemini 3.7 Flash fallback"]
+    app -->|client upload| blob
+    app -->|start, stream, resume| wf
+    wf --> gw
+    wf --> blob
+  end
+  subgraph aws [AWS: stays as it is]
+    cf[CloudFront + WAF]
+    api["ECS: Hono API<br/>/api/v1/intake"]
+    aurora[("Aurora<br/>RLS per tenant")]
+    s3[("S3 photos")]
+    cf --> api --> aurora
+    api --> s3
+  end
+  wf ==>|"HTTPS + Vercel OIDC token<br/>(the only crossing)"| cf
+```
+
+The thick arrow is the whole boundary. Snap never touches Aurora or S3 directly; it calls one narrow API that Vaultry owns, and Vaultry decides what that API may do.
+
+**What stays on AWS, and why:**
+
+- **The API, Aurora, S3, row-level security and tenant isolation.** This is the system of record, with years of tenant-safety work behind it. Nothing in the pain requires moving it.
+- **Stripe billing and auth.** Working and regulated; untouched.
+- **CloudWatch and Sentry.** They keep watching Vaultry; Vercel's observability covers only the new slice.
+- **The AWS accounts and WAF.** The intake API is one more route behind the same edge.
+
+## 3. Vercel choices and trade-offs
+
+| Choice | Why | Trade-off, and the alternative |
+|---|---|---|
+| **Workflow** for each photo's run | Every side effect is a step whose result is recorded, so a crash or redeploy resumes from the last finished step: no second paid model call, no second item. The run pauses on a hook while a person checks the fields, and waits up to 24 hours using no compute. | The alternative is a queue plus a state table plus a scheduler for the timeout, which Vaultry would have to build and operate. The cost: workflow code must be deterministic (all I/O in steps), and its streams can only be written from steps. |
+| **AI SDK structured output** (zod schemas) | Classify uses a closed choice (coin, card, other); extract uses one schema per type whose field names match Vaultry's detail fields. Every field the photo may not show is nullable, and the model lists the fields it inferred rather than read, so the confirm screen can flag them. | AI SDK 7 also ships experimental Extractions; it has no boolean or enum field types, which card fields need, so the stable API won. |
+| **AI Gateway** | One API for three models. Haiku classifies (cheap), Sonnet extracts (reads fine print), and Gemini 3.7 Flash is a different-provider fallback. Every call sets zero data retention and no prompt training, because collectors' photos can show their homes. The Gateway's own record of each generation gives the measured cost per item, and the tenant is passed as the Gateway `user` for spend attribution. | Zero data retention narrows the providers that can serve a request; if none qualifies, the request fails rather than routing elsewhere. |
+| **Private Blob, client upload** | The browser resizes the photo to 1600 px and uploads it straight to private storage with a short-lived token that only a signed-in session gets. The upload never passes through a function, so the 4.5 MB body limit doesn't apply; the run reads the photo back from Blob when it attaches it in Vaultry. | The alternative is a presigned S3 upload into Vaultry's bucket. That keeps photos in AWS (see the curveball notes) but needs a signing endpoint in Vaultry. |
+| **Vercel OIDC instead of a shared secret** | Vaultry's intake API verifies the token's signature against the Vercel team issuer, a custom audience (`vaultry-intake`, so a token minted for anything else can't be replayed), the Vercel team and project ids (ids, not slugs, which can be renamed or reclaimed) and the environment. No secret exists on either side to leak or rotate. | Trust depends on Vercel's issuer and keys being reachable; if they aren't, intake answers 401. |
+| **Cache Components** | Every page ships a static shell from the CDN and streams the session-gated part in (partial prerendering). | Any read of request data or the clock must sit inside a Suspense boundary or follow `io()`; one such read broke sign-in on a preview until fixed. |
+
+## 4. The working demo
+
+- **App:** DEMO_URL
+- **Snap login:** username `reviewer`; the password is sent separately.
+- **Vaultry login** (to see the item land): `vercel-interviewer`, with a password and a TOTP key sent separately. It is a member of a dedicated demo tenant that holds made-up coins and cards only.
+- **Code:** this repository. The Vaultry side is a private repository; its design is summarized below and in Vaultry's ADR-025.
+
+**Two-minute walkthrough:**
+
+1. Sign in, then take a photo of a coin or a card, or pick one of the three public-domain samples.
+2. Watch the run: *Identify the item*, *Read the details*, *Match a catalog card*. For a Magic or Pokemon card, the match comes from Vaultry's own Scryfall or Pokemon TCG lookup through the intake API; coins and sports cards skip it.
+3. Check the fields. Ones marked **check** came from collecting knowledge, not from the photo. Edit anything, then press **Save to Vaultry**. Nothing is written before this.
+4. Open the link to the item in Vaultry: it has your edits, your photo captioned "Added by Snap", and Snap as its creator.
+5. The cost panel shows each model call, which model answered (and whether the fallback was used), its latency and its measured cost.
+6. Optional: tick **Failure demo** before uploading. Vaultry saves the item, the run pretends the reply was lost, retries with the same idempotency key, and Vaultry returns the same item instead of a second one.
+
+**What Vaultry gained (a separate, reviewed PR in Vaultry):** `/api/v1/intake` with four routes (list the demo tenant's collections, create an item, attach a photo, look up card candidates), OIDC verification, a dedicated demo tenant that a customer tenant can never match, handlers that run under that tenant's own row-level security and item cap, an idempotency table, two kill switches (one at deploy time, one an ops command that takes effect within 30 seconds), a 30-per-minute limit counted in Postgres, and an audit row for every call. Vaultry's full integration suite passed (1,206 tests) before it merged.
+
+## 5. Rollout plan
+
+**Phase 1: intake (this slice).**
+
+1. Demo tenant only, behind both kill switches. This is where it is today.
+2. Opt-in beta for real customers. This needs one Vaultry change first: Vaultry as an OAuth provider, so a customer signs in to Snap with their Vaultry account and Snap acts as that user, in their tenant, under their caps. The single-tenant OIDC trust stays for service identity; the user's grant becomes the authority for which tenant to write.
+3. General availability once the eval set's accuracy and the cost per item hold on real photos.
+
+Rollback at every step: `disable-snap` stops intake within 30 seconds with no deploy, and turning the feature flag off removes it entirely.
+
+**Phase 2: move the frontends (design only).**
+
+1. **Marketing site first.** It is already a static Next.js export, so it moves to Vercel with little or no code change, gains per-PR previews for the SEO landing pages, and DNS cuts over behind a short TTL. Rollback: point DNS back at the existing CloudFront distribution, which stays up until the move is proven.
+2. **Then the single-page app.** It moves off the container to Vercel, and the API stays in ECS. The container stops serving static files. Release with Rolling Releases (a share of traffic first), and roll back with Vercel's instant rollback. The things to work through first: cookies shared between the SPA and API hosts, CloudFront origin verification for the API, and WAF rules that would see Vercel's egress addresses.
+
+This also answers "nowhere to try a change": every UI pull request gets a preview that talks to the same API.
+
+## 6. Success measures
+
+| Kind | Measure | Today | Target or result |
+|---|---|---|---|
+| Business | Time to add a coin or card | **TODO (Michael)** by hand | About 4 s from confirm to saved on a preview (including a simulated retry), plus the person's check; target under 30 s in all |
+| Business | Trials reaching activation | **TODO (Michael)** | Measure after launch; no number claimed |
+| Technical | Fields filled correctly | | EVAL_TABLE |
+| Technical | AI cost per item | | Measured $0.0079 to $0.0089 (classify about $0.0004, extract $0.0075 to $0.0084); target under $0.02 |
+| Technical | Latency | | Classify 1.3 to 2.5 s; extract 2 to 4 s |
+| Technical | Failure handling | | A lost Vaultry reply retried and returned the same item (tested on a preview). Provider fallback to Gemini 3.7 Flash is configured; not yet exercised by a real outage |
+| Phase 2 | Release path | Image rebuild and redeploy | Preview per UI PR; rollback in under a minute |
+
+## 7. Known limitations and risks
+
+- **Single-tenant intake.** Snap can write to one demo tenant only. Real customers need Vaultry as an OAuth provider (phase 1, step 2).
+- **Photo attach is not idempotent.** Vaultry's photo route has no idempotency key, so the step retries once at most; a lost reply can add one duplicate photo.
+- **A millisecond idempotency gap.** If the API task dies between inserting the item and marking its key done, a retry after 60 seconds takes over the key and can create a second item. Documented in Vaultry's ADR-025.
+- **Model errors.** Rare varieties, worn dates and grades are the weak spots. Grades are always marked as estimates and never saved without a person's check; the eval set measures the rest.
+- **WAF and IP-based limits.** Calls arrive from Vercel's shared egress, so per-IP rules see one client. Intake has its own limit (30 a minute, counted in Postgres). For the intake path only, the WAF skips the AWS Common Rule Set (whose 8 KB body rule would block every photo) and the SQL-injection rule on multipart uploads, as Vaultry already does for its own photo uploads; the API verifies the token before it reads the body.
+- **Private network path.** Today the call crosses the public internet over TLS to CloudFront. Secure Compute (an Enterprise feature) is the path if Vaultry ever requires a private connection.
+- **Zero data retention depends on providers.** If no qualifying provider is available for a model, the request fails rather than routing elsewhere.
+- **AI disclosure.** The UI says the fields are AI-proposed and marks inferred ones. A customer-facing launch needs the same in Vaultry's terms and on the item itself.
+
+## 8. Development tooling
+
+Built with Claude Code as the pair: one main session for design and integration, with parallel subagents for independent work (a read-only survey of Vaultry's codebase, the eval set, this write-up). AI output was checked, not trusted:
+
+- **Before writing code against a library,** its installed docs were read. That caught the AI SDK 7 change from `image` to `file` message parts and the `audience` option missing from the `@vercel/oidc` README.
+- **The model's output is typed** by zod schemas, and a person confirms every item before it is saved.
+- **The eval set** (labeled from looking at each photo, not from file names) measures field accuracy and cost.
+- **Vaultry's own gates** ran on its PR: typecheck, lint, 963 unit tests, the full Docker-Postgres integration suite, tenant-isolation checks, semgrep, gitleaks and OSV.
+- **This repository** runs gitleaks before every push, and the docs pass an automated plain-language check.
