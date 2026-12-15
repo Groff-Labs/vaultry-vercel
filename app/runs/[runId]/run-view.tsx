@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { withBase } from '@/lib/base-path';
 import { useEffect, useMemo, useState } from 'react';
-import { STAGES, type CardCandidate, type RunEvent, type Stage } from '@/lib/run-events';
+import { STAGES, type BookRecord, type RunEvent, type Stage } from '@/lib/run-events';
+import type { SupportedKind } from '@/lib/schemas';
 
 type Event = RunEvent & { at: string };
 type StageEvent = Extract<Event, { type: 'stage' }>;
@@ -15,7 +16,7 @@ type DoneEvent = Extract<Event, { type: 'done' }>;
 const STAGE_LABELS: Record<Stage, string> = {
   classify: 'Identify the item',
   extract: 'Read the details',
-  enrich: 'Match a catalog card',
+  enrich: "Match Vaultry's catalog",
   confirm: 'Your check',
   create: 'Save to Vaultry',
   photo: 'Attach the photo',
@@ -42,10 +43,29 @@ const FIELD_LABELS: Record<string, string> = {
   gradingService: 'Grading service',
   autograph: 'Autographed',
   memorabilia: 'Has a relic or patch',
+  issueNumber: 'Issue number',
+  publisher: 'Publisher',
+  variant: 'Variant cover',
+  era: 'Era',
+  writer: 'Writer',
+  coverArtist: 'Cover artist',
+  isKeyIssue: 'Key issue',
+  keyIssueNotes: 'Why it is a key',
+  title: 'Title',
+  author: 'Author',
+  isbn: 'ISBN',
+  edition: 'Edition',
+  printing: 'Printing',
+  language: 'Language',
+  binding: 'Binding',
+  dustJacket: 'Dust jacket',
+  isSigned: 'Signed',
+  genre: 'Genre',
+  isFirstEdition: 'First edition',
 };
 
 /** Field groups, in display order. Fields not listed fall into the first group. */
-const GROUPS: Record<'coin' | 'trading_card', Array<{ title: string; fields: string[] }>> = {
+const GROUPS: Record<SupportedKind, Array<{ title: string; fields: string[] }>> = {
   coin: [
     { title: 'What it is', fields: ['name', 'denomination', 'year', 'mintMark', 'series', 'variety', 'countryOfOrigin', 'composition'] },
     { title: 'Condition', fields: ['grade', 'certificationService', 'certificationNumber'] },
@@ -55,9 +75,28 @@ const GROUPS: Record<'coin' | 'trading_card', Array<{ title: string; fields: str
     { title: 'Condition', fields: ['grade', 'gradingService', 'certificationNumber'] },
     { title: 'Features', fields: ['autograph', 'memorabilia'] },
   ],
+  comic_book: [
+    { title: 'What it is', fields: ['name', 'series', 'issueNumber', 'publisher', 'year', 'era', 'variant', 'writer', 'coverArtist'] },
+    { title: 'Condition', fields: ['grade', 'gradingService', 'certificationNumber'] },
+    { title: 'Key issue', fields: ['isKeyIssue', 'keyIssueNotes'] },
+  ],
+  book: [
+    { title: 'What it is', fields: ['name', 'title', 'author', 'publisher', 'year', 'isbn', 'edition', 'printing', 'binding', 'language', 'genre'] },
+    { title: 'Features', fields: ['isFirstEdition', 'dustJacket', 'isSigned'] },
+  ],
 };
 const NUMBER_FIELDS = new Set(['year']);
-const BOOLEAN_FIELDS = new Set(['autograph', 'memorabilia']);
+const BOOLEAN_FIELDS = new Set(['autograph', 'memorabilia', 'isKeyIssue', 'isSigned', 'isFirstEdition']);
+/** Kinds whose catalog match can supply a cover image. */
+const COVER_KINDS = new Set<SupportedKind>(['trading_card', 'comic_book']);
+
+/** A catalog match the person can pick, whatever lookup it came from. */
+interface Pick {
+  id: string;
+  name: string;
+  detail: string;
+  imageUrl: string | null;
+}
 const HIDDEN_FIELDS = new Set(['kind']);
 
 /** Follow the run's event stream, reconnecting from the last event after a drop. */
@@ -116,7 +155,7 @@ const SETTLED: Record<DoneEvent['outcome'], { status: StageStatus; detail: strin
   created: null,
   discarded: { status: 'skipped', detail: 'Discarded' },
   expired: { status: 'skipped', detail: 'No check within 24 hours' },
-  not_supported: { status: 'skipped', detail: 'Not a coin or a trading card' },
+  not_supported: { status: 'skipped', detail: 'Not a coin, a trading card, a comic or a book' },
   failed: { status: 'failed', detail: 'Stopped' },
 };
 
@@ -148,7 +187,19 @@ export function RunView({ runId, photo }: { runId: string; photo: string | null 
 
   const stages = useMemo(() => stageStates(events), [events]);
   const proposal = events.find((e): e is ProposalEvent => e.type === 'proposal');
-  const candidates = events.find((e): e is Extract<Event, { type: 'candidates' }> => e.type === 'candidates');
+  const cards = events.find((e): e is Extract<Event, { type: 'candidates' }> => e.type === 'candidates');
+  const comics = events.find((e): e is Extract<Event, { type: 'comic_candidates' }> => e.type === 'comic_candidates');
+  const bookRecord = events.find((e): e is Extract<Event, { type: 'book_record' }> => e.type === 'book_record')?.record ?? null;
+  const picks: Pick[] = cards
+    ? cards.cards.map((c) => ({ id: c.cardId, name: c.name, detail: [c.setName, c.number, c.year].filter(Boolean).join(' · '), imageUrl: c.imageUrl }))
+    : comics
+      ? comics.comics.map((c) => ({
+          id: c.issueId,
+          name: [c.seriesName, c.issueNumber ? `#${c.issueNumber}` : null].filter(Boolean).join(' ') || (c.title ?? 'Issue'),
+          detail: [c.publisher, c.coverDate ?? c.year, c.title].filter(Boolean).join(' · '),
+          imageUrl: c.imageUrl,
+        }))
+      : [];
   const cost = events.find((e): e is CostEvent => e.type === 'cost');
   const done = events.find((e): e is DoneEvent => e.type === 'done');
   const waiting = stages.get('confirm')?.status === 'waiting';
@@ -189,7 +240,7 @@ export function RunView({ runId, photo }: { runId: string; photo: string | null 
       {/* Once the run ends, the result leads on small screens instead of sitting under the progress list. */}
       <section className={`space-y-6 ${done ? 'order-first md:order-none' : ''}`}>
         {done ? <DoneBanner done={done} /> : null}
-        {proposal && waiting && !done ? <ConfirmForm runId={runId} proposal={proposal} candidates={candidates?.cards ?? []} /> : null}
+        {proposal && waiting && !done ? <ConfirmForm runId={runId} proposal={proposal} picks={picks} bookRecord={bookRecord} /> : null}
         {!proposal && !done ? (
           <Panel>
             <p className="font-medium">Reading your photo</p>
@@ -305,7 +356,7 @@ function doneSentence(done: DoneEvent): string {
     case 'created':
       return `${done.item?.name ?? 'The item'} is saved in Vaultry.`;
     case 'not_supported':
-      return "This photo doesn't look like a coin or a trading card, so nothing was saved. Snap handles those two for now.";
+      return "This photo doesn't look like a coin, a trading card, a comic or a book, so nothing was saved. Snap handles those four for now.";
     case 'discarded':
       return 'Discarded. Nothing was saved to Vaultry.';
     case 'expired':
@@ -357,12 +408,13 @@ function DoneBanner({ done }: { done: DoneEvent }) {
   );
 }
 
-function ConfirmForm({ runId, proposal, candidates }: { runId: string; proposal: ProposalEvent; candidates: CardCandidate[] }) {
+function ConfirmForm({ runId, proposal, picks, bookRecord }: { runId: string; proposal: ProposalEvent; picks: Pick[]; bookRecord: BookRecord | null }) {
   const [values, setValues] = useState<Record<string, unknown>>(proposal.fields);
   const [cover, setCover] = useState<string | null>(null);
   const [sending, setSending] = useState<'save' | 'discard' | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const inferred = new Set(proposal.inferred);
+  // Fields the AI filled from knowledge. A catalog record the person accepts clears its fields from this set.
+  const [inferred, setInferred] = useState(() => new Set(proposal.inferred));
 
   const groups = useMemo(() => {
     const defined = GROUPS[proposal.kind];
@@ -386,7 +438,7 @@ function ConfirmForm({ runId, proposal, candidates }: { runId: string; proposal:
   }
 
   function save() {
-    const fields = { ...values, ...(proposal.kind === 'trading_card' ? { coverImageUrl: cover } : {}) };
+    const fields = { ...values, ...(COVER_KINDS.has(proposal.kind) ? { coverImageUrl: cover } : {}) };
     void send({ action: 'save', fields }, 'save');
   }
 
@@ -394,6 +446,17 @@ function ConfirmForm({ runId, proposal, candidates }: { runId: string; proposal:
     const trimmed = raw.trim();
     const next = trimmed === '' ? null : NUMBER_FIELDS.has(key) ? (/^\d{1,4}$/.test(trimmed) ? Number(trimmed) : previous) : raw;
     setValues((v) => ({ ...v, [key]: next }));
+  }
+
+  /** Copy the ISBN record's non-empty fields over the AI's. */
+  function applyBookRecord(record: BookRecord) {
+    const fromRecord = Object.fromEntries(
+      (['title', 'author', 'publisher', 'year', 'language', 'binding'] as const)
+        .map((k) => [k, record[k]] as const)
+        .filter(([, v]) => v !== null && v !== ''),
+    );
+    setValues((v) => ({ ...v, ...fromRecord }));
+    setInferred((prev) => new Set([...prev].filter((k) => !(k in fromRecord))));
   }
 
   return (
@@ -412,16 +475,18 @@ function ConfirmForm({ runId, proposal, candidates }: { runId: string; proposal:
         </p>
       </div>
 
-      {candidates.length > 0 ? (
+      {picks.length > 0 ? (
         <fieldset className="space-y-2">
-          <legend className="text-sm font-semibold text-text-primary">Matching cards from Vaultry&apos;s catalog lookup</legend>
+          <legend className="text-sm font-semibold text-text-primary">
+            {proposal.kind === 'comic_book' ? "Matching issues from Vaultry's Comic Vine lookup" : "Matching cards from Vaultry's catalog lookup"}
+          </legend>
           <p className="text-xs text-text-secondary">Pick one to use its catalog image, or leave them all unselected.</p>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {candidates.slice(0, 3).map((c) => {
+            {picks.slice(0, 3).map((c) => {
               const selected = cover !== null && cover === c.imageUrl;
               return (
                 <button
-                  key={c.cardId}
+                  key={c.id}
                   type="button"
                   aria-pressed={selected}
                   onClick={() => setCover(selected ? null : c.imageUrl)}
@@ -430,12 +495,38 @@ function ConfirmForm({ runId, proposal, candidates }: { runId: string; proposal:
                   {/* eslint-disable-next-line @next/next/no-img-element -- remote catalog image */}
                   {c.imageUrl ? <img src={c.imageUrl} alt="" className="mb-1 w-full rounded" /> : null}
                   <span className="font-medium">{c.name}</span>
-                  <span className="block text-text-secondary">{[c.setName, c.number, c.year].filter(Boolean).join(' · ')}</span>
+                  <span className="block text-text-secondary">{c.detail}</span>
                 </button>
               );
             })}
           </div>
         </fieldset>
+      ) : null}
+
+      {bookRecord ? (
+        <section aria-labelledby="book-record-heading" className="space-y-3 rounded-lg border border-border bg-bg-secondary p-5">
+          <h2 id="book-record-heading" className="text-sm font-semibold text-text-primary">
+            Vaultry&apos;s ISBN lookup found this record
+          </h2>
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+            {(['title', 'author', 'publisher', 'year', 'binding', 'language'] as const)
+              .filter((k) => bookRecord[k] !== null && bookRecord[k] !== '')
+              .map((k) => (
+                <div key={k} className="contents">
+                  <dt className="text-text-secondary">{FIELD_LABELS[k]}</dt>
+                  <dd className="text-text-primary">{String(bookRecord[k])}</dd>
+                </div>
+              ))}
+          </dl>
+          <button
+            type="button"
+            onClick={() => applyBookRecord(bookRecord)}
+            className="rounded-lg border border-border bg-bg-primary px-4 py-2 text-sm font-medium text-text-primary transition-colors hover:bg-bg-tertiary"
+          >
+            Use these fields
+          </button>
+          <p className="text-xs text-text-muted">From {bookRecord.source === 'openlibrary' ? 'Open Library' : 'Google Books'}. Edit anything after.</p>
+        </section>
       ) : null}
 
       {groups.map((group) =>

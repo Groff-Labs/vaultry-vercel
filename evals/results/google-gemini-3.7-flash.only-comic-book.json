@@ -1,0 +1,573 @@
+{
+  "at": "2026-12-15T06:29:28.799Z",
+  "summary": {
+    "extractModel": "google/gemini-3.7-flash",
+    "classifyModel": "anthropic/claude-haiku-5.5",
+    "photos": 8,
+    "classification": {
+      "correct": 8,
+      "total": 8
+    },
+    "perField": {
+      "comic.series": {
+        "correct": 4,
+        "total": 4
+      },
+      "comic.issueNumber": {
+        "correct": 4,
+        "total": 4
+      },
+      "comic.publisher": {
+        "correct": 4,
+        "total": 4
+      },
+      "comic.year": {
+        "correct": 4,
+        "total": 4
+      },
+      "book.title": {
+        "correct": 4,
+        "total": 4
+      },
+      "book.author": {
+        "correct": 4,
+        "total": 4
+      },
+      "book.publisher": {
+        "correct": 3,
+        "total": 4
+      },
+      "book.year": {
+        "correct": 3,
+        "total": 4
+      },
+      "book.isbn": {
+        "correct": 4,
+        "total": 4
+      }
+    },
+    "allFields": {
+      "correct": 34,
+      "total": 36
+    },
+    "fieldAccuracy": 0.9444444444444444,
+    "totalCostUsd": 0.0330098,
+    "meanCostPerItemUsd": 0.004126225,
+    "pricedItems": 8,
+    "meanLatencyMs": 6731,
+    "fallbackUsed": 0,
+    "errors": [],
+    "wallClockMs": 32437
+  },
+  "results": [
+    {
+      "photo": "comic-whiz-comics-2.jpg",
+      "expectedKind": "comic_book",
+      "predictedKind": "comic_book",
+      "fields": {
+        "series": {
+          "expected": {
+            "contains": [
+              "whiz"
+            ]
+          },
+          "predicted": "Whiz Comics",
+          "correct": true
+        },
+        "issueNumber": {
+          "expected": {
+            "oneOf": [
+              "2",
+              "1"
+            ]
+          },
+          "predicted": "2",
+          "correct": true
+        },
+        "publisher": {
+          "expected": {
+            "contains": [
+              "fawcett"
+            ]
+          },
+          "predicted": "Fawcett",
+          "correct": true
+        },
+        "year": {
+          "expected": {
+            "equals": 1940
+          },
+          "predicted": 1940,
+          "correct": true
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9W67MAA3ZPHJEBCCG7DFEJF",
+        "inputTokens": 2792,
+        "outputTokens": 13,
+        "ms": 1717,
+        "costUsd": 0.0005107
+      },
+      "extract": {
+        "requestedModel": "google/gemini-3.7-flash",
+        "servedModel": "google/gemini-3.7-flash",
+        "generationId": "gen_01M9W67N8QT7TBSGNHRF4R5777",
+        "inputTokens": 2108,
+        "outputTokens": 471,
+        "ms": 6348,
+        "costUsd": 0.00357225
+      }
+    },
+    {
+      "photo": "comic-planet-comics-1.jpg",
+      "expectedKind": "comic_book",
+      "predictedKind": "comic_book",
+      "fields": {
+        "series": {
+          "expected": {
+            "contains": [
+              "planet"
+            ]
+          },
+          "predicted": "Planet Comics",
+          "correct": true
+        },
+        "issueNumber": {
+          "expected": {
+            "equals": "1"
+          },
+          "predicted": "1",
+          "correct": true
+        },
+        "publisher": {
+          "expected": {
+            "contains": [
+              "fiction house"
+            ]
+          },
+          "predicted": "Fiction House",
+          "correct": true
+        },
+        "year": {
+          "expected": {
+            "equals": 1940
+          },
+          "predicted": 1940,
+          "correct": true
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9W67MGEWTTBKVFEC42D8FBC",
+        "inputTokens": 2792,
+        "outputTokens": 13,
+        "ms": 1880,
+        "costUsd": 0.0005107
+      },
+      "extract": {
+        "requestedModel": "google/gemini-3.7-flash",
+        "servedModel": "google/gemini-3.7-flash",
+        "generationId": "gen_01M9W67NECQR95W8K62S19723C",
+        "inputTokens": 2108,
+        "outputTokens": 549,
+        "ms": 7427,
+        "costUsd": 0.00386475
+      }
+    },
+    {
+      "photo": "comic-wings-comics-1.jpg",
+      "expectedKind": "comic_book",
+      "predictedKind": "comic_book",
+      "fields": {
+        "series": {
+          "expected": {
+            "contains": [
+              "wings"
+            ]
+          },
+          "predicted": "Wings Comics",
+          "correct": true
+        },
+        "issueNumber": {
+          "expected": {
+            "equals": "1"
+          },
+          "predicted": "1",
+          "correct": true
+        },
+        "publisher": {
+          "expected": {
+            "contains": [
+              "fiction house"
+            ]
+          },
+          "predicted": "Fiction House",
+          "correct": true
+        },
+        "year": {
+          "expected": {
+            "equals": 1940
+          },
+          "predicted": 1940,
+          "correct": true
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9W67MB4GKYJXTY208KTKAWX",
+        "inputTokens": 2792,
+        "outputTokens": 13,
+        "ms": 1622,
+        "costUsd": 0.0005107
+      },
+      "extract": {
+        "requestedModel": "google/gemini-3.7-flash",
+        "servedModel": "google/gemini-3.7-flash",
+        "generationId": "gen_01M9W67N5MCF9J7ZXBJYNEQWFY",
+        "inputTokens": 2108,
+        "outputTokens": 483,
+        "ms": 5770,
+        "costUsd": 0.00361725
+      }
+    },
+    {
+      "photo": "comic-fight-comics-29.jpg",
+      "expectedKind": "comic_book",
+      "predictedKind": "comic_book",
+      "fields": {
+        "series": {
+          "expected": {
+            "contains": [
+              "fight"
+            ]
+          },
+          "predicted": "Fight Comics",
+          "correct": true
+        },
+        "issueNumber": {
+          "expected": {
+            "equals": "29"
+          },
+          "predicted": "29",
+          "correct": true
+        },
+        "publisher": {
+          "expected": {
+            "contains": [
+              "fiction house"
+            ]
+          },
+          "predicted": "Fiction House",
+          "correct": true
+        },
+        "year": {
+          "expected": {
+            "equals": 1943
+          },
+          "predicted": 1943,
+          "correct": true
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9W67WR44DZ0AE378S5X84QX",
+        "inputTokens": 2734,
+        "outputTokens": 13,
+        "ms": 874,
+        "costUsd": 0.0005049
+      },
+      "extract": {
+        "requestedModel": "google/gemini-3.7-flash",
+        "servedModel": "google/gemini-3.7-flash",
+        "generationId": "gen_01M9W67XGZW4F8AH5MN9FKFDEB",
+        "inputTokens": 2096,
+        "outputTokens": 526,
+        "ms": 8044,
+        "costUsd": 0.0037695
+      }
+    },
+    {
+      "photo": "book-great-gatsby-1925.jpg",
+      "expectedKind": "book",
+      "predictedKind": "book",
+      "fields": {
+        "title": {
+          "expected": {
+            "contains": [
+              "great gatsby"
+            ]
+          },
+          "predicted": "The GREAT GATSBY",
+          "correct": true
+        },
+        "author": {
+          "expected": {
+            "contains": [
+              "fitzgerald"
+            ]
+          },
+          "predicted": "F. SCOTT FITZGERALD",
+          "correct": true
+        },
+        "publisher": {
+          "expected": {
+            "contains": [
+              "scribner"
+            ]
+          },
+          "predicted": "Charles Scribner's Sons",
+          "correct": true
+        },
+        "year": {
+          "expected": {
+            "equals": 1925
+          },
+          "predicted": 1925,
+          "correct": true
+        },
+        "isbn": {
+          "expected": {
+            "null": true
+          },
+          "predicted": null,
+          "correct": true
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9W67WYXVHV2VX0N3G3SY9SH",
+        "inputTokens": 2792,
+        "outputTokens": 10,
+        "ms": 1295,
+        "costUsd": 0.0005092
+      },
+      "extract": {
+        "requestedModel": "google/gemini-3.7-flash",
+        "servedModel": "google/gemini-3.7-flash",
+        "generationId": "gen_01M9W67XZZH9ZD58ZEAXTHB2BR",
+        "inputTokens": 1952,
+        "outputTokens": 350,
+        "ms": 3779,
+        "costUsd": 0.0030015
+      }
+    },
+    {
+      "photo": "book-huckleberry-finn-1885.jpg",
+      "expectedKind": "book",
+      "predictedKind": "book",
+      "fields": {
+        "title": {
+          "expected": {
+            "contains": [
+              "huckleberry finn"
+            ]
+          },
+          "predicted": "Adventures of Huckleberry Finn (Tom Sawyer's Comrade)",
+          "correct": true
+        },
+        "author": {
+          "expected": {
+            "oneOf": [
+              "mark twain",
+              "samuel clemens",
+              "samuel l clemens",
+              "samuel langhorne clemens"
+            ]
+          },
+          "predicted": "Mark Twain",
+          "correct": true
+        },
+        "publisher": {
+          "expected": {
+            "contains": [
+              "webster"
+            ]
+          },
+          "predicted": "Charles L. Webster & Co.",
+          "correct": true
+        },
+        "year": {
+          "expected": {
+            "range": [
+              1884,
+              1885
+            ]
+          },
+          "predicted": 1885,
+          "correct": true
+        },
+        "isbn": {
+          "expected": {
+            "null": true
+          },
+          "predicted": null,
+          "correct": true
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9W67WVB8YV58SVADYS1GR4N",
+        "inputTokens": 3488,
+        "outputTokens": 10,
+        "ms": 995,
+        "costUsd": 0.0005788
+      },
+      "extract": {
+        "requestedModel": "google/gemini-3.7-flash",
+        "servedModel": "google/gemini-3.7-flash",
+        "generationId": "gen_01M9W67XNK0T2RGJB4XNDBB5HY",
+        "inputTokens": 1948,
+        "outputTokens": 663,
+        "ms": 4806,
+        "costUsd": 0.004172250000000001
+      }
+    },
+    {
+      "photo": "book-moby-dick-1851-title.jpg",
+      "expectedKind": "book",
+      "predictedKind": "book",
+      "fields": {
+        "title": {
+          "expected": {
+            "contains": [
+              "moby dick"
+            ]
+          },
+          "predicted": "MOBY-DICK; OR, THE WHALE.",
+          "correct": true
+        },
+        "author": {
+          "expected": {
+            "contains": [
+              "melville"
+            ]
+          },
+          "predicted": "HERMAN MELVILLE",
+          "correct": true
+        },
+        "publisher": {
+          "expected": {
+            "contains": [
+              "harper"
+            ]
+          },
+          "predicted": "Harper & Brothers",
+          "correct": true
+        },
+        "year": {
+          "expected": {
+            "equals": 1851
+          },
+          "predicted": 1851,
+          "correct": true
+        },
+        "isbn": {
+          "expected": {
+            "null": true
+          },
+          "predicted": null,
+          "correct": true
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9W685DKPQYRW66WQ1GHA0R6",
+        "inputTokens": 2444,
+        "outputTokens": 10,
+        "ms": 848,
+        "costUsd": 0.0004744
+      },
+      "extract": {
+        "requestedModel": "google/gemini-3.7-flash",
+        "servedModel": "google/gemini-3.7-flash",
+        "generationId": "gen_01M9W6866Y02VK3V4N29RFYM28",
+        "inputTokens": 1952,
+        "outputTokens": 393,
+        "ms": 3285,
+        "costUsd": 0.0031627499999999998
+      }
+    },
+    {
+      "photo": "book-wizard-of-oz-1900.jpg",
+      "expectedKind": "book",
+      "predictedKind": "book",
+      "fields": {
+        "title": {
+          "expected": {
+            "contains": [
+              "wizard of oz"
+            ]
+          },
+          "predicted": "The Wonderful Wizard of Oz",
+          "correct": true
+        },
+        "author": {
+          "expected": {
+            "contains": [
+              "baum"
+            ]
+          },
+          "predicted": "L. Frank Baum",
+          "correct": true
+        },
+        "publisher": {
+          "expected": {
+            "contains": [
+              "hill"
+            ]
+          },
+          "predicted": null,
+          "correct": false
+        },
+        "year": {
+          "expected": {
+            "equals": 1900
+          },
+          "predicted": null,
+          "correct": false
+        },
+        "isbn": {
+          "expected": {
+            "null": true
+          },
+          "predicted": null,
+          "correct": true
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9W685G3QRQF36SNF5EMMPHJ",
+        "inputTokens": 3024,
+        "outputTokens": 10,
+        "ms": 878,
+        "costUsd": 0.0005323999999999999
+      },
+      "extract": {
+        "requestedModel": "google/gemini-3.7-flash",
+        "servedModel": "google/gemini-3.7-flash",
+        "generationId": "gen_01M9W68690KSWB65144684SXTJ",
+        "inputTokens": 1962,
+        "outputTokens": 539,
+        "ms": 4282,
+        "costUsd": 0.00371775
+      }
+    }
+  ]
+}

@@ -11,15 +11,16 @@
 import { gateway } from 'ai';
 import { get } from '@vercel/blob';
 import { FatalError, RetryableError, defineHook, getStepMetadata, getWorkflowMetadata, getWritable, sleep } from 'workflow';
-import { classifyPhoto, extractCard, extractCoin, type CallInfo, type Photo } from '@/lib/ai/vision';
+import { classifyPhoto, extractBook, extractCard, extractCoin, extractComic, type CallInfo, type Photo } from '@/lib/ai/vision';
 import { emit } from '@/lib/emit';
+import { plausibleIsbn } from '@/lib/isbn';
 import { log } from '@/lib/log';
 import { recordModelCall, recordModelCost, recordRun } from '@/lib/metrics';
-import type { CardCandidate, RunEvent, Stage } from '@/lib/run-events';
-import type { CardProposal, CoinProposal } from '@/lib/schemas';
+import type { RunEvent, Stage } from '@/lib/run-events';
+import type { BookProposal, CardProposal, CoinProposal, ComicProposal, SupportedKind } from '@/lib/schemas';
 import { ConfirmSchema } from '@/lib/schemas/confirm';
 import { vaultry, vaultryUrl } from '@/lib/vaultry';
-import { toVaultryItem } from '@/lib/vaultry-mapping';
+import { COLLECTION_TYPE, toVaultryItem } from '@/lib/vaultry-mapping';
 
 export interface IntakeInput {
   /** Private Blob pathname of the uploaded photo. */
@@ -65,8 +66,8 @@ async function runIntake(input: IntakeInput, at: { stage: Stage }) {
   at.stage = 'extract';
   const extracted = await extractStep(input, kind);
   at.stage = 'enrich';
-  // Pricing and the card lookup don't depend on each other.
-  const [candidates] = await Promise.all([
+  // Pricing and the catalog lookup don't depend on each other.
+  const [matches] = await Promise.all([
     enrichStep(kind, extracted.proposal),
     costStep([
       { step: 'classify', ...classified.call },
@@ -77,7 +78,7 @@ async function runIntake(input: IntakeInput, at: { stage: Stage }) {
   at.stage = 'confirm';
   const token = await newConfirmToken();
   const hook = confirmHook.create({ token });
-  await askForConfirmation(kind, extracted.proposal, token, candidates.length);
+  await askForConfirmation(kind, extracted.proposal, token, matches);
 
   const decision = await Promise.race([hook, sleep(CONFIRM_WINDOW).then(() => null)]);
   if (!decision) {
@@ -111,17 +112,29 @@ async function classifyStep(input: IntakeInput) {
   const { kind, call } = await classifyPhoto(await loadPhoto(input.photoPathname, input.contentType), input.tenant);
   recordModelCall('classify', call);
   log.info('snap.classified', { kind, model: call.servedModel, ms: call.ms });
-  const label = kind === 'coin' ? 'A coin' : kind === 'trading_card' ? 'A trading card' : 'Not a coin or a trading card';
+  const label = KIND_LABEL[kind];
   await emit({ type: 'stage', stage: 'classify', status: 'done', detail: label });
   return { kind, call };
 }
 
-async function extractStep(input: IntakeInput, kind: 'coin' | 'trading_card') {
+const KIND_LABEL: Record<SupportedKind | 'other', string> = {
+  coin: 'A coin',
+  trading_card: 'A trading card',
+  comic_book: 'A comic book',
+  book: 'A book',
+  other: 'Not a coin, a trading card, a comic or a book',
+};
+
+type Proposal = CoinProposal | CardProposal | ComicProposal | BookProposal;
+
+const EXTRACT = { coin: extractCoin, trading_card: extractCard, comic_book: extractComic, book: extractBook } as const;
+
+async function extractStep(input: IntakeInput, kind: SupportedKind) {
   'use step';
   const { attempt } = getStepMetadata();
   await emit({ type: 'stage', stage: 'extract', status: attempt > 1 ? 'retrying' : 'running' });
   const photo = await loadPhoto(input.photoPathname, input.contentType);
-  const { proposal, call } = kind === 'coin' ? await extractCoin(photo, input.tenant) : await extractCard(photo, input.tenant);
+  const { proposal, call } = await EXTRACT[kind](photo, input.tenant);
   const fellBack = call.servedModel !== call.requestedModel;
   recordModelCall('extract', call);
   log.info('snap.extracted', { kind, model: call.servedModel, fallback: fellBack, ms: call.ms, attempt, inferredFields: proposal.inferred.length });
@@ -131,33 +144,73 @@ async function extractStep(input: IntakeInput, kind: 'coin' | 'trading_card') {
     status: 'done',
     detail: fellBack ? `Read by the fallback model (${call.servedModel})` : `${Object.keys(proposal).length - 1} fields proposed`,
   });
-  return { proposal: proposal as CoinProposal | CardProposal, call };
+  return { proposal: proposal as Proposal, call };
 }
 
-/** Card candidates from Vaultry's own Scryfall or Pokemon TCG lookup. Optional: a failure skips it. */
-async function enrichStep(kind: 'coin' | 'trading_card', proposal: CoinProposal | CardProposal): Promise<CardCandidate[]> {
+/**
+ * Catalog matches from Vaultry's own lookups: Scryfall or Pokemon TCG for
+ * game cards, Comic Vine for comics, the ISBN lookup for books that show one.
+ * Optional: a failure skips it. Returns how many matches the page shows.
+ */
+async function enrichStep(kind: SupportedKind, proposal: Proposal): Promise<number> {
   'use step';
-  const card = kind === 'trading_card' ? (proposal as CardProposal) : null;
-  const source = card?.kind === 'magic' ? 'scryfall' : card?.kind === 'pokemon' ? 'pokemon-tcg' : null;
-  if (!card || !source) {
-    await emit({ type: 'stage', stage: 'enrich', status: 'skipped', detail: card ? 'No catalog lookup for sports cards' : 'No catalog lookup for coins' });
-    return [];
+  const skip = async (detail: string) => {
+    await emit({ type: 'stage', stage: 'enrich', status: 'skipped', detail });
+    return 0;
+  };
+  let lookup: { source: string; run: () => Promise<number> };
+  if (kind === 'trading_card') {
+    const card = proposal as CardProposal;
+    const source = card.kind === 'magic' ? 'scryfall' : card.kind === 'pokemon' ? 'pokemon-tcg' : null;
+    if (!source) return skip('No catalog lookup for sports cards');
+    lookup = {
+      source,
+      run: async () => {
+        const cards = await vaultry.searchCards(source, [card.playerOrCharacter, card.cardNumber].filter(Boolean).join(' '));
+        await emit({ type: 'candidates', source, cards });
+        return cards.length;
+      },
+    };
+  } else if (kind === 'comic_book') {
+    const comic = proposal as ComicProposal;
+    // Vaultry's Comic Vine search reads "#29" as the issue number and a year as the cover date.
+    const query = [comic.series, comic.issueNumber ? `#${comic.issueNumber}` : null, comic.year].filter(Boolean).join(' ');
+    lookup = {
+      source: 'comic-vine',
+      run: async () => {
+        const comics = await vaultry.searchComics(query);
+        await emit({ type: 'comic_candidates', comics });
+        return comics.length;
+      },
+    };
+  } else if (kind === 'book') {
+    const isbn = plausibleIsbn((proposal as BookProposal).isbn);
+    if (!isbn) return skip('No ISBN in the photo to look up');
+    lookup = {
+      source: 'isbn',
+      run: async () => {
+        await emit({ type: 'book_record', record: await vaultry.lookupBook(isbn) });
+        return 1;
+      },
+    };
+  } else {
+    return skip('No catalog lookup for coins');
   }
+
   await emit({ type: 'stage', stage: 'enrich', status: 'running' });
   try {
-    const query = [card.playerOrCharacter, card.cardNumber].filter(Boolean).join(' ');
-    const cards = await vaultry.searchCards(source, query);
-    await emit({ type: 'candidates', source, cards });
-    await emit({ type: 'stage', stage: 'enrich', status: 'done', detail: `${cards.length} matches from Vaultry's ${source === 'scryfall' ? 'Scryfall' : 'Pokemon TCG'} lookup` });
-    return cards;
+    const n = await lookup.run();
+    await emit({ type: 'stage', stage: 'enrich', status: 'done', detail: `${n} ${n === 1 ? 'match' : 'matches'} from Vaultry's ${SOURCE_LABEL[lookup.source] ?? lookup.source} lookup` });
+    return n;
   } catch (err) {
     // Enrichment helps but isn't needed to save the item.
-    log.warn('snap.enrich_skipped', { source, error: err instanceof Error ? err.name : 'unknown' });
-    await emit({ type: 'stage', stage: 'enrich', status: 'skipped', detail: `Lookup unavailable: ${err instanceof Error ? err.message : 'error'}` });
-    return [];
+    log.warn('snap.enrich_skipped', { source: lookup.source, error: err instanceof Error ? err.name : 'unknown' });
+    return skip(`Lookup unavailable: ${err instanceof Error ? err.message : 'error'}`);
   }
 }
 enrichStep.maxRetries = 0;
+
+const SOURCE_LABEL: Record<string, string> = { scryfall: 'Scryfall', 'pokemon-tcg': 'Pokemon TCG', 'comic-vine': 'Comic Vine', isbn: 'ISBN' };
 
 /** What the model calls cost, from AI Gateway's own record of each generation. */
 async function costStep(calls: Array<CallInfo & { step: string }>) {
@@ -189,7 +242,13 @@ async function newConfirmToken(): Promise<string> {
   return crypto.randomUUID();
 }
 
-async function askForConfirmation(kind: 'coin' | 'trading_card', proposal: CoinProposal | CardProposal, confirmToken: string, candidateCount: number) {
+const PICK_PROMPT: Partial<Record<SupportedKind, string>> = {
+  trading_card: 'Check the fields and pick a matching card',
+  comic_book: 'Check the fields and pick a matching issue',
+  book: 'Check the fields against the catalog record',
+};
+
+async function askForConfirmation(kind: SupportedKind, proposal: Proposal, confirmToken: string, matchCount: number) {
   'use step';
   const { inferred, ...fields } = proposal;
   await emit({ type: 'proposal', kind, fields, inferred, confirmToken });
@@ -197,18 +256,18 @@ async function askForConfirmation(kind: 'coin' | 'trading_card', proposal: CoinP
     type: 'stage',
     stage: 'confirm',
     status: 'waiting',
-    detail: candidateCount > 0 ? 'Check the fields and pick a matching card' : 'Check the fields, edit any, then save',
+    detail: matchCount > 0 && PICK_PROMPT[kind] ? PICK_PROMPT[kind] : 'Check the fields, edit any, then save',
   });
 }
 
-async function createStep(kind: 'coin' | 'trading_card', fields: Record<string, unknown>, runId: string, simulateLostResponse: boolean) {
+async function createStep(kind: SupportedKind, fields: Record<string, unknown>, runId: string, simulateLostResponse: boolean) {
   'use step';
   const { attempt } = getStepMetadata();
   await emit({ type: 'stage', stage: 'confirm', status: 'done', detail: 'Confirmed' });
   await emit({ type: 'stage', stage: 'create', status: attempt > 1 ? 'retrying' : 'running', detail: attempt > 1 ? `Attempt ${attempt}` : undefined });
 
   const collections = await vaultry.listCollections();
-  const collection = collections.find((c) => c.collectionTypeId === (kind === 'coin' ? 'coins' : 'trading_cards'));
+  const collection = collections.find((c) => c.collectionTypeId === COLLECTION_TYPE[kind]);
   if (!collection) throw new FatalError(`The Vaultry demo tenant has no ${kind} collection`);
 
   const created = await vaultry.createItem({ collectionId: collection.id, ...toVaultryItem(kind, fields) }, runId);

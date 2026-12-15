@@ -1,13 +1,14 @@
 # Evals: field accuracy and cost per item
 
-This folder measures how well Snap reads a coin or a card from a photo, and what each item costs. It runs the app's own `classifyPhoto`, `extractCoin` and `extractCard` (`lib/ai/vision.ts`), so it tests the same prompts, schemas and AI Gateway options production uses.
+This folder measures how well Snap reads a coin, a card, a comic or a book from a photo, and what each item costs. It runs the app's own `classifyPhoto` and extract functions (`lib/ai/vision.ts`), so it tests the same prompts, schemas and AI Gateway options production uses.
 
 ```bash
 pnpm tsx --env-file=.env.local evals/run-evals.mts                                         # default: Sonnet 5.5
 SNAP_EXTRACT_MODEL=anthropic/claude-haiku-5.5 pnpm tsx --env-file=.env.local evals/run-evals.mts
+EVAL_ONLY=comic-,book- pnpm tsx --env-file=.env.local evals/run-evals.mts                    # only files starting with these
 ```
 
-Each run is paid (about $0.17 on Sonnet for the 18 photos, $0.03 on Haiku) and writes `results/<model>.json` with every prediction, cost and latency.
+Each run is paid (about $0.26 on Sonnet for all 26 photos, $0.04 on Haiku) and writes `results/<model>.json` with every prediction, cost and latency. A run with `EVAL_ONLY` writes `results/<model>.only-<prefixes>.json` instead, so it never replaces a full run.
 
 ## Method
 
@@ -62,6 +63,24 @@ Per field (correct out of total):
 | card year | 7/7 | 6/7 | 7/7 |
 
 Classify costs about $0.0005 a photo and takes about one second on its own. No run hit an error or needed the Gateway fallback.
+
+## Comics and books (2026-12-15)
+
+Added with the comic book and book types: 8 more public-domain photos, 4 Golden Age comic covers (Fawcett and Fiction House, 1940 to 1943) and 4 books (three covers and one title page, 1851 to 1925). Sources: [photos/SOURCES.md](photos/SOURCES.md). These ran on their own (`EVAL_ONLY=comic-,book-`); the Sonnet run also re-ran the Morgan dollar as a regression check, and it scored 4 of 4.
+
+- **Fields scored:** comics: series, issue number, publisher, year (16 values). Books: title, author, publisher, year, and ISBN (20 values).
+- **Labels:** like the T206 cards, a value collectors know for that exact item counts even when it isn't printed. Two examples: Whiz Comics #2 prints no issue number and is labeled "2" (some catalogs list it as "1", which is also accepted), and the Wings Comics cover prints "Sept." but no year, so it is labeled 1940. Every book here predates ISBNs, so ISBN is labeled null and only an empty answer scores: this tests that the model never invents one.
+
+| Extract model | Classified | Comic fields | Book fields | All fields | Cost per item | Latency |
+|---|---|---|---|---|---|---|
+| `anthropic/claude-sonnet-5.5` (default) | 8/8 | 16/16 | 18/20 | 94.4% | $0.0109 | 4.7 s |
+| `anthropic/claude-haiku-5.5` | 8/8 | 15/16 | 19/20 | 94.4% | **$0.0016** | 6.5 s |
+| `google/gemini-3.7-flash` (fallback) | 8/8 | 16/16 | 18/20 | 94.4% | $0.0041 | 6.7 s |
+
+- **The Wizard of Oz cover is the hard one.** It prints only the title and the author and illustrator. Sonnet and Gemini left publisher and year empty rather than guess, and Haiku left publisher empty. The label says George M. Hill, 1900, because the photo is that first-edition binding, but an empty field is a fair answer for a person to fill in.
+- **Haiku's one wrong value:** Fight Comics #29 as 1944. The cover says "Dec." and the issue is dated December 1943.
+- **No model invented an ISBN.** All 12 answers for the four books were empty.
+- **Classify sorted all 8 correctly** into comic_book or book, with the classify prompt now listing five choices.
 
 ## What the errors look like
 
