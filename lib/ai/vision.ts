@@ -1,6 +1,6 @@
 import { generateText, Output } from 'ai';
 import type { z } from 'zod';
-import { BookProposalSchema, CardProposalSchema, CoinProposalSchema, ComicProposalSchema, ITEM_KINDS, StampProposalSchema, type ItemKind, type SupportedKind } from '@/lib/schemas';
+import { BookProposalSchema, CardProposalSchema, CoinProposalSchema, ComicProposalSchema, BullionProposalSchema, ITEM_KINDS, StampProposalSchema, type ItemKind, type SupportedKind } from '@/lib/schemas';
 import { MODELS, gatewayOptions } from './models';
 
 export interface Photo {
@@ -44,11 +44,12 @@ When you cannot tell a value from the photo or from well-established collecting 
 /** The classify question. The kinds are a closed list, so the answer can only be one of them. */
 const CLASSIFY_PROMPT = [
   'What is this? Answer with one of:',
-  '- coin: a coin with a face value',
+  '- coin: anything with a face value, including bullion coins such as a Silver Eagle, a Maple Leaf or a Krugerrand',
   '- trading_card: a sports or game card, raw or in a grading slab',
   '- comic_book: a periodical with an issue number',
   '- book',
   '- stamp: a postage stamp, loose or on a cover',
+  '- bullion: a bar, round or ingot of precious metal with no face value, often stamped with weight and fineness or sealed in an assay card',
   '- other: anything else',
 ].join('\n');
 
@@ -107,6 +108,9 @@ export const extractBook = (photo: Photo, tenant?: string) =>
 export const extractStamp = (photo: Photo, tenant?: string) =>
   extract(StampProposalSchema, 'Propose catalog fields for this postage stamp. Read the country, denomination and any date from the stamp itself; list in `inferred` every field you did not read in the photo.', photo, tenant);
 
+export const extractBullion = (photo: Photo, tenant?: string) =>
+  extract(BullionProposalSchema, 'Propose catalog fields for this bar, round or ingot of precious metal. Read the metal, weight, unit, fineness and refiner from the piece or its assay card exactly as stamped; list in `inferred` every field you did not read in the photo.', photo, tenant);
+
 /** The extract call for each kind Snap catalogs. The workflow, the evals and scripts all use this one map. */
 export const EXTRACT_BY_KIND = {
   coin: extractCoin,
@@ -114,4 +118,5 @@ export const EXTRACT_BY_KIND = {
   comic_book: extractComic,
   book: extractBook,
   stamp: extractStamp,
+  bullion: extractBullion,
 } as const satisfies Record<SupportedKind, (photo: Photo, tenant?: string) => Promise<unknown>>;

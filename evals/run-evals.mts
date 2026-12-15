@@ -34,7 +34,7 @@ type Rule =
 
 const EXTRACT = EXTRACT_BY_KIND;
 /** The per-field key prefix in the summary. */
-const PREFIX = { coin: 'coin', trading_card: 'card', comic_book: 'comic', book: 'book', stamp: 'stamp' } as const satisfies Record<keyof typeof EXTRACT, string>;
+const PREFIX = { coin: 'coin', trading_card: 'card', comic_book: 'comic', book: 'book', stamp: 'stamp', bullion: 'bullion' } as const satisfies Record<keyof typeof EXTRACT, string>;
 
 interface Label {
   kind: keyof typeof EXTRACT;

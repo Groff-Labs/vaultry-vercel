@@ -17,7 +17,7 @@ import { plausibleIsbn } from '@/lib/isbn';
 import { log } from '@/lib/log';
 import { recordModelCall, recordModelCost, recordRun } from '@/lib/metrics';
 import type { RunEvent, Stage } from '@/lib/run-events';
-import type { BookProposal, CardProposal, CoinProposal, ComicProposal, StampProposal, SupportedKind } from '@/lib/schemas';
+import type { BookProposal, CardProposal, CoinProposal, ComicProposal, StampProposal, BullionProposal, SupportedKind } from '@/lib/schemas';
 import { ConfirmSchema } from '@/lib/schemas/confirm';
 import { vaultry, vaultryUrl } from '@/lib/vaultry';
 import { COLLECTION_TYPE, toVaultryItem } from '@/lib/vaultry-mapping';
@@ -125,10 +125,11 @@ const KIND_LABEL: Record<SupportedKind | 'other', string> = {
   comic_book: 'A comic book',
   book: 'A book',
   stamp: 'A stamp',
+  bullion: 'A bar or round of precious metal',
   other: NOT_SUPPORTED,
 };
 
-type Proposal = CoinProposal | CardProposal | ComicProposal | BookProposal | StampProposal;
+type Proposal = CoinProposal | CardProposal | ComicProposal | BookProposal | StampProposal | BullionProposal;
 
 async function extractStep(input: IntakeInput, kind: SupportedKind) {
   'use step';
@@ -214,6 +215,7 @@ enrichStep.maxRetries = 0;
 const NO_LOOKUP: Partial<Record<SupportedKind, string>> = {
   coin: 'No catalog lookup for coins',
   stamp: 'No catalog lookup for stamps',
+  bullion: 'No catalog lookup for bullion',
 };
 
 const SOURCE_LABEL: Record<string, string> = { scryfall: 'Scryfall', 'pokemon-tcg': 'Pokemon TCG', 'comic-vine': 'Comic Vine', isbn: 'ISBN' };

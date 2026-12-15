@@ -68,6 +68,14 @@ const FIELD_LABELS: Record<string, string> = {
   perforation: 'Perforation',
   printMethod: 'Print method',
   watermark: 'Watermark',
+  metalType: 'Metal',
+  form: 'Form',
+  purity: 'Fineness',
+  weight: 'Weight',
+  weightUnit: 'Unit (oz, g or kg)',
+  mint: 'Refiner or mint',
+  assayer: 'Assayer',
+  assayNumber: 'Serial or assay number',
 };
 
 /** Field groups, in display order. Fields not listed fall into the first group. */
@@ -95,8 +103,13 @@ const GROUPS: Record<SupportedKind, Array<{ title: string; fields: string[] }>> 
     { title: 'Production', fields: ['perforation', 'printMethod', 'watermark'] },
     { title: 'Condition', fields: ['grade', 'certificationService', 'certificationNumber'] },
   ],
+  bullion: [
+    { title: 'What it is', fields: ['name', 'metalType', 'form', 'weight', 'weightUnit', 'purity', 'mint', 'year'] },
+    { title: 'Provenance', fields: ['assayer', 'assayNumber'] },
+  ],
 };
-const NUMBER_FIELDS = new Set(['year']);
+/** Numeric fields and what a person may type into each. Kept as text while typing, parsed on save. */
+const NUMBER_FIELDS: Record<string, RegExp> = { year: /^\d{1,4}$/, weight: /^\d{1,6}(\.\d{1,4})?$/ };
 const BOOLEAN_FIELDS = new Set(['autograph', 'memorabilia', 'isKeyIssue', 'isSigned', 'isFirstEdition']);
 /** Kinds whose catalog match can supply a cover image. */
 const COVER_KINDS = new Set<SupportedKind>(['trading_card', 'comic_book']);
@@ -110,7 +123,7 @@ interface Pick {
 }
 const HIDDEN_FIELDS = new Set(['kind']);
 /** What Snap catalogs, for the "not supported" sentence. */
-const SUPPORTED_LIST = 'coins, trading cards, comics, books and stamps';
+const SUPPORTED_LIST = 'coins, trading cards, comics, books, stamps and bullion';
 
 /** Follow the run's event stream, reconnecting from the last event after a drop. */
 function useRunEvents(runId: string) {
@@ -423,6 +436,8 @@ function DoneBanner({ done }: { done: DoneEvent }) {
 
 function ConfirmForm({ runId, proposal, picks, bookRecord }: { runId: string; proposal: ProposalEvent; picks: Pick[]; bookRecord: BookRecord | null }) {
   const [values, setValues] = useState<Record<string, unknown>>(proposal.fields);
+  // What a person has typed into a number field, so a half-typed "1." stays visible while values keeps the last valid number.
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [cover, setCover] = useState<string | null>(null);
   const [sending, setSending] = useState<'save' | 'discard' | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -457,8 +472,17 @@ function ConfirmForm({ runId, proposal, picks, bookRecord }: { runId: string; pr
 
   function setField(key: string, raw: string, previous: unknown) {
     const trimmed = raw.trim();
-    const next = trimmed === '' ? null : NUMBER_FIELDS.has(key) ? (/^\d{1,4}$/.test(trimmed) ? Number(trimmed) : previous) : raw;
+    const pattern = NUMBER_FIELDS[key];
+    if (pattern) setDrafts((d) => ({ ...d, [key]: raw }));
+    const next = trimmed === '' ? null : pattern ? (pattern.test(trimmed) ? Number(trimmed) : previous) : raw;
     setValues((v) => ({ ...v, [key]: next }));
+  }
+
+  /** Copy a catalog record's fields over the AI's, and clear their check badges. */
+  function applyFields(fromRecord: Record<string, unknown>) {
+    setValues((v) => ({ ...v, ...fromRecord }));
+    setDrafts((d) => Object.fromEntries(Object.entries(d).filter(([k]) => !(k in fromRecord))));
+    setInferred((prev) => new Set([...prev].filter((k) => !(k in fromRecord))));
   }
 
   /** Copy the ISBN record's non-empty fields over the AI's. */
@@ -468,8 +492,7 @@ function ConfirmForm({ runId, proposal, picks, bookRecord }: { runId: string; pr
         .map((k) => [k, record[k]] as const)
         .filter(([, v]) => v !== null && v !== ''),
     );
-    setValues((v) => ({ ...v, ...fromRecord }));
-    setInferred((prev) => new Set([...prev].filter((k) => !(k in fromRecord))));
+    applyFields(fromRecord);
   }
 
   return (
@@ -569,8 +592,8 @@ function ConfirmForm({ runId, proposal, picks, bookRecord }: { runId: string; pr
                     </label>
                     <input
                       id={id}
-                      value={value == null ? '' : String(value)}
-                      inputMode={NUMBER_FIELDS.has(key) ? 'numeric' : undefined}
+                      value={key in drafts ? drafts[key] : value == null ? '' : String(value)}
+                      inputMode={key === 'weight' ? 'decimal' : NUMBER_FIELDS[key] ? 'numeric' : undefined}
                       placeholder="Unknown"
                       onChange={(e) => setField(key, e.target.value, value)}
                       className="w-full rounded-lg border border-border bg-bg-primary px-3 py-2 text-sm text-text-primary placeholder:text-text-muted focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
