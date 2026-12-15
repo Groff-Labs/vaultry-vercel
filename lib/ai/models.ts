@@ -2,7 +2,7 @@ import type { GatewayProviderOptions } from '@ai-sdk/gateway';
 
 /**
  * Model choices (decision D5), all through AI Gateway. Classify is a cheap
- * three-way choice, so it runs on the small model; extract reads fine print
+ * choice among eight kinds, so it runs on the small model; extract reads fine print
  * on coins and cards, so it gets the strong one. The fallback is a different
  * provider, so one provider's outage doesn't stop intake. All three are
  * zero-data-retention models in the Gateway catalog.
