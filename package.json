@@ -11,6 +11,7 @@
   "dependencies": {
     "@ai-sdk/gateway": "4.0.167",
     "@vercel/blob": "2.9.0",
+    "@vercel/oidc": "6.0.1",
     "ai": "7.1.5",
     "next": "16.5.1",
     "react": "19.3.1",

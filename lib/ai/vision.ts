@@ -3,7 +3,7 @@ import { CardProposalSchema, CoinProposalSchema, ITEM_KINDS, type ItemKind } fro
 import { MODELS, gatewayOptions } from './models';
 
 export interface Photo {
-  data: Uint8Array;
+  data: Uint8Array<ArrayBuffer>;
   mediaType: string;
 }
 
