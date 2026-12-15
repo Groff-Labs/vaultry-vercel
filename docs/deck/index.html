@@ -224,7 +224,7 @@
   <div class="body">
     <div class="fig"><img src="../diagrams/02-snap-overview.svg" alt="Snap on Vercel beside Vaultry on AWS: people reach Snap at /snap through Vaultry's CloudFront and WAF, and Snap calls Vaultry's intake API with a Vercel OIDC token"></div>
     <div class="side">
-      <div class="point focal"><h3>In: people at /snap</h3><p>Through Vaultry's own CloudFront and WAF, on Vaultry's domain. Only Snap's cookie is forwarded.</p></div>
+      <div class="point focal"><h3>In: people at /snap</h3><p>Through Vaultry's own CloudFront and WAF, on Vaultry's domain. Only Snap's cookies are forwarded.</p></div>
       <div class="point focal"><h3>Out: one intake API</h3><p>Snap calls Vaultry with a Vercel OIDC token. It never touches Aurora or S3.</p></div>
       <div class="point"><h3>What stays on AWS, and why</h3><p>The API, Aurora, S3, billing, auth and monitoring. It is the system of record with years of tenant-safety work, and nothing in the pain requires moving it.</p></div>
     </div>
@@ -302,11 +302,11 @@
   <p class="sub">How we know it's working</p>
   <div class="mrow">
     <div class="m focal"><div class="k">Time per item</div><div class="v">4 s + a check</div><div class="d">By hand: 30 s to 15 min, with research.</div></div>
-    <div class="m"><div class="k">Accuracy</div><div class="v">72 / 72</div><div class="d">Coin and card fields, 18 photos. Comics and books: 34 / 36 on 8.</div></div>
+    <div class="m"><div class="k">Accuracy</div><div class="v">72 / 72</div><div class="d">Coin and card fields, 18 photos. Comics and books: 34 / 36 on 8. Stamps and bullion: 50 / 50 on 10.</div></div>
     <div class="m"><div class="k">Cost per item</div><div class="v">~1¢</div><div class="d">$0.008 to $0.011 on Sonnet, measured from the Gateway.</div></div>
     <div class="m"><div class="k">Reliability</div><div class="v">1 item</div><div class="d">A lost reply, retried, returned the same item. Fallback not yet tested by a real outage.</div></div>
   </div>
-  <div class="foot"><span>The first canary has not run yet. Trial activation is measured after launch; no number is claimed.</span><span>8 / 10</span></div>
+  <div class="foot"><span>One canary aborted as a rehearsal, one approved. Trial activation is measured after launch; no number is claimed.</span><span>8 / 10</span></div>
 </section>
 
 <!-- 9. Into production (Step 4.7) -->
@@ -357,7 +357,7 @@
     </div>
     <div>
       <h3>How AI behavior was validated</h3>
-      <div class="v-row"><span>Test set</span>26 public-domain photos: coins, cards, comics, books</div>
+      <div class="v-row"><span>Test set</span>36 public-domain or CC0 photos: coins, cards, comics, books, stamps, bullion</div>
       <div class="v-row"><span>Rubric</span>Per-field scoring; an empty answer is right when the photo doesn't show it</div>
       <div class="v-row"><span>Eval</span>Three models compared on accuracy, cost and latency</div>
       <div class="v-row"><span>Regression</span>A coin from the first set re-run after the prompts changed: still 4 of 4</div>
