@@ -13,6 +13,8 @@ import { get } from '@vercel/blob';
 import { FatalError, RetryableError, defineHook, getStepMetadata, getWorkflowMetadata, getWritable, sleep } from 'workflow';
 import { classifyPhoto, extractCard, extractCoin, type CallInfo, type Photo } from '@/lib/ai/vision';
 import { emit } from '@/lib/emit';
+import { log } from '@/lib/log';
+import { recordModelCall, recordModelCost, recordRun } from '@/lib/metrics';
 import type { CardCandidate, RunEvent, Stage } from '@/lib/run-events';
 import type { CardProposal, CoinProposal } from '@/lib/schemas';
 import { ConfirmSchema } from '@/lib/schemas/confirm';
@@ -107,6 +109,8 @@ async function classifyStep(input: IntakeInput) {
   'use step';
   await emit({ type: 'stage', stage: 'classify', status: 'running' });
   const { kind, call } = await classifyPhoto(await loadPhoto(input.photoPathname, input.contentType), input.tenant);
+  recordModelCall('classify', call);
+  log.info('snap.classified', { kind, model: call.servedModel, ms: call.ms });
   const label = kind === 'coin' ? 'A coin' : kind === 'trading_card' ? 'A trading card' : 'Not a coin or a trading card';
   await emit({ type: 'stage', stage: 'classify', status: 'done', detail: label });
   return { kind, call };
@@ -119,6 +123,8 @@ async function extractStep(input: IntakeInput, kind: 'coin' | 'trading_card') {
   const photo = await loadPhoto(input.photoPathname, input.contentType);
   const { proposal, call } = kind === 'coin' ? await extractCoin(photo, input.tenant) : await extractCard(photo, input.tenant);
   const fellBack = call.servedModel !== call.requestedModel;
+  recordModelCall('extract', call);
+  log.info('snap.extracted', { kind, model: call.servedModel, fallback: fellBack, ms: call.ms, attempt, inferredFields: proposal.inferred.length });
   await emit({
     type: 'stage',
     stage: 'extract',
@@ -146,6 +152,7 @@ async function enrichStep(kind: 'coin' | 'trading_card', proposal: CoinProposal 
     return cards;
   } catch (err) {
     // Enrichment helps but isn't needed to save the item.
+    log.warn('snap.enrich_skipped', { source, error: err instanceof Error ? err.name : 'unknown' });
     await emit({ type: 'stage', stage: 'enrich', status: 'skipped', detail: `Lookup unavailable: ${err instanceof Error ? err.message : 'error'}` });
     return [];
   }
@@ -169,7 +176,10 @@ async function costStep(calls: Array<CallInfo & { step: string }>) {
       return { ...call, costUsd: null };
     }),
   );
-  await emit({ type: 'cost', calls: priced, totalUsd: priced.reduce((sum, c) => sum + (c.costUsd ?? 0), 0) });
+  const totalUsd = priced.reduce((sum, c) => sum + (c.costUsd ?? 0), 0);
+  for (const c of priced) if (c.costUsd != null) recordModelCost(c.step, c.servedModel, c.costUsd);
+  log.info('snap.priced', { totalUsd, unpriced: priced.filter((c) => c.costUsd == null).length });
+  await emit({ type: 'cost', calls: priced, totalUsd });
 }
 costStep.maxRetries = 0;
 
@@ -209,6 +219,7 @@ async function createStep(kind: 'coin' | 'trading_card', fields: Record<string, 
     throw new RetryableError('Simulated: the response from Vaultry was lost after it saved the item', { retryAfter: 2000 });
   }
 
+  log.info('snap.saved', { kind, replayed: created.replayed, attempt });
   await emit({
     type: 'stage',
     stage: 'create',
@@ -234,6 +245,8 @@ photoStep.maxRetries = 1;
 async function reportFailure(stage: Stage, message: string) {
   'use step';
   const detail = message.length > 200 ? `${message.slice(0, 200)}...` : message;
+  recordRun('failed');
+  log.error('snap.run_failed', { stage, detail });
   await emit({ type: 'stage', stage, status: 'failed', detail });
   await emit({ type: 'done', outcome: 'failed', detail });
   await getWritable().close();
@@ -244,6 +257,8 @@ reportFailure.maxRetries = 2;
 async function finish(event: Extract<RunEvent, { type: 'done' }>, confirmNote?: string) {
   'use step';
   if (confirmNote) await emit({ type: 'stage', stage: 'confirm', status: 'skipped', detail: confirmNote });
+  recordRun(event.outcome);
+  log.info('snap.run_finished', { outcome: event.outcome, replayed: event.item?.replayed ?? null });
   await emit(event);
   await getWritable().close();
 }

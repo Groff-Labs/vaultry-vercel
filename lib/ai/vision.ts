@@ -54,6 +54,8 @@ export async function classifyPhoto(photo: Photo, tenant?: string): Promise<{ ki
       ],
     }],
     providerOptions: gatewayOptions('classify', tenant),
+    // Spans keep model, tokens and timing; never the photo or the answer.
+    telemetry: { functionId: 'snap.classify', recordInputs: false, recordOutputs: false },
   });
   return { kind: result.output, call: callInfo(MODELS.classify, started, result) };
 }
@@ -72,6 +74,7 @@ export async function extractCoin(photo: Photo, tenant?: string) {
       ],
     }],
     providerOptions: gatewayOptions('extract', tenant),
+    telemetry: { functionId: 'snap.extract', recordInputs: false, recordOutputs: false },
   });
   return { proposal: result.output, call: callInfo(MODELS.extract, started, result) };
 }
@@ -90,6 +93,7 @@ export async function extractCard(photo: Photo, tenant?: string) {
       ],
     }],
     providerOptions: gatewayOptions('extract', tenant),
+    telemetry: { functionId: 'snap.extract', recordInputs: false, recordOutputs: false },
   });
   return { proposal: result.output, call: callInfo(MODELS.extract, started, result) };
 }
