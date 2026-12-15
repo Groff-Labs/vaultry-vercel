@@ -81,7 +81,7 @@ Two arrows cross the boundary, and Vaultry controls both. Going in, the person r
 
 ## 4. The working demo
 
-- **App:** DEMO_URL
+- **App:** https://app.vaultry.app/snap
 - **Snap login:** username `reviewer`; the password is sent separately.
 - **Vaultry login** (to see the item land): `vercel-interviewer`, with a password and a TOTP key sent separately. It is a member of a dedicated demo tenant that holds made-up coins and cards only.
 - **Code:** this repository. The Vaultry side is a private repository; its design is summarized below and in Vaultry's ADR-025.

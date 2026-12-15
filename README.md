@@ -6,7 +6,7 @@ The full write-up for Vaultry's engineering lead is in [docs/SUBMISSION.md](docs
 
 ## Try it
 
-- **App:** DEMO_URL
+- **App:** https://app.vaultry.app/snap
 - **Snap login:** username `reviewer`; the password is sent separately.
 - **Vaultry login,** to see the item land: `vercel-interviewer`, with a password and a TOTP key sent separately.
 
