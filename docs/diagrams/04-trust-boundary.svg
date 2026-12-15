@@ -99,8 +99,8 @@
 <text x="244" y="300" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">never the secret that guards the API</text>
 <rect x="232" y="316" width="304" height="56" rx="6" fill="#f3f1ec"/>
 <rect x="232" y="316" width="304" height="56" rx="6" fill="#ffffff" stroke="#c4bfb4" stroke-width="1"/>
-<text x="244" y="336" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Only snap_session forwarded</text>
-<text x="244" y="352" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">origin request policy: cookie allow list</text>
+<text x="244" y="336" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Only Snap's two cookies forwarded</text>
+<text x="244" y="352" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">allow list: snap_session, _vcrr canary</text>
 <text x="244" y="364" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">every header except Host</text>
 <rect x="232" y="380" width="304" height="56" rx="6" fill="#f3f1ec"/>
 <rect x="232" y="380" width="304" height="56" rx="6" fill="#ffffff" stroke="#c4bfb4" stroke-width="1"/>

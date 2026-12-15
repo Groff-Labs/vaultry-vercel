@@ -8,7 +8,7 @@ They were drawn with [diagram-design](https://github.com/cathrynlavery/diagram-d
 
 ![Vaultry on AWS today](01-vaultry-on-aws.svg)
 
-The system of record, which Snap leaves alone. One Bun container serves the API and the web app behind CloudFront, AWS WAF and a load balancer that only CloudFront can reach. Aurora is highlighted because tenant isolation is the property everything else protects: a `tenant_id` filter in the code, with row-level security in Postgres behind it. The accounts come from Landing Zone Accelerator. DNS is on Cloudflare. [HTML version](01-vaultry-on-aws.html)
+The system of record, which Snap leaves alone. One Bun container serves the API and the web app behind CloudFront, AWS WAF and a load balancer that only CloudFront can reach. Aurora is highlighted because tenant isolation is the property everything else protects: request-path queries built by Drizzle ORM with bound parameters, a `tenant_id` filter in the code, and row-level security in Postgres behind both. The accounts come from Landing Zone Accelerator. DNS is on Cloudflare. [HTML version](01-vaultry-on-aws.html)
 
 ## 2. Snap: where Vercel fits
 
@@ -38,7 +38,7 @@ Snap's traces, logs and metrics on Vercel. Each run is one trace. Prompts and ph
 
 ![How a change reaches production](06-delivery-path.svg)
 
-How a change ships in each repo. Snap gets a preview deployment for every pull request and instant rollback. Vaultry's app and infra repos ship through CI with no preview. That gap is the main delivery argument in the [write-up](../SUBMISSION.md). [HTML version](06-delivery-path.html)
+How a change ships in each repo. Snap gets a preview deployment and six required checks on every pull request, then a 10% canary with Rolling Releases that a person approves or aborts, and instant rollback. Vaultry's app and infra repos ship through CI with rolling ECS deploys, fast but with no UI preview. Snap shows how to close that gap without standing cost; see the [write-up](../SUBMISSION.md). [HTML version](06-delivery-path.html)
 
 ## 7. Signing in to Snap through Vaultry
 

@@ -62,7 +62,7 @@ pnpm tsx --env-file=.env.local scripts/try-extract.mts evals/photos/*.jpg
 ## More
 
 - [docs/SUBMISSION.md](docs/SUBMISSION.md): problem, architecture, Vercel choices, rollout plan, measures, risks.
-- [docs/deck](docs/deck/index.html): the 10-slide presentation (plus a backup slide), also as a [PDF](docs/deck/snap-deck.pdf).
+- [docs/deck](docs/deck/index.html): the 10-slide presentation (plus two backup slides), also as a [PDF](docs/deck/snap-deck.pdf).
 - [docs/diagrams](docs/diagrams/README.md): six diagrams of Vaultry on AWS and Snap on Vercel, from architecture to controls, observability and delivery.
 - [docs/PRODUCT-FEEDBACK.md](docs/PRODUCT-FEEDBACK.md): candid notes on Vercel from this build and an earlier one.
 - [evals/README.md](evals/README.md): how field accuracy and cost per item are measured.

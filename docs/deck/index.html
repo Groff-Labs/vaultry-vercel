@@ -376,8 +376,24 @@
     <div class="side">
       <div class="point focal"><h3>A token per call</h3><p>Vercel OIDC, audience <span class="mono">vaultry-intake</span>, production deployments only.</p></div>
       <div class="point"><h3>Snap's own origin secret</h3><p>Never the one that guards Vaultry's API. The vercel.app address redirects to /snap.</p></div>
-      <div class="point"><h3>Vaultry's cookie stays home</h3><p>Only <span class="mono">snap_session</span> is forwarded, and a build test fails if any non-AWS origin could get a Vaultry cookie.</p></div>
+      <div class="point"><h3>Vaultry's cookie stays home</h3><p>Only Snap's session and Vercel's canary cookie are forwarded, and a build test fails if any non-AWS origin could get a Vaultry cookie.</p></div>
       <div class="point"><h3>One demo tenant, two kill switches</h3><p><span class="mono">disable-snap</span> stops intake in 30 seconds with no deploy.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>Snap for Vaultry</span><span>Backup</span></div>
+</section>
+
+<!-- Backup: per-user identity, designed (ADR-026) -->
+<section class="slide" id="b2">
+  <p class="eyebrow"><b>Backup</b> · next step · designed, not built</p>
+  <h2>Backup: signing in to Snap through Vaultry</h2>
+  <div class="body">
+    <div class="fig"><img src="../diagrams/07-sign-in-through-vaultry.svg" alt="Sequence: Snap sets a state cookie and sends the person to Vaultry's launch route; Vaultry signs them in and issues a one-time code to Snap's fixed callback; Snap redeems it with its Vercel OIDC token for a 30-minute grant signed by Vaultry; every intake call then carries the token and the grant"></div>
+    <div class="side">
+      <div class="point focal"><h3>Two keys</h3><p>The OIDC token proves Snap is calling. The one-time code proves which person sent it.</p></div>
+      <div class="point"><h3>One sign-in</h3><p>Vaultry's own sign-in, two-factor and passkeys. No password in Snap, and items name the real person.</p></div>
+      <div class="point"><h3>The session stays home</h3><p>Snap gets a 30-minute grant, never Vaultry's session cookie.</p></div>
+      <div class="point"><h3>Scope unchanged</h3><p>Still the demo tenant until per-tenant limits exist. Proposed in Vaultry's ADR-026.</p></div>
     </div>
   </div>
   <div class="foot"><span>Snap for Vaultry</span><span>Backup</span></div>
