@@ -11,6 +11,8 @@
  */
 import { getVercelOidcToken } from '@vercel/oidc';
 import { FatalError, RetryableError } from 'workflow';
+import { log } from '@/lib/log';
+import { recordVaultryCall } from '@/lib/metrics';
 import type { CardCandidate } from '@/lib/run-events';
 
 const AUDIENCE = process.env.VAULTRY_INTAKE_AUDIENCE ?? 'vaultry-intake';
@@ -26,19 +28,36 @@ export function vaultryUrl(path: string): string {
   return `${baseUrl()}${path}`;
 }
 
+/** A bounded name for the metric tag: the route, not the ids in it. */
+function operationOf(method: string, path: string): string {
+  if (path.startsWith('/lookups/')) return 'lookup';
+  if (path.endsWith('/photos')) return 'attach_photo';
+  if (path === '/items') return 'create_item';
+  return `${method.toLowerCase()}${path.replace(/\/[^/]+$/, '')}` || 'other';
+}
+
 async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const method = init.method ?? 'GET';
+  const operation = operationOf(method, path);
   const token = await getVercelOidcToken({ audience: AUDIENCE });
   const headers = new Headers(init.headers);
   headers.set('Authorization', `Bearer ${token}`);
-  const res = await fetch(`${baseUrl()}/api/v1/intake${path}`, {
-    ...init,
-    headers,
-    signal: AbortSignal.timeout(20_000),
-  });
+  const started = performance.now();
+  let res: Response;
+  try {
+    res = await fetch(`${baseUrl()}/api/v1/intake${path}`, { ...init, headers, signal: AbortSignal.timeout(20_000) });
+  } catch (error) {
+    recordVaultryCall(operation, 0, performance.now() - started);
+    log.warn('vaultry.call_failed', { operation, error: error instanceof Error ? error.name : 'unknown' });
+    throw error;
+  }
+  const ms = Math.round(performance.now() - started);
+  recordVaultryCall(operation, res.status, ms);
   const body = (await res.json().catch(() => ({}))) as { data?: T; error?: string; code?: string };
   if (res.ok) return body.data as T;
 
-  const message = `Vaultry ${res.status} on ${init.method ?? 'GET'} ${path}: ${body.error ?? 'no body'}`;
+  log.warn('vaultry.call_rejected', { operation, status: res.status, code: body.code ?? null, ms });
+  const message = `Vaultry ${res.status} on ${method} ${path}: ${body.error ?? 'no body'}`;
   if (res.status === 409 || res.status === 429 || res.status >= 500) {
     const retryAfter = Number(res.headers.get('retry-after'));
     throw new RetryableError(message, Number.isFinite(retryAfter) && retryAfter > 0 ? { retryAfter: retryAfter * 1000 } : undefined);
