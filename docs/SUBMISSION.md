@@ -100,20 +100,31 @@ Two arrows cross the boundary, and Vaultry controls both. Going in, the person r
 
 ## 5. Rollout plan
 
-**Phase 1: intake (this slice).**
+Snap moves through five stages. Each has a gate to pass before the next, and each can be undone.
 
-1. Demo tenant only, behind both kill switches. This is where it is today.
-2. Opt-in beta for real customers. This needs one Vaultry change first: Vaultry as an OAuth provider, so a customer signs in to Snap with their Vaultry account and Snap acts as that user, in their tenant, under their caps. The single-tenant OIDC trust stays for service identity; the user's grant becomes the authority for which tenant to write.
-3. General availability once the eval set's accuracy and the cost per item hold on real photos.
+| Stage | What happens | Gate to the next stage |
+|---|---|---|
+| **Preview** | Every pull request gets its own Vercel deployment. CI runs lint, typecheck, build, Semgrep, osv-scanner and gitleaks, and `main` requires all six to pass. | Checks green and a person has used the preview. |
+| **Validation** | A change to a prompt, schema or model re-runs the evals: 26 labeled public-domain photos, scored per field, across three models. The preview is exercised up to the confirm screen. | Accuracy and cost per item hold against the last run. |
+| **Canary** | Two kinds. By deployment: Vercel Rolling Releases sends a share of traffic to the new deployment (for example 10%, then 50%) before the rest. By audience: the demo tenant today, then opt-in beta tenants, then one plan tier, through a Vaultry entitlement. | The failed-run and intake-error monitors stay quiet and AI spend stays inside the budget. |
+| **Cutover** | The rolling release completes and the entitlement turns on for every plan. | Done. |
+| **Rollback** | Three levers, each at a different layer (below). | |
 
-Rollback at every step: `disable-snap` stops intake within 30 seconds with no deploy, and turning the feature flag off removes it entirely.
+**Rollback levers, fastest first:**
 
-**Phase 2: move the frontends (design only).**
+1. **Vercel Instant Rollback.** The previous production deployment is still live, so production points back to it without a rebuild. During a rolling release, aborting sends all traffic back to the current deployment.
+2. **`disable-snap`.** A Vaultry ops command. Intake answers 404 within 30 seconds, with no deploy on either side. Use it when the problem is what Snap writes, not how it renders.
+3. **`INTAKE_API_ENABLED=false`.** Removes the intake surface from Vaultry entirely, at its next deploy.
 
-1. **Marketing site first.** It is already a static Next.js export, so it moves to Vercel with little or no code change, gains per-PR previews for the SEO landing pages, and DNS cuts over behind a short TTL. Rollback: point DNS back at the existing CloudFront distribution, which stays up until the move is proven.
-2. **Then the single-page app.** It moves off the container to Vercel, and the API stays in ECS. The container stops serving static files. Release with Rolling Releases (a share of traffic first), and roll back with Vercel's instant rollback. The things to work through first: cookies shared between the SPA and API hosts, CloudFront origin verification for the API, and WAF rules that would see Vercel's egress addresses.
+**Two honest gaps.** Previews cannot save: Vaultry trusts only Snap's production deployment, so the save path is first proven in production, against the demo tenant. Rolling Releases is available on this plan but not configured on the project yet.
 
-This also answers "nowhere to try a change" for the frontend: every UI pull request gets a preview. Those previews call the production API with the tester's own account, so they cover UI changes, not API or schema changes. A backend change still needs a backend environment, and since the database was half of what Dev cost, a Postgres that branches per preview is the follow-on to evaluate. It is not part of this proposal.
+**Before real customers (between canary and cutover).** Four things change first:
+- **Identity.** When a person clicks Add from photo, Vaultry issues a short-lived grant it signs itself, naming their tenant, their user and the collections they may write to. Intake checks it alongside the OIDC token: the token proves Snap is calling, the grant says on whose behalf. The tenant comes only from the grant, never from Snap's request, and Snap's shared login goes away.
+- **Its own subdomain.** Snap moves from `/snap` to its own host, so its pages no longer share an origin with Vaultry (section 7).
+- **Limits per tenant.** Rate limits, a monthly AI quota per plan and a kill switch per tenant. AI Gateway calls are already tagged by tenant, so spend per tenant is measurable now.
+- **Terms.** Terms, privacy policy, subprocessor list and photo retention (section 7).
+
+**Later: the frontends (design only).** The marketing site is already a static export, so it can move with little code change and a DNS cutover with a short TTL; rollback is pointing DNS back at the CloudFront distribution, which stays up until the move is proven. The single-page app would follow, released with Rolling Releases. Its open questions are cookies shared between the app and the API, CloudFront origin verification for the API, and WAF rules that would see Vercel's egress addresses. Every UI pull request would then get a preview. The API, its schedulers and Aurora stay on ECS; moving them is a much larger project and is not part of this proposal.
 
 ## 6. Success measures
 
@@ -139,15 +150,34 @@ Haiku read every coin field correctly; its six misses were card fields left empt
 
 ## 7. Known limitations and risks
 
-- **Single-tenant intake.** Snap can write to one demo tenant only. Real customers need Vaultry as an OAuth provider (phase 1, step 2).
-- **Photo attach is not idempotent.** Vaultry's photo route has no idempotency key, so the step retries once at most; a lost reply can add one duplicate photo.
-- **A millisecond idempotency gap.** If the API task dies between inserting the item and marking its key done, a retry after 60 seconds takes over the key and can create a second item. Documented in Vaultry's ADR-025.
-- **Model errors.** Rare varieties, worn dates and grades are the weak spots. Grades are always marked as estimates and never saved without a person's check; the eval set measures the rest.
-- **WAF and IP-based limits.** Calls arrive from Vercel's shared egress, so per-IP rules see one client. Intake has its own limit (30 a minute, counted in Postgres). The first version exempted the whole intake path from the AWS Common Rule Set and the multipart SQL-injection rule; that was too broad and is closed. Now only one request skips them: a multipart `POST` to `/api/v1/intake/items/<id>/photos`, whose photo the Common Rule Set's 8 KB body rule would block. Every other intake request gets both rule sets, and a new edge rule blocks any intake request without a `Bearer ey...` token (every Vercel OIDC token is a JWT), with the path decoded first so an encoded path can't route around it. Behind that, the API verifies the token before it reads the body, caps the photo at 10 MB, accepts image types only and re-encodes the image.
-- **Two ways in, one guarded.** The vercel.app address redirects to `/snap` on the Vaultry app's domain, and non-page requests to it get 403, so all traffic passes Vaultry's WAF. Snap's previews stay on Vercel behind Vercel's own deployment protection, and Vaultry's intake API trusts only production tokens, so a preview can't write to Vaultry.
-- **Private network path.** Today the call crosses the public internet over TLS to CloudFront. Secure Compute (an Enterprise feature) is the path if Vaultry ever requires a private connection.
-- **Zero data retention depends on providers.** If no qualifying provider is available for a model, the request fails rather than routing elsewhere.
-- **AI disclosure.** The UI says the fields are AI-proposed and marks inferred ones. A customer-facing launch needs the same in Vaultry's terms and on the item itself.
+What I would tell you before kickoff.
+
+**What it does not do yet**
+
+- **One demo tenant, no per-user identity.** On purpose: a mistake in Snap or the model can't reach customer data. The OIDC token proves Snap is calling, not who it acts for. The signed grant in section 5 closes this.
+- **Previews stop at Save.** Vaultry trusts only Snap's production deployment, so a preview gets as far as the confirm screen and then a 401.
+- **Four collection types:** coins, trading cards, comic books and books. Each new type needs a schema, a prompt, a Vaultry mapping and its own evals.
+
+**Risks, and what covers them**
+
+- **Snap's pages share an origin with Vaultry.** Vaultry's session cookie never reaches Vercel's servers: CloudFront forwards only Snap's own cookie. But Snap's pages run on the same origin as Vaultry, so script served at `/snap` could call Vaultry's API with the signed-in person's session. Today that's our own code, shown only to demo users. Before every customer gets it, Snap moves to its own subdomain, or the Vercel team is run like production AWS: SSO, two-factor, few members and a strict CSP.
+- **Model errors.** Rare varieties, worn dates and grades are the weak spots. A person confirms every field, grades are marked as estimates, and the eval set measures the rest.
+- **Provider outage.** AI Gateway falls back to Gemini 3.7 Flash. Zero data retention depends on providers: if no qualifying provider is available for a model, the request fails rather than routing elsewhere.
+- **Cost at scale.** About a cent an item today, under a project budget on AI Gateway. Per-tenant quotas come before general availability.
+- **Shared egress and the WAF.** Calls arrive from Vercel's shared egress, so per-IP rules see one client. Intake has its own limit (30 a minute, counted in Postgres). The first version exempted the whole intake path from the AWS Common Rule Set and the multipart SQL-injection rule; that was too broad and is closed. Now only one request skips them: a multipart `POST` to `/api/v1/intake/items/<id>/photos`, whose photo the Common Rule Set's 8 KB body rule would block. Every other intake request gets both rule sets, and an edge rule blocks any intake request without a `Bearer ey...` token (every Vercel OIDC token is a JWT), with the path decoded first so an encoded path can't route around it. Behind that, the API verifies the token before it reads the body, caps the photo at 10 MB, accepts image types only and re-encodes the image.
+- **Two ways in, one guarded.** The vercel.app address redirects to `/snap` on the Vaultry app's domain, and non-page requests to it get 403, so all traffic passes Vaultry's WAF. Previews stay on Vercel behind Vercel's deployment protection.
+- **The network path is public.** The call into Vaultry crosses the internet over TLS to CloudFront, with an OIDC token. Secure Compute (an Enterprise feature) is the path if Vaultry ever requires a private connection.
+- **Duplicates in two corners.** Photo attach has no idempotency key, so the step retries once at most, and a lost reply can add one duplicate photo. And if the API task dies between inserting an item and marking its key done, a retry after 60 seconds takes over the key and can create a second item. Both are documented in Vaultry's ADR-025.
+- **Two places to look in an incident.** Snap's traces, logs and alerts are on Vercel; Vaultry's stay in CloudWatch and Sentry. Every Snap log line carries the run id to connect them.
+- **Legal and product.** The UI says the fields are AI-proposed and marks inferred ones; a customer launch needs the same in Vaultry's terms and on the item. Vercel and the AI providers join the subprocessor list. Photos stay in Vercel Blob until they are cleaned up, so the retention period needs a decision. The lookup providers' terms need checking at commercial volume.
+
+**What I need from you**
+
+1. Who decides on terms, privacy, subprocessors and photo retention.
+2. Any data-residency rule, for example that photos stay in `us-east-1`.
+3. A monthly AI budget, and whether it is per plan or global.
+4. Who watches Vercel's alerts, and the runbook for an issue that crosses both platforms.
+5. Whether a private network path is a requirement, which would mean Enterprise for Secure Compute.
 
 ## 8. Development tooling
 
