@@ -190,4 +190,5 @@ Built with Claude Code as the pair: one main session for design and integration,
 - **The model's output is typed** by zod schemas, and a person confirms every item before it is saved.
 - **The eval set** (labeled from looking at each photo, not from file names) measures field accuracy and cost.
 - **Vaultry's own gates** ran on its PR: typecheck, lint, 963 unit tests, the full Docker-Postgres integration suite, tenant-isolation checks, semgrep, gitleaks and OSV.
+- **Every deliberate decision** is logged in [DECISIONS.md](DECISIONS.md) with its pull request and what later changed it.
 - **This repository** runs gitleaks before every push, and the docs pass an automated plain-language check. Every pull request runs lint, typecheck, build, Semgrep, osv-scanner and gitleaks, and a ruleset on `main` requires all six. Production deploys go out as a 10% canary that a person approves or aborts.
