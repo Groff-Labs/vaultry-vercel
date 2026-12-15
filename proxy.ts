@@ -9,7 +9,10 @@
  * - Fails closed: production without SNAP_ORIGIN_VERIFY answers 503.
  * - A person who opens the vercel.app address directly is redirected to
  *   the canonical one (SNAP_PUBLIC_URL); anything else without the header
- *   gets 403.
+ *   gets 403. A request that already came through CloudFront (it carries
+ *   x-amz-cf-id) with a wrong or missing secret gets 403, never a redirect:
+ *   redirecting it would send the browser back through CloudFront into a
+ *   loop. Spoofing x-amz-cf-id only turns a redirect into a 403.
  * - Workflow's own queue callbacks (/.well-known/workflow/) don't come
  *   through CloudFront; the runtime authenticates them itself.
  * - Previews and local development aren't behind CloudFront; previews keep
@@ -52,6 +55,11 @@ export function proxy(request: NextRequest) {
     return NextResponse.next({ request: { headers } });
   }
 
+  const viaCloudFront = request.headers.has('x-amz-cf-id');
+  if (viaCloudFront) {
+    console.error(JSON.stringify({ level: 'error', event: 'snap.origin_check_mismatch', service: 'vaultry-snap', presented: presented !== '' }));
+    return new Response('Forbidden', { status: 403 });
+  }
   const canonical = process.env.SNAP_PUBLIC_URL;
   if (canonical && (request.method === 'GET' || request.method === 'HEAD')) {
     return NextResponse.redirect(`${canonical.replace(/\/$/, '')}${appPath(request) === '/' ? '' : appPath(request)}${request.nextUrl.search}`, 308);
