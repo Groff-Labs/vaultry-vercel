@@ -8,7 +8,7 @@ SNAP_EXTRACT_MODEL=anthropic/claude-haiku-5.5 pnpm tsx --env-file=.env.local eva
 EVAL_ONLY=comic-,book- pnpm tsx --env-file=.env.local evals/run-evals.mts                    # only files starting with these
 ```
 
-Each run is paid (about $0.26 on Sonnet for all 26 photos, $0.04 on Haiku) and writes `results/<model>.json` with every prediction, cost and latency. A run with `EVAL_ONLY` writes `results/<model>.only-<prefixes>.json` instead, so it never replaces a full run.
+Each run is paid (about $0.36 on Sonnet for all 36 photos, $0.06 on Haiku) and writes `results/<model>.json` with every prediction, cost and latency. A run with `EVAL_ONLY` writes `results/<model>.only-<prefixes>.json` instead, so it never replaces a full run.
 
 ## Method
 
@@ -107,7 +107,7 @@ Added with the stamp and bullion types: 10 more photos. Five stamps (Penny Black
 
 ## Limits
 
-- 18 photos is a smoke test, not a benchmark: one card set (T206), US coins only, and museum-quality images rather than phone photos taken at a kitchen table.
+- 36 photos is a smoke test, not a benchmark: one card set (T206), US coins only, a handful each of comics, books, stamps and bullion, and museum-quality images rather than phone photos taken at a kitchen table.
 - Three of the photos were used while the prompts were written, so they are not held out.
 - The labels are mine, and grade, the field collectors argue about most, is not scored.
 - Latency is from one laptop on one evening, through the Gateway; treat the differences as rough.
