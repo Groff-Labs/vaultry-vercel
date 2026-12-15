@@ -6,19 +6,30 @@ import { BookProposalSchema } from './book';
 import { StampProposalSchema } from './stamp';
 import { BullionProposalSchema } from './bullion';
 import { VehicleProposalSchema } from './vehicle';
+import { tooLong } from '@/lib/vaultry-limits';
+import type { SupportedKind } from './index';
+
+/** Refuse text longer than Vaultry accepts, so the run keeps waiting instead of failing at Save. */
+const withinVaultryLimits = (kind: SupportedKind) => (fields: Record<string, unknown>, ctx: z.RefinementCtx) => {
+  for (const [field, max] of Object.entries(tooLong(kind, fields))) {
+    ctx.addIssue({ code: 'custom', path: [field], message: `Vaultry accepts at most ${max} characters` });
+  }
+};
 
 /** The fields a person confirms: the proposal minus Snap's own bookkeeping. */
-export const ConfirmedCoinSchema = CoinProposalSchema.omit({ inferred: true }).strict();
+export const ConfirmedCoinSchema = CoinProposalSchema.omit({ inferred: true }).strict().superRefine(withinVaultryLimits('coin'));
 export const ConfirmedCardSchema = CardProposalSchema.omit({ inferred: true })
   .extend({ coverImageUrl: z.url().nullable().optional() })
-  .strict();
+  .strict()
+  .superRefine(withinVaultryLimits('trading_card'));
 export const ConfirmedComicSchema = ComicProposalSchema.omit({ inferred: true })
   .extend({ coverImageUrl: z.url().nullable().optional() })
-  .strict();
-export const ConfirmedBookSchema = BookProposalSchema.omit({ inferred: true }).strict();
-export const ConfirmedStampSchema = StampProposalSchema.omit({ inferred: true }).strict();
-export const ConfirmedBullionSchema = BullionProposalSchema.omit({ inferred: true }).strict();
-export const ConfirmedVehicleSchema = VehicleProposalSchema.omit({ inferred: true }).strict();
+  .strict()
+  .superRefine(withinVaultryLimits('comic_book'));
+export const ConfirmedBookSchema = BookProposalSchema.omit({ inferred: true }).strict().superRefine(withinVaultryLimits('book'));
+export const ConfirmedStampSchema = StampProposalSchema.omit({ inferred: true }).strict().superRefine(withinVaultryLimits('stamp'));
+export const ConfirmedBullionSchema = BullionProposalSchema.omit({ inferred: true }).strict().superRefine(withinVaultryLimits('bullion'));
+export const ConfirmedVehicleSchema = VehicleProposalSchema.omit({ inferred: true }).strict().superRefine(withinVaultryLimits('vehicle'));
 
 /**
  * What the confirm screen sends to resume the run. Checked by the hook

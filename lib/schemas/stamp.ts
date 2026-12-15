@@ -19,7 +19,7 @@ export const StampProposalSchema = z.object({
   perforation: z.string().nullable().describe('One of "Perforated", "Imperforate", "Part Perforated", "Coil" or "Booklet", from the edges in the photo'),
   printMethod: z.string().nullable().describe('One of "Engraved", "Lithography", "Offset", "Intaglio", "Photogravure" or "Typography", only when established for this issue'),
   watermark: z.string().nullable().describe('Watermark, only when established for this issue; it is rarely visible in a photo'),
-  grade: z.string().nullable().describe('Your centering and condition estimate, e.g. "Very Fine (VF 85)". An estimate only: a person must confirm it.'),
+  grade: z.string().nullable().describe('Your centering and condition estimate as a short grade, e.g. "Very Fine (VF 85)": at most 50 characters, the grade only, no notes on faults or margins. An estimate only: a person must confirm it.'),
   certificationService: z.string().nullable().describe('PSE, PF, APES or BPA, only from a certificate in the photo'),
   certificationNumber: z.string().nullable(),
   inferred: z
