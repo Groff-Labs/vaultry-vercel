@@ -116,11 +116,21 @@ This also answers "nowhere to try a change" for the frontend: every UI pull requ
 |---|---|---|---|
 | Business | Time to add a coin or card | **TODO (Michael)** by hand | About 4 s from confirm to saved on a preview (including a simulated retry), plus the person's check; target under 30 s in all |
 | Business | Trials reaching activation | **TODO (Michael)** | Measure after launch; no number claimed |
-| Technical | Fields filled correctly | | EVAL_TABLE |
+| Technical | Fields filled correctly | | 72 of 72 scored fields on 18 labeled public-domain photos with Sonnet 5.5, and the same with the Gemini fallback; Haiku 91.7%. A smoke test on museum photos, not a benchmark (below) |
 | Technical | AI cost per item | | Measured $0.0079 to $0.0089 (classify about $0.0004, extract $0.0075 to $0.0084); target under $0.02 |
 | Technical | Latency | | Classify 1.3 to 2.5 s; extract 2 to 4 s |
 | Technical | Failure handling | | A lost Vaultry reply retried and returned the same item (tested on a preview). Provider fallback to Gemini 3.7 Flash is configured; not yet exercised by a real outage |
 | Phase 2 | Release path | Image rebuild and redeploy; Dev hibernated (about $99 a month when up) | Preview per UI PR; rollback in under a minute |
+
+**The eval** ([evals/README.md](../evals/README.md)): 18 public-domain photos (11 US coins, 7 T206 cards), labeled by looking at each photo. A photo showing only a coin's reverse has no readable date, so the correct answer is an empty year: a model scores by not guessing. Grade is not scored.
+
+| Extract model | Classified | Fields right | Cost per item | Latency |
+|---|---|---|---|---|
+| Sonnet 5.5 (default) | 18 of 18 | 72 of 72 | $0.0096 | 3.4 s |
+| Gemini 3.7 Flash (fallback) | 18 of 18 | 72 of 72 | $0.0038 | 5.9 s |
+| Haiku 5.5 | 18 of 18 | 66 of 72 | $0.0014 | 5.7 s |
+
+Haiku read every coin field correctly; its six misses were card fields left empty (set, brand, year on vintage cards), never a wrong value. So if the AI budget were halved, the answer is to route by what classify returns: Haiku for coins, Sonnet for cards, about $0.0043 per item on this set with no measured loss. The fallback matching the default means a provider outage costs latency, not accuracy. These are museum photos, both sides of each coin, and three were used while writing the prompts; 30 or more phone photos of real coins, slabs and modern cards come before any of these numbers is trusted in production.
 
 ## 7. Known limitations and risks
 
