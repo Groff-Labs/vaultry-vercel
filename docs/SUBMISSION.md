@@ -19,6 +19,8 @@ The business consequence: slow onboarding costs trial conversions, and coupled r
 
 ## 2. Architecture
 
+The two sketches below are the short version. [docs/diagrams](diagrams/README.md) has six detailed diagrams: Vaultry on AWS today, where Snap fits, one run end to end, where each control sits, observability, and how a change ships.
+
 ### Today
 
 ```mermaid

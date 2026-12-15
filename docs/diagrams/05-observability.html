@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Where each signal lands</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f3f1ec;
+      --color-ink:     #1c1b19;
+      --color-muted:   #4f4b44;
+      --color-accent:  #a2572c;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 960px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Snap · Observability</p>
+    <h1>Where each signal lands</h1>
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="observability-title observability-desc">
+        <title id="observability-title">Where each signal lands</title>
+        <desc id="observability-desc">Snap's routes, Workflow steps, model calls and calls into Vaultry send spans to Vercel Tracing as one trace per run, JSON log lines to Vercel logs and custom metrics to Vercel, where monitors alert on failed runs, Vaultry errors and AI spend, while Vaultry's own CloudWatch and Sentry stay on AWS.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f4b44"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#a2572c"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#8a4a24"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f3f1ec"/>
+
+        <!-- Zone: one Snap run (drawn before arrows and nodes) -->
+        <rect x="40" y="40" width="192" height="392" rx="8"
+              fill="rgba(28,27,25,0.02)" stroke="rgba(28,27,25,0.10)" stroke-width="0.8"/>
+        <rect x="68" y="44" width="136" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="136" y="53" fill="#6b665c" font-size="7" font-family="'Geist Mono', ui-monospace, monospace"
+              text-anchor="middle" letter-spacing="0.14em">SNAP · ONE RUN</text>
+
+        <!-- Arrows first (behind boxes) -->
+        <!-- Spans: the focal path -->
+        <line x1="232" y1="110" x2="320" y2="110" stroke="#a2572c" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <!-- Log lines -->
+        <line x1="232" y1="236" x2="320" y2="236" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- Metrics -->
+        <line x1="232" y1="362" x2="320" y2="362" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- Metrics watched by monitors -->
+        <line x1="624" y1="362" x2="704" y2="362" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- Run id on each log line leads to the run's trace -->
+        <path d="M 600,188 V 164" fill="none" stroke="#4f4b44" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <!-- Calls into Vaultry cross to AWS -->
+        <line x1="136" y1="416" x2="136" y2="472" stroke="#8a4a24" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+
+        <!-- Arrow labels -->
+        <rect x="244" y="90" width="64" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="276" y="99" fill="#a2572c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">OTEL SPANS</text>
+
+        <rect x="244" y="216" width="64" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="276" y="225" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">JSON LINES</text>
+
+        <rect x="252" y="342" width="48" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="276" y="351" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">METRICS</text>
+
+        <rect x="632" y="342" width="64" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="664" y="351" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">THRESHOLDS</text>
+
+        <rect x="550" y="170" width="40" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="570" y="179" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">RUN ID</text>
+
+        <rect x="144" y="438" width="64" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="176" y="447" fill="#8a4a24" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">INTAKE API</text>
+
+        <!-- Sources (input treatment) -->
+        <rect x="56" y="72" width="160" height="56" rx="6" fill="#f3f1ec"/>
+        <rect x="56" y="72" width="160" height="56" rx="6" fill="rgba(79,75,68,0.10)" stroke="#6b665c" stroke-width="1"/>
+        <text x="136" y="96" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Next.js routes</text>
+        <text x="136" y="112" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">POST /api/runs</text>
+
+        <rect x="56" y="168" width="160" height="56" rx="6" fill="#f3f1ec"/>
+        <rect x="56" y="168" width="160" height="56" rx="6" fill="rgba(79,75,68,0.10)" stroke="#6b665c" stroke-width="1"/>
+        <text x="136" y="192" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Workflow steps</text>
+        <text x="136" y="208" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">classify, extract, save</text>
+
+        <rect x="56" y="264" width="160" height="56" rx="6" fill="#f3f1ec"/>
+        <rect x="56" y="264" width="160" height="56" rx="6" fill="rgba(79,75,68,0.10)" stroke="#6b665c" stroke-width="1"/>
+        <text x="136" y="288" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Model calls</text>
+        <text x="136" y="304" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">AI SDK via AI Gateway</text>
+
+        <rect x="56" y="360" width="160" height="56" rx="6" fill="#f3f1ec"/>
+        <rect x="56" y="360" width="160" height="56" rx="6" fill="rgba(79,75,68,0.10)" stroke="#6b665c" stroke-width="1"/>
+        <text x="136" y="384" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Calls into Vaultry</text>
+        <text x="136" y="400" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">intake API on AWS</text>
+
+        <!-- Node: Vercel Tracing (focal) -->
+        <rect x="320" y="56" width="304" height="108" rx="6" fill="#f3f1ec"/>
+        <rect x="320" y="56" width="304" height="108" rx="6" fill="rgba(162,87,44,0.08)" stroke="#a2572c" stroke-width="1"/>
+        <rect x="336" y="66" width="48" height="12" rx="2" fill="transparent" stroke="rgba(162,87,44,0.50)" stroke-width="0.8"/>
+        <text x="360" y="75" fill="#a2572c" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">TRACES</text>
+        <text x="336" y="94" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Vercel Tracing</text>
+        <text x="336" y="112" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">one run = one trace (continuous mode)</text>
+        <text x="336" y="126" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">100% sampled on production and preview</text>
+        <text x="336" y="140" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">model spans: model, tokens, timing</text>
+        <text x="336" y="154" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">never inputs or outputs (the photo)</text>
+
+        <!-- Node: Vercel logs (store) -->
+        <rect x="320" y="188" width="304" height="96" rx="6" fill="#f3f1ec"/>
+        <rect x="320" y="188" width="304" height="96" rx="6" fill="rgba(28,27,25,0.05)" stroke="#4f4b44" stroke-width="1"/>
+        <rect x="336" y="198" width="36" height="12" rx="2" fill="transparent" stroke="rgba(79,75,68,0.50)" stroke-width="0.8"/>
+        <text x="354" y="207" fill="#4f4b44" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">LOGS</text>
+        <text x="336" y="226" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Vercel logs</text>
+        <text x="336" y="244" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">one JSON line per event, with the run id</text>
+        <text x="336" y="258" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">snap.* events · vaultry.call_rejected</text>
+        <text x="336" y="272" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">never from the workflow fn: it replays</text>
+
+        <!-- Node: Custom Metrics (store) -->
+        <rect x="320" y="308" width="304" height="108" rx="6" fill="#f3f1ec"/>
+        <rect x="320" y="308" width="304" height="108" rx="6" fill="rgba(28,27,25,0.05)" stroke="#4f4b44" stroke-width="1"/>
+        <rect x="336" y="318" width="52" height="12" rx="2" fill="transparent" stroke="rgba(79,75,68,0.50)" stroke-width="0.8"/>
+        <text x="362" y="327" fill="#4f4b44" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">METRICS</text>
+        <text x="608" y="327" fill="#6b665c" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">Observability Plus</text>
+        <text x="336" y="346" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Custom Metrics</text>
+        <text x="336" y="364" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">snap.runs · snap.ai.fallback</text>
+        <text x="336" y="378" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">snap.ai.duration_ms · snap.vaultry.duration_ms</text>
+        <text x="336" y="392" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">snap.ai.cost_usd, $0.008 to $0.009 an item</text>
+        <text x="336" y="406" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">+ built-in Workflow, AI Gateway billed cost</text>
+
+        <!-- Node: Vercel monitors (backend) -->
+        <rect x="704" y="314" width="216" height="96" rx="6" fill="#f3f1ec"/>
+        <rect x="704" y="314" width="216" height="96" rx="6" fill="#ffffff" stroke="#1c1b19" stroke-width="1"/>
+        <rect x="720" y="324" width="48" height="12" rx="2" fill="transparent" stroke="rgba(28,27,25,0.40)" stroke-width="0.8"/>
+        <text x="744" y="333" fill="#1c1b19" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">ALERTS</text>
+        <text x="720" y="352" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Vercel monitors</text>
+        <text x="720" y="370" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">failed production run · 15 min</text>
+        <text x="720" y="384" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">Vaultry intake non-2xx · 15 min</text>
+        <text x="720" y="398" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">AI spend over $2 a day</text>
+
+        <!-- Node: Vaultry on AWS (external) -->
+        <rect x="56" y="472" width="160" height="56" rx="6" fill="#f3f1ec"/>
+        <rect x="56" y="472" width="160" height="56" rx="6" fill="rgba(28,27,25,0.03)" stroke="rgba(28,27,25,0.30)" stroke-width="1"/>
+        <text x="136" y="496" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Vaultry on AWS</text>
+        <text x="136" y="512" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">CloudWatch · Sentry</text>
+
+        <!-- Callout: the trace (top-right margin) -->
+        <text x="672" y="84" fill="#1c1b19" font-size="14" font-style="italic" font-family="'Instrument Serif', serif">One real run was one trace of 205 spans,</text>
+        <text x="672" y="102" fill="#1c1b19" font-size="14" font-style="italic" font-family="'Instrument Serif', serif">from POST /api/runs through both model</text>
+        <text x="672" y="120" fill="#1c1b19" font-size="14" font-style="italic" font-family="'Instrument Serif', serif">calls, the person's pause and both</text>
+        <text x="672" y="138" fill="#1c1b19" font-size="14" font-style="italic" font-family="'Instrument Serif', serif">calls into Vaultry.</text>
+        <path d="M 664,96 Q 648,110 628,110" fill="none" stroke="rgba(28,27,25,0.40)" stroke-width="1" stroke-dasharray="4,3"/>
+        <circle cx="626" cy="110" r="2" fill="#1c1b19"/>
+
+        <!-- Callout: the AWS side (bottom margin) -->
+        <text x="256" y="496" fill="#1c1b19" font-size="14" font-style="italic" font-family="'Instrument Serif', serif">Vaultry's own signals stay on AWS, so a cross-boundary</text>
+        <text x="256" y="514" fill="#1c1b19" font-size="14" font-style="italic" font-family="'Instrument Serif', serif">incident means looking in both places.</text>
+        <path d="M 248,500 H 220" fill="none" stroke="rgba(28,27,25,0.40)" stroke-width="1" stroke-dasharray="4,3"/>
+        <circle cx="218" cy="500" r="2" fill="#1c1b19"/>
+
+        <!-- Legend strip -->
+        <line x1="40" y1="552" x2="920" y2="552" stroke="rgba(28,27,25,0.10)" stroke-width="0.8"/>
+        <text x="40" y="579" fill="#4f4b44" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">LEGEND</text>
+
+        <rect x="104" y="570" width="14" height="10" rx="2" fill="rgba(162,87,44,0.08)" stroke="#a2572c" stroke-width="1"/>
+        <text x="124" y="578" fill="#4f4b44" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Focal: the run's trace</text>
+
+        <rect x="232" y="570" width="14" height="10" rx="2" fill="rgba(79,75,68,0.10)" stroke="#6b665c" stroke-width="1"/>
+        <text x="252" y="578" fill="#4f4b44" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Snap code</text>
+
+        <rect x="316" y="570" width="14" height="10" rx="2" fill="rgba(28,27,25,0.05)" stroke="#4f4b44" stroke-width="1"/>
+        <text x="336" y="578" fill="#4f4b44" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Signal store</text>
+
+        <rect x="412" y="570" width="14" height="10" rx="2" fill="#ffffff" stroke="#1c1b19" stroke-width="1"/>
+        <text x="432" y="578" fill="#4f4b44" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Alerting</text>
+
+        <rect x="488" y="570" width="14" height="10" rx="2" fill="rgba(28,27,25,0.03)" stroke="rgba(28,27,25,0.30)" stroke-width="1"/>
+        <text x="508" y="578" fill="#4f4b44" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Outside Vercel</text>
+
+        <line x1="592" y1="575" x2="620" y2="575" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <text x="628" y="578" fill="#4f4b44" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Signal</text>
+
+        <line x1="676" y1="575" x2="704" y2="575" stroke="#8a4a24" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <text x="712" y="578" fill="#4f4b44" font-size="8.5" font-family="'Geist', system-ui, sans-serif">HTTP call</text>
+
+        <line x1="776" y1="575" x2="804" y2="575" stroke="#4f4b44" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <text x="812" y="578" fill="#4f4b44" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Correlation</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

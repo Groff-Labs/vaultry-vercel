@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>One photo, end to end</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f3f1ec;
+      --color-ink:     #1c1b19;
+      --color-muted:   #4f4b44;
+      --color-accent:  #a2572c;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1320px; width: 100%; min-width: 0; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    svg { width: 100%; min-width: 1280px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Sequence · Vaultry Snap</p>
+    <h1>One photo, end to end</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 1280 848" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="03-one-run-title 03-one-run-desc">
+        <title id="03-one-run-title">One photo, end to end</title>
+        <desc id="03-one-run-desc">Sequence of one Snap run: the browser uploads a photo to private Blob and starts a durable Workflow run, which classifies and reads the photo through AI Gateway, pauses up to 24 hours for the person to check the fields, then creates the item in Vaultry once using the run id as its Idempotency-Key and attaches the photo.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f4b44"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#a2572c"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#8a4a24"/></marker>
+          <marker id="arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#4f4b44" stroke-width="1.2"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f3f1ec"/>
+        <!-- Phase dividers -->
+        <line x1="40" y1="256" x2="1240" y2="256" stroke="rgba(28,27,25,0.1)" stroke-width="0.8"/>
+        <line x1="40" y1="424" x2="1240" y2="424" stroke="rgba(28,27,25,0.1)" stroke-width="0.8"/>
+        <line x1="40" y1="548" x2="1240" y2="548" stroke="rgba(28,27,25,0.1)" stroke-width="0.8"/>
+        <!-- Focal 1: the pause. Nothing runs while the run waits for the person. -->
+        <rect x="40" y="436" width="896" height="56" fill="rgba(162,87,44,0.08)"/>
+        <line x1="40" y1="436" x2="936" y2="436" stroke="#a2572c" stroke-width="1" stroke-dasharray="4,3"/>
+        <line x1="40" y1="492" x2="936" y2="492" stroke="#a2572c" stroke-width="1" stroke-dasharray="4,3"/>
+        <!-- OPT: card lookup only for Magic or Pokemon cards -->
+        <rect x="440" y="332" width="260" height="72" rx="4" fill="rgba(28,27,25,0.02)" stroke="rgba(28,27,25,0.22)" stroke-width="1"/>
+        <rect x="440" y="332" width="40" height="16" rx="2" fill="#f3f1ec" stroke="rgba(28,27,25,0.22)" stroke-width="1"/>
+        <text x="460" y="344" fill="#4f4b44" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.12em">OPT</text>
+        <text x="500" y="362" fill="#4f4b44" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.04em">[Magic or Pokemon card]</text>
+        <!-- LOOP: the create retries with the same key -->
+        <rect x="440" y="560" width="260" height="116" rx="4" fill="rgba(28,27,25,0.02)" stroke="rgba(28,27,25,0.22)" stroke-width="1"/>
+        <rect x="440" y="560" width="40" height="16" rx="2" fill="#f3f1ec" stroke="rgba(28,27,25,0.22)" stroke-width="1"/>
+        <text x="460" y="572" fill="#4f4b44" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.12em">LOOP</text>
+        <text x="500" y="590" fill="#4f4b44" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.04em">[retry after a lost reply]</text>
+        <!-- Lifelines -->
+        <line x1="120" y1="96" x2="120" y2="760" stroke="rgba(28,27,25,0.2)" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="304" y1="96" x2="304" y2="760" stroke="rgba(28,27,25,0.2)" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="488" y1="96" x2="488" y2="760" stroke="rgba(28,27,25,0.2)" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="672" y1="96" x2="672" y2="760" stroke="rgba(28,27,25,0.2)" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="856" y1="96" x2="856" y2="760" stroke="rgba(28,27,25,0.2)" stroke-width="1" stroke-dasharray="3,3"/>
+        <rect x="156" y="448" width="112" height="32" rx="2" fill="#f3f1ec"/>
+        <text x="212" y="461" fill="#4f4b44" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.12em">PERSON CHECKS</text>
+        <text x="212" y="473" fill="#4f4b44" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.12em">AND EDITS</text>
+        <rect x="500" y="448" width="160" height="32" rx="2" fill="#f3f1ec"/>
+        <text x="580" y="461" fill="#a2572c" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.12em">RUN PAUSED · UP TO 24 H</text>
+        <text x="580" y="473" fill="#a2572c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.12em">NO COMPUTE WHILE IT WAITS</text>
+        <!-- Activation bars -->
+        <rect x="300" y="132" width="8" height="80" fill="rgba(28,27,25,0.06)" stroke="#4f4b44" stroke-width="0.8"/>
+        <rect x="484" y="196" width="8" height="216" fill="rgba(28,27,25,0.06)" stroke="#4f4b44" stroke-width="0.8"/>
+        <rect x="852" y="280" width="8" height="16" fill="rgba(28,27,25,0.06)" stroke="#4f4b44" stroke-width="0.8"/>
+        <rect x="852" y="312" width="8" height="16" fill="rgba(28,27,25,0.06)" stroke="#4f4b44" stroke-width="0.8"/>
+        <rect x="668" y="384" width="8" height="16" fill="rgba(28,27,25,0.06)" stroke="#4f4b44" stroke-width="0.8"/>
+        <rect x="484" y="520" width="8" height="224" fill="rgba(28,27,25,0.06)" stroke="#4f4b44" stroke-width="0.8"/>
+        <rect x="668" y="612" width="8" height="52" fill="rgba(28,27,25,0.06)" stroke="#4f4b44" stroke-width="0.8"/>
+        <rect x="668" y="700" width="8" height="16" fill="rgba(28,27,25,0.06)" stroke="#4f4b44" stroke-width="0.8"/>
+        <!-- 1. Upload and start -->
+        <line x1="120" y1="136" x2="300" y2="136" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="168" y="116" width="84" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="210.0" y="125" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">PHOTO TO BLOB</text>
+        <line x1="120" y1="168" x2="300" y2="168" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="166" y="148" width="88" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="210.0" y="157" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">POST /API/RUNS</text>
+        <line x1="308" y1="200" x2="484" y2="200" stroke="#4f4b44" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow-open)"/>
+        <rect x="376" y="180" width="40" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="396.0" y="189" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">START</text>
+        <line x1="484" y1="232" x2="124" y2="232" stroke="#4f4b44" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow-open)"/>
+        <rect x="170" y="212" width="84" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="212.0" y="221" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">NDJSON EVENTS</text>
+        <!-- 2. Read the photo -->
+        <line x1="492" y1="284" x2="852" y2="284" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="736" y="264" width="56" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="764.0" y="273" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">CLASSIFY</text>
+        <line x1="492" y1="316" x2="852" y2="316" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="738" y="296" width="52" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="764.0" y="305" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">EXTRACT</text>
+        <line x1="492" y1="388" x2="668" y2="388" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="544" y="368" width="72" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="580.0" y="377" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">CARD LOOKUP</text>
+        <!-- 3. The person's check -->
+        <line x1="120" y1="524" x2="484" y2="524" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="168" y="504" width="88" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="212.0" y="513" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">SAVE / DISCARD</text>
+        <!-- 4. Save once (focal 2: the idempotent create) -->
+        <line x1="492" y1="616" x2="668" y2="616" stroke="#a2572c" stroke-width="1.6" marker-end="url(#arrow-accent)"/>
+        <rect x="544" y="596" width="72" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="580.0" y="605" fill="#a2572c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">POST /ITEMS</text>
+        <rect x="508" y="624" width="144" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="580" y="633" fill="#a2572c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">IDEMPOTENCY-KEY = RUN ID</text>
+        <line x1="668" y1="660" x2="492" y2="660" stroke="#4f4b44" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <rect x="550" y="640" width="60" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="580.0" y="649" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">SAME ITEM</text>
+        <line x1="492" y1="704" x2="668" y2="704" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="540" y="684" width="80" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="580.0" y="693" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">ATTACH PHOTO</text>
+        <line x1="484" y1="740" x2="124" y2="740" stroke="#4f4b44" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow-open)"/>
+        <rect x="172" y="720" width="80" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="212.0" y="729" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">SAVED + LINK</text>
+        <!-- Actors (drawn after arrows) -->
+        <rect x="40" y="40" width="160" height="56" rx="6" fill="#f3f1ec"/>
+        <rect x="40" y="40" width="160" height="56" rx="6" fill="rgba(79,75,68,0.10)" stroke="#6b665c" stroke-width="1"/>
+        <rect x="48" y="48" width="32" height="12" rx="2" fill="transparent" stroke="rgba(107,102,92,0.50)" stroke-width="0.8"/>
+        <text x="64" y="57" fill="#6b665c" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">USER</text>
+        <text x="120" y="74" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Person</text>
+        <text x="120" y="88" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">browser · run page</text>
+        <rect x="224" y="40" width="160" height="56" rx="6" fill="#f3f1ec"/>
+        <rect x="224" y="40" width="160" height="56" rx="6" fill="#ffffff" stroke="#1c1b19" stroke-width="1"/>
+        <rect x="232" y="48" width="28" height="12" rx="2" fill="transparent" stroke="rgba(28,27,25,0.3)" stroke-width="0.8"/>
+        <text x="246" y="57" fill="#4f4b44" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">APP</text>
+        <text x="304" y="74" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Snap app</text>
+        <text x="304" y="88" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Next.js · private Blob</text>
+        <rect x="408" y="40" width="160" height="56" rx="6" fill="#f3f1ec"/>
+        <rect x="408" y="40" width="160" height="56" rx="6" fill="#ffffff" stroke="#1c1b19" stroke-width="1"/>
+        <rect x="416" y="48" width="28" height="12" rx="2" fill="transparent" stroke="rgba(28,27,25,0.3)" stroke-width="0.8"/>
+        <text x="430" y="57" fill="#4f4b44" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">RUN</text>
+        <text x="488" y="74" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Workflow run</text>
+        <text x="488" y="88" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">durable steps</text>
+        <rect x="592" y="40" width="160" height="56" rx="6" fill="#f3f1ec"/>
+        <rect x="592" y="40" width="160" height="56" rx="6" fill="rgba(28,27,25,0.03)" stroke="rgba(28,27,25,0.3)" stroke-width="1"/>
+        <rect x="600" y="48" width="28" height="12" rx="2" fill="transparent" stroke="rgba(28,27,25,0.3)" stroke-width="0.8"/>
+        <text x="614" y="57" fill="#4f4b44" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">API</text>
+        <text x="672" y="74" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Vaultry intake API</text>
+        <text x="672" y="88" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">/api/v1/intake</text>
+        <rect x="776" y="40" width="160" height="56" rx="6" fill="#f3f1ec"/>
+        <rect x="776" y="40" width="160" height="56" rx="6" fill="rgba(28,27,25,0.03)" stroke="rgba(28,27,25,0.3)" stroke-width="1"/>
+        <rect x="784" y="48" width="24" height="12" rx="2" fill="transparent" stroke="rgba(28,27,25,0.3)" stroke-width="0.8"/>
+        <text x="796" y="57" fill="#4f4b44" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">AI</text>
+        <text x="856" y="74" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">AI Gateway</text>
+        <text x="856" y="88" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">zero data retention</text>
+        <!-- Caption -->
+        <text x="968" y="60" fill="#1c1b19" font-size="14" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', serif">Every side effect is a durable step:</text>
+        <text x="968" y="78" fill="#1c1b19" font-size="14" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', serif">a crash resumes from the last finished step.</text>
+        <!-- Phase notes -->
+        <text x="968" y="136" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">1 · Upload and start</text>
+        <text x="968" y="156" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">The browser resizes the photo to 1600 px</text>
+        <text x="968" y="170" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">and uploads it straight to private Blob with</text>
+        <text x="968" y="184" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">a short-lived token from Snap. Snap checks</text>
+        <text x="968" y="198" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">the file in Blob and starts the run. The page</text>
+        <text x="968" y="212" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">follows its NDJSON events through Snap and</text>
+        <text x="968" y="226" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">reconnects from the last one it has.</text>
+        <text x="968" y="280" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">2 · Read the photo</text>
+        <text x="968" y="300" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">Haiku 5.5 sorts it: coin, trading card or</text>
+        <text x="968" y="314" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">other. Other ends the run, nothing saved.</text>
+        <text x="968" y="328" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">Sonnet 5.5 proposes the fields. Both calls</text>
+        <text x="968" y="342" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">fall back to Gemini 3.7 Flash if a provider</text>
+        <text x="968" y="356" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">fails. Then, side by side: a cost lookup on</text>
+        <text x="968" y="370" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">the Gateway and Vaultry's own card lookup.</text>
+        <text x="968" y="448" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">3 · The person's check</text>
+        <text x="968" y="468" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">The run waits up to 24 h. The person edits</text>
+        <text x="968" y="482" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">the fields, then saves or discards, through</text>
+        <text x="968" y="496" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">Snap. Nothing is written to Vaultry before</text>
+        <text x="968" y="510" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">this; with no answer the run expires.</text>
+        <text x="968" y="572" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">4 · Save once</text>
+        <text x="968" y="592" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">POST /intake/items sends the run id as its</text>
+        <text x="968" y="606" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">Idempotency-Key, with a Vercel OIDC token.</text>
+        <text x="968" y="620" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">A retry after a lost reply gets the same</text>
+        <text x="968" y="634" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">item back (replayed), never a second one.</text>
+        <text x="968" y="648" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">Then the photo is attached and the page</text>
+        <text x="968" y="662" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">shows Saved to Vaultry, with a link back.</text>
+        <!-- Legend -->
+        <line x1="40" y1="784" x2="1240" y2="784" stroke="rgba(28,27,25,0.1)" stroke-width="0.8"/>
+        <text x="40" y="808" fill="#4f4b44" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">LEGEND</text>
+        <line x1="120" y1="804" x2="148" y2="804" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <text x="156" y="808" fill="#4f4b44" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Call</text>
+        <line x1="232" y1="804" x2="260" y2="804" stroke="#4f4b44" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <text x="268" y="808" fill="#4f4b44" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Reply</text>
+        <line x1="344" y1="804" x2="372" y2="804" stroke="#4f4b44" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow-open)"/>
+        <text x="380" y="808" fill="#4f4b44" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Start or event, no reply awaited</text>
+        <line x1="564" y1="804" x2="592" y2="804" stroke="#a2572c" stroke-width="1.6" marker-end="url(#arrow-accent)"/>
+        <text x="600" y="808" fill="#4f4b44" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Idempotent create</text>
+        <rect x="716" y="798" width="28" height="12" fill="rgba(162,87,44,0.08)" stroke="#a2572c" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="752" y="808" fill="#4f4b44" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Paused, waiting for the person</text>
+        <rect x="928" y="796" width="28" height="16" rx="2" fill="rgba(28,27,25,0.02)" stroke="rgba(28,27,25,0.22)" stroke-width="1"/>
+        <text x="932" y="807" fill="#4f4b44" font-size="7" font-family="'Geist Mono', ui-monospace, monospace">OPT</text>
+        <text x="964" y="808" fill="#4f4b44" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Fragment (OPT, LOOP)</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>
