@@ -1,7 +1,16 @@
 import type { NextConfig } from 'next';
 import { withWorkflow } from 'workflow/next';
+import { BASE_PATH } from './lib/base-path';
 
 const nextConfig: NextConfig = {
+  // Served at app.vaultry.app/snap through Vaultry's CloudFront, and at
+  // vaultry-snap.vercel.app/snap. withWorkflow passes this to the Workflow
+  // runtime, so its queue and webhook URLs include it.
+  basePath: BASE_PATH,
+  async redirects() {
+    // The bare vercel.app root has nothing under the base path.
+    return [{ source: '/', destination: BASE_PATH, basePath: false, permanent: false }];
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

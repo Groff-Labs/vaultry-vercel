@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { withBase } from '@/lib/base-path';
 import { useEffect, useMemo, useState } from 'react';
 import { STAGES, type CardCandidate, type RunEvent, type Stage } from '@/lib/run-events';
 
@@ -70,7 +71,7 @@ function useRunEvents(runId: string) {
     async function follow() {
       while (!cancelled) {
         try {
-          const res = await fetch(`/api/runs/${runId}/stream?startIndex=${seen}`, { cache: 'no-store' });
+          const res = await fetch(withBase(`/api/runs/${runId}/stream?startIndex=${seen}`), { cache: 'no-store' });
           if (!res.ok || !res.body) throw new Error(String(res.status));
           setConnected(true);
           const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
@@ -168,7 +169,7 @@ export function RunView({ runId, photo }: { runId: string; photo: string | null 
       <aside className="space-y-6">
         {photo ? (
           // eslint-disable-next-line @next/next/no-img-element -- a private, session-only image
-          <img src={`/api/photo?pathname=${encodeURIComponent(photo)}`} alt="The photo being read" className="w-full rounded-2xl border border-stone-200 dark:border-stone-800" />
+          <img src={withBase(`/api/photo?pathname=${encodeURIComponent(photo)}`)} alt="The photo being read" className="w-full rounded-2xl border border-stone-200 dark:border-stone-800" />
         ) : null}
         <section aria-labelledby="progress-heading" className="space-y-3">
           <h2 id="progress-heading" className="text-sm font-semibold uppercase tracking-wide text-stone-600 dark:text-stone-400">
@@ -375,7 +376,7 @@ function ConfirmForm({ runId, proposal, candidates }: { runId: string; proposal:
   async function send(confirmation: unknown, kind: 'save' | 'discard') {
     setSending(kind);
     setError(null);
-    const res = await fetch(`/api/runs/${runId}/confirm`, {
+    const res = await fetch(withBase(`/api/runs/${runId}/confirm`), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ token: proposal.confirmToken, confirmation }),
