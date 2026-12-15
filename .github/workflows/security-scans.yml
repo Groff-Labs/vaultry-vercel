@@ -1,0 +1,80 @@
+name: Security scans
+
+# The same three free scanners as Vaultry's own repositories, with the same
+# job names, which are required checks on main (the main-minimal ruleset):
+#
+# - Semgrep: static analysis with the community security, secrets,
+#   TypeScript, React and Next.js rule sets. Fails on any finding. Fix it, or
+#   mark a justified false positive with `// nosemgrep: <rule>` and a reason.
+# - osv-scanner: pnpm-lock.yaml against osv.dev. Fails on any known
+#   vulnerability. The weekly run catches advisories published after a
+#   dependency was pinned. Transitive fixes go in `overrides` in
+#   pnpm-workspace.yaml.
+# - gitleaks: the full git history, values redacted. A real leak is fixed by
+#   rotating the credential first; a confirmed false positive gets a
+#   .gitleaksignore fingerprint.
+#
+# Findings print to the Actions log.
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 4 * * 1' # Mondays 04:23 UTC: osv re-scan of pinned dependencies
+
+concurrency:
+  group: security-scans-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  semgrep:
+    name: Semgrep OSS scan
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run Semgrep
+        run: |
+          python3 -m pip install --break-system-packages --quiet --disable-pip-version-check semgrep
+          semgrep scan \
+            --config p/security-audit \
+            --config p/secrets \
+            --config p/typescript \
+            --config p/react \
+            --config p/nextjs \
+            --metrics off \
+            --error
+
+  osv:
+    name: osv-scanner scan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run osv-scanner
+        run: |
+          docker run --rm -v "$PWD:/repo" ghcr.io/google/osv-scanner:latest \
+            scan --lockfile=/repo/pnpm-lock.yaml
+
+  gitleaks:
+    name: gitleaks scan
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Every commit, not just the tip: this repository goes public.
+          fetch-depth: 0
+      - name: Run gitleaks
+        # The CLI through Docker (the gitleaks Action needs a paid license
+        # for organization repositories; the CLI is MIT).
+        run: |
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest \
+            git /repo --redact --no-banner --verbose

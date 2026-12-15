@@ -1,0 +1,46 @@
+# Dependabot version updates, weekly on Monday against main.
+#
+# A merge to main deploys production on Vercel, so every update waits for a
+# person to merge it. Patches and minors arrive grouped, so one CI run and one
+# preview deployment cover each group. Majors open as their own pull requests.
+version: 2
+updates:
+  - package-ecosystem: "npm" # reads pnpm-lock.yaml
+    directory: "/"
+    target-branch: "main"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+    commit-message:
+      prefix: "deps"
+    groups:
+      dev-dependencies:
+        dependency-type: "development"
+        update-types:
+          - "minor"
+          - "patch"
+      runtime:
+        dependency-type: "production"
+        update-types:
+          - "minor"
+          - "patch"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    target-branch: "main"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    labels:
+      - "dependencies"
+      - "github-actions"
+    commit-message:
+      prefix: "ci"
+    groups:
+      github-actions:
+        update-types:
+          - "minor"
+          - "patch"
