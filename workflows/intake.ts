@@ -11,13 +11,13 @@
 import { gateway } from 'ai';
 import { get } from '@vercel/blob';
 import { FatalError, RetryableError, defineHook, getStepMetadata, getWorkflowMetadata, getWritable, sleep } from 'workflow';
-import { classifyPhoto, extractBook, extractCard, extractCoin, extractComic, type CallInfo, type Photo } from '@/lib/ai/vision';
+import { EXTRACT_BY_KIND, classifyPhoto, type CallInfo, type Photo } from '@/lib/ai/vision';
 import { emit } from '@/lib/emit';
 import { plausibleIsbn } from '@/lib/isbn';
 import { log } from '@/lib/log';
 import { recordModelCall, recordModelCost, recordRun } from '@/lib/metrics';
 import type { RunEvent, Stage } from '@/lib/run-events';
-import type { BookProposal, CardProposal, CoinProposal, ComicProposal, SupportedKind } from '@/lib/schemas';
+import type { BookProposal, CardProposal, CoinProposal, ComicProposal, StampProposal, SupportedKind } from '@/lib/schemas';
 import { ConfirmSchema } from '@/lib/schemas/confirm';
 import { vaultry, vaultryUrl } from '@/lib/vaultry';
 import { COLLECTION_TYPE, toVaultryItem } from '@/lib/vaultry-mapping';
@@ -117,24 +117,25 @@ async function classifyStep(input: IntakeInput) {
   return { kind, call };
 }
 
+const NOT_SUPPORTED = 'Not something Snap catalogs yet';
+
 const KIND_LABEL: Record<SupportedKind | 'other', string> = {
   coin: 'A coin',
   trading_card: 'A trading card',
   comic_book: 'A comic book',
   book: 'A book',
-  other: 'Not a coin, a trading card, a comic or a book',
+  stamp: 'A stamp',
+  other: NOT_SUPPORTED,
 };
 
-type Proposal = CoinProposal | CardProposal | ComicProposal | BookProposal;
-
-const EXTRACT = { coin: extractCoin, trading_card: extractCard, comic_book: extractComic, book: extractBook } as const;
+type Proposal = CoinProposal | CardProposal | ComicProposal | BookProposal | StampProposal;
 
 async function extractStep(input: IntakeInput, kind: SupportedKind) {
   'use step';
   const { attempt } = getStepMetadata();
   await emit({ type: 'stage', stage: 'extract', status: attempt > 1 ? 'retrying' : 'running' });
   const photo = await loadPhoto(input.photoPathname, input.contentType);
-  const { proposal, call } = await EXTRACT[kind](photo, input.tenant);
+  const { proposal, call } = await EXTRACT_BY_KIND[kind](photo, input.tenant);
   const fellBack = call.servedModel !== call.requestedModel;
   recordModelCall('extract', call);
   log.info('snap.extracted', { kind, model: call.servedModel, fallback: fellBack, ms: call.ms, attempt, inferredFields: proposal.inferred.length });
@@ -194,7 +195,7 @@ async function enrichStep(kind: SupportedKind, proposal: Proposal): Promise<numb
       },
     };
   } else {
-    return skip('No catalog lookup for coins');
+    return skip(NO_LOOKUP[kind] ?? 'No catalog lookup for this kind');
   }
 
   await emit({ type: 'stage', stage: 'enrich', status: 'running' });
@@ -209,6 +210,11 @@ async function enrichStep(kind: SupportedKind, proposal: Proposal): Promise<numb
   }
 }
 enrichStep.maxRetries = 0;
+
+const NO_LOOKUP: Partial<Record<SupportedKind, string>> = {
+  coin: 'No catalog lookup for coins',
+  stamp: 'No catalog lookup for stamps',
+};
 
 const SOURCE_LABEL: Record<string, string> = { scryfall: 'Scryfall', 'pokemon-tcg': 'Pokemon TCG', 'comic-vine': 'Comic Vine', isbn: 'ISBN' };
 

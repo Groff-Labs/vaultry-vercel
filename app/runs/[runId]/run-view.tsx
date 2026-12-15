@@ -62,6 +62,12 @@ const FIELD_LABELS: Record<string, string> = {
   isSigned: 'Signed',
   genre: 'Genre',
   isFirstEdition: 'First edition',
+  country: 'Country',
+  color: 'Color',
+  scottNumber: 'Scott number',
+  perforation: 'Perforation',
+  printMethod: 'Print method',
+  watermark: 'Watermark',
 };
 
 /** Field groups, in display order. Fields not listed fall into the first group. */
@@ -84,6 +90,11 @@ const GROUPS: Record<SupportedKind, Array<{ title: string; fields: string[] }>> 
     { title: 'What it is', fields: ['name', 'title', 'author', 'publisher', 'year', 'isbn', 'edition', 'printing', 'binding', 'language', 'genre'] },
     { title: 'Features', fields: ['isFirstEdition', 'dustJacket', 'isSigned'] },
   ],
+  stamp: [
+    { title: 'What it is', fields: ['name', 'country', 'year', 'denomination', 'color', 'scottNumber'] },
+    { title: 'Production', fields: ['perforation', 'printMethod', 'watermark'] },
+    { title: 'Condition', fields: ['grade', 'certificationService', 'certificationNumber'] },
+  ],
 };
 const NUMBER_FIELDS = new Set(['year']);
 const BOOLEAN_FIELDS = new Set(['autograph', 'memorabilia', 'isKeyIssue', 'isSigned', 'isFirstEdition']);
@@ -98,6 +109,8 @@ interface Pick {
   imageUrl: string | null;
 }
 const HIDDEN_FIELDS = new Set(['kind']);
+/** What Snap catalogs, for the "not supported" sentence. */
+const SUPPORTED_LIST = 'coins, trading cards, comics, books and stamps';
 
 /** Follow the run's event stream, reconnecting from the last event after a drop. */
 function useRunEvents(runId: string) {
@@ -155,7 +168,7 @@ const SETTLED: Record<DoneEvent['outcome'], { status: StageStatus; detail: strin
   created: null,
   discarded: { status: 'skipped', detail: 'Discarded' },
   expired: { status: 'skipped', detail: 'No check within 24 hours' },
-  not_supported: { status: 'skipped', detail: 'Not a coin, a trading card, a comic or a book' },
+  not_supported: { status: 'skipped', detail: 'Not something Snap catalogs yet' },
   failed: { status: 'failed', detail: 'Stopped' },
 };
 
@@ -356,7 +369,7 @@ function doneSentence(done: DoneEvent): string {
     case 'created':
       return `${done.item?.name ?? 'The item'} is saved in Vaultry.`;
     case 'not_supported':
-      return "This photo doesn't look like a coin, a trading card, a comic or a book, so nothing was saved. Snap handles those four for now.";
+      return `This photo doesn't look like something Snap catalogs yet, so nothing was saved. Snap handles ${SUPPORTED_LIST}.`;
     case 'discarded':
       return 'Discarded. Nothing was saved to Vaultry.';
     case 'expired':
@@ -533,8 +546,8 @@ function ConfirmForm({ runId, proposal, picks, bookRecord }: { runId: string; pr
         group.fields.length === 0 ? null : (
           <fieldset key={group.title} className="space-y-3 rounded-lg border border-border bg-bg-secondary p-5">
             <legend className="px-1 text-sm font-semibold text-text-primary">{group.title}</legend>
-            {group.title === 'Condition' && proposal.kind === 'coin' ? (
-              <p className="text-xs text-text-secondary">A grade from a photo is an estimate. Confirm it against the coin or its slab.</p>
+            {group.title === 'Condition' && (proposal.kind === 'coin' || proposal.kind === 'stamp') ? (
+              <p className="text-xs text-text-secondary">A grade from a photo is an estimate. Confirm it against the item or its certificate.</p>
             ) : null}
             <div className="grid gap-4 sm:grid-cols-2">
               {group.fields.map((key) => {

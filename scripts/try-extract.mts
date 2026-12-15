@@ -5,9 +5,7 @@
  */
 import { readFile } from 'node:fs/promises';
 import { gateway } from 'ai';
-import { classifyPhoto, extractBook, extractCard, extractCoin, extractComic, type CallInfo } from '@/lib/ai/vision';
-
-const EXTRACT = { coin: extractCoin, trading_card: extractCard, comic_book: extractComic, book: extractBook } as const;
+import { EXTRACT_BY_KIND, classifyPhoto, type CallInfo } from '@/lib/ai/vision';
 
 async function cost(call: CallInfo): Promise<number | null> {
   if (!call.generationId) return null;
@@ -26,7 +24,7 @@ async function cost(call: CallInfo): Promise<number | null> {
 for (const path of process.argv.slice(2)) {
   const photo = { data: new Uint8Array(await readFile(path)), mediaType: 'image/jpeg' };
   const classified = await classifyPhoto(photo, 'local-test');
-  const extracted = classified.kind === 'other' ? null : await EXTRACT[classified.kind](photo, 'local-test');
+  const extracted = classified.kind === 'other' ? null : await EXTRACT_BY_KIND[classified.kind](photo, 'local-test');
   const calls = [classified.call, ...(extracted ? [extracted.call] : [])];
   const costs = await Promise.all(calls.map(cost));
   console.log(JSON.stringify({

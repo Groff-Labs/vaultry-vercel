@@ -6,6 +6,7 @@ export const COLLECTION_TYPE: Record<SupportedKind, string> = {
   trading_card: 'trading_cards',
   comic_book: 'comic_books',
   book: 'books',
+  stamp: 'stamps',
 };
 
 const DESCRIPTION: Record<SupportedKind, string> = {
@@ -13,6 +14,7 @@ const DESCRIPTION: Record<SupportedKind, string> = {
   trading_card: 'Added by Snap from a photo of the card.',
   comic_book: 'Added by Snap from a photo of the comic.',
   book: 'Added by Snap from a photo of the book.',
+  stamp: 'Added by Snap from a photo of the stamp.',
 };
 
 /**
