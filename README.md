@@ -44,7 +44,7 @@ vercel env pull      # writes .env.local, including a development OIDC token
 pnpm dev
 ```
 
-A local run classifies and extracts, but can't save to Vaultry: Vaultry trusts only tokens from this project's production and preview deployments. Test the full path on a preview deployment.
+A local run classifies and extracts, but can't save to Vaultry: Vaultry trusts only tokens from this project's production deployment, so local runs and preview deployments stop at Save with a 401 (and show the failure banner). The full path runs only in production, at https://app.vaultry.app/snap.
 
 To try extraction on the sample photos without the app (paid, about a cent per photo):
 
