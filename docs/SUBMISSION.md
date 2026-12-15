@@ -2,7 +2,7 @@
 
 For Vaultry's engineering lead. This is the proposal and the record of the first slice: what hurts today, where Vercel fits, what was built, how it was tested, and what comes next.
 
-The short version is the 10-slide deck, with two backup slides: [HTML](deck/index.html) or [PDF](deck/snap-deck.pdf).
+The short version is the 10-slide deck: [HTML](deck/index.html) or [PDF](deck/snap-deck.pdf).
 
 ## 1. The problem
 
