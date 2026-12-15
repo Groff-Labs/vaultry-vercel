@@ -13,7 +13,7 @@ Three problems, in order of business cost:
    - Share of trials that add fewer than N items: **TODO (Michael)**
    - Trial conversion: **TODO (Michael)**
 2. **The frontend and the API ship as one unit.** Every UI change is a container build and a rolling deploy. Rollback means redeploying an older image, and no pull request gets a preview.
-3. **There is nowhere to try a change except production.** A full AWS staging environment cost **TODO (Michael): Dev account monthly cost** and is turned off.
+3. **There is nowhere to try a change except production.** A full AWS Dev environment cost about $99 a month in its own account from June to August 2026, before any share of the shared network account. About half of that was the always-on Aurora database; the load balancer, logging, secrets and keys made up most of the rest, and the container itself was about $6. It has been hibernated since September at about $15 a month.
 
 The business consequence: slow onboarding costs trial conversions, and coupled releases with no staging make every change slower and riskier for a team of one.
 
@@ -108,7 +108,7 @@ Rollback at every step: `disable-snap` stops intake within 30 seconds with no de
 1. **Marketing site first.** It is already a static Next.js export, so it moves to Vercel with little or no code change, gains per-PR previews for the SEO landing pages, and DNS cuts over behind a short TTL. Rollback: point DNS back at the existing CloudFront distribution, which stays up until the move is proven.
 2. **Then the single-page app.** It moves off the container to Vercel, and the API stays in ECS. The container stops serving static files. Release with Rolling Releases (a share of traffic first), and roll back with Vercel's instant rollback. The things to work through first: cookies shared between the SPA and API hosts, CloudFront origin verification for the API, and WAF rules that would see Vercel's egress addresses.
 
-This also answers "nowhere to try a change": every UI pull request gets a preview that talks to the same API.
+This also answers "nowhere to try a change" for the frontend: every UI pull request gets a preview. Those previews call the production API with the tester's own account, so they cover UI changes, not API or schema changes. A backend change still needs a backend environment, and since the database was half of what Dev cost, a Postgres that branches per preview is the follow-on to evaluate. It is not part of this proposal.
 
 ## 6. Success measures
 
@@ -120,7 +120,7 @@ This also answers "nowhere to try a change": every UI pull request gets a previe
 | Technical | AI cost per item | | Measured $0.0079 to $0.0089 (classify about $0.0004, extract $0.0075 to $0.0084); target under $0.02 |
 | Technical | Latency | | Classify 1.3 to 2.5 s; extract 2 to 4 s |
 | Technical | Failure handling | | A lost Vaultry reply retried and returned the same item (tested on a preview). Provider fallback to Gemini 3.7 Flash is configured; not yet exercised by a real outage |
-| Phase 2 | Release path | Image rebuild and redeploy | Preview per UI PR; rollback in under a minute |
+| Phase 2 | Release path | Image rebuild and redeploy; Dev hibernated (about $99 a month when up) | Preview per UI PR; rollback in under a minute |
 
 ## 7. Known limitations and risks
 
