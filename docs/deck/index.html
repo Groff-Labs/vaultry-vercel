@@ -367,22 +367,6 @@
   <div class="foot"><span>Candid product feedback: docs/PRODUCT-FEEDBACK.md</span><span>10 / 10</span></div>
 </section>
 
-<!-- Backup: trust, for the deep dive -->
-<section class="slide" id="b1">
-  <p class="eyebrow"><b>Backup</b> · 03 · security across the boundary</p>
-  <h2>Backup: where each control sits</h2>
-  <div class="body">
-    <div class="fig"><img src="../diagrams/04-trust-boundary.svg" alt="Control catalog: controls at Snap, at Vaultry's CloudFront and WAF edge, in the intake API and in CI, with the OIDC token crossing the trust boundary"></div>
-    <div class="side">
-      <div class="point focal"><h3>A token per call</h3><p>Vercel OIDC, audience <span class="mono">vaultry-intake</span>, production deployments only.</p></div>
-      <div class="point"><h3>Snap's own origin secret</h3><p>Never the one that guards Vaultry's API. The vercel.app address redirects to /snap.</p></div>
-      <div class="point"><h3>Vaultry's cookie stays home</h3><p>Only <span class="mono">snap_session</span> is forwarded, and a build test fails if any non-AWS origin could get a Vaultry cookie.</p></div>
-      <div class="point"><h3>One demo tenant, two kill switches</h3><p><span class="mono">disable-snap</span> stops intake in 30 seconds with no deploy.</p></div>
-    </div>
-  </div>
-  <div class="foot"><span>Snap for Vaultry</span><span>Backup</span></div>
-</section>
-
 </main>
 <script>
   // ?only=N shows slide N alone with no margin, for a 1280x720 screenshot.

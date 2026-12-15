@@ -167,7 +167,7 @@
 
         <!-- ============ Boundary notes: what each crossing carries ============ -->
         <text x="672" y="256" fill="#4f4b44" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Snap's own secret</text>
-        <text x="672" y="268" fill="#4f4b44" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Snap's cookie only</text>
+        <text x="672" y="268" fill="#4f4b44" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Snap's cookies only</text>
 
         <text x="672" y="416" fill="#4f4b44" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">aud vaultry-intake</text>
         <text x="672" y="428" fill="#4f4b44" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">team, project, prod</text>
