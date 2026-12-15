@@ -62,7 +62,7 @@ The thick arrow is the whole boundary. Snap never touches Aurora or S3 directly;
 - **The API, Aurora, S3, row-level security and tenant isolation.** This is the system of record, with years of tenant-safety work behind it. Nothing in the pain requires moving it.
 - **Stripe billing and auth.** Working and regulated; untouched.
 - **CloudWatch and Sentry.** They keep watching Vaultry; Vercel's observability covers only the new slice.
-- **The AWS accounts and WAF.** The intake API is one more route behind the same edge.
+- **The AWS accounts and WAF.** The intake API is one more route behind the same edge, and the WAF turns away any intake request without a bearer token before it reaches the API.
 
 ## 3. Vercel choices and trade-offs
 
@@ -139,7 +139,7 @@ Haiku read every coin field correctly; its six misses were card fields left empt
 - **Photo attach is not idempotent.** Vaultry's photo route has no idempotency key, so the step retries once at most; a lost reply can add one duplicate photo.
 - **A millisecond idempotency gap.** If the API task dies between inserting the item and marking its key done, a retry after 60 seconds takes over the key and can create a second item. Documented in Vaultry's ADR-025.
 - **Model errors.** Rare varieties, worn dates and grades are the weak spots. Grades are always marked as estimates and never saved without a person's check; the eval set measures the rest.
-- **WAF and IP-based limits.** Calls arrive from Vercel's shared egress, so per-IP rules see one client. Intake has its own limit (30 a minute, counted in Postgres). For the intake path only, the WAF skips the AWS Common Rule Set (whose 8 KB body rule would block every photo) and the SQL-injection rule on multipart uploads, as Vaultry already does for its own photo uploads; the API verifies the token before it reads the body.
+- **WAF and IP-based limits.** Calls arrive from Vercel's shared egress, so per-IP rules see one client. Intake has its own limit (30 a minute, counted in Postgres). The first version exempted the whole intake path from the AWS Common Rule Set and the multipart SQL-injection rule; that was too broad and is closed. Now only one request skips them: a multipart `POST` to `/api/v1/intake/items/<id>/photos`, whose photo the Common Rule Set's 8 KB body rule would block. Every other intake request gets both rule sets, and a new edge rule blocks any intake request without a `Bearer ey...` token (every Vercel OIDC token is a JWT), with the path decoded first so an encoded path can't route around it. Behind that, the API verifies the token before it reads the body, caps the photo at 10 MB, accepts image types only and re-encodes the image.
 - **Private network path.** Today the call crosses the public internet over TLS to CloudFront. Secure Compute (an Enterprise feature) is the path if Vaultry ever requires a private connection.
 - **Zero data retention depends on providers.** If no qualifying provider is available for a model, the request fails rather than routing elsewhere.
 - **AI disclosure.** The UI says the fields are AI-proposed and marks inferred ones. A customer-facing launch needs the same in Vaultry's terms and on the item itself.
