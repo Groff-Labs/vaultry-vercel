@@ -34,8 +34,13 @@ export function applyStoredTheme(): void {
  * <head>. It runs while the HTML is parsed, before the first paint, so the page
  * never flashes the wrong theme (Next.js guide: preventing flash before
  * hydration). Kept as a literal rather than Function#toString, which the
- * compiler could rewrite.
+ * compiler could rewrite, and fully static: nothing is interpolated into code
+ * that becomes a script, so no value can ever change what it runs. The check
+ * below keeps its storage key in step with THEME_STORAGE_KEY.
  */
-export const THEME_SCRIPT = `(function(){try{var d=document.documentElement,t=null,s=localStorage.getItem(${JSON.stringify(
-  THEME_STORAGE_KEY,
-)});if(s){var p=JSON.parse(s);t=p&&p.state?p.state.theme:null}d.classList.remove("light","dark","high-contrast");if(t==="light"||t==="dark"||t==="high-contrast")d.classList.add(t)}catch(e){}})()`;
+export const THEME_SCRIPT =
+  '(function(){try{var d=document.documentElement,t=null,s=localStorage.getItem("vaultry-theme");if(s){var p=JSON.parse(s);t=p&&p.state?p.state.theme:null}d.classList.remove("light","dark","high-contrast");if(t==="light"||t==="dark"||t==="high-contrast")d.classList.add(t)}catch(e){}})()';
+
+if (!THEME_SCRIPT.includes(`localStorage.getItem("${THEME_STORAGE_KEY}")`)) {
+  throw new Error('THEME_SCRIPT reads a different localStorage key than THEME_STORAGE_KEY');
+}
