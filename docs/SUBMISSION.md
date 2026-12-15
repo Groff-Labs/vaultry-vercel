@@ -9,9 +9,8 @@ Vaultry is a live multi-tenant SaaS for collectors, with paying customers and a 
 Three problems, in order of business cost:
 
 1. **Adding items by hand is the slowest part of onboarding.** A coin has dozens of numismatic fields and a trading card has its own set. Trials convert when they reach activation, and typing every field is where they stall.
-   - Median time to add an item by hand: **TODO (Michael)**
-   - Share of trials that add fewer than N items: **TODO (Michael)**
-   - Trial conversion: **TODO (Michael)**
+   - Time to add one item by hand: 30 seconds for a common coin to 15 minutes for a rare one, most of it spent searching for the catalog details.
+   - Trial activation and conversion rates: kept private.
 2. **The frontend and the API ship as one unit.** Every UI change is a container build and a rolling deploy. Rollback means redeploying an older image, and no pull request gets a preview.
 3. **There is nowhere to try a change except production.** A full AWS Dev environment cost about $99 a month in its own account from June to August 2026, before any share of the shared network account. About half of that was the always-on Aurora database; the load balancer, logging, secrets and keys made up most of the rest, and the container itself was about $6. It has been hibernated since September at about $15 a month.
 
@@ -120,8 +119,8 @@ This also answers "nowhere to try a change" for the frontend: every UI pull requ
 
 | Kind | Measure | Today | Target or result |
 |---|---|---|---|
-| Business | Time to add an item | **TODO (Michael)** by hand | About 4 s from confirm to saved on a preview (including a simulated retry), plus the person's check; target under 30 s in all |
-| Business | Trials reaching activation | **TODO (Michael)** | Measure after launch; no number claimed |
+| Business | Time to add an item | 30 s to 15 min by hand, including research | About 4 s from confirm to saved on a preview (including a simulated retry), plus the person's check; target under 30 s in all |
+| Business | Trials reaching activation | Kept private | Measure after launch; no number claimed |
 | Technical | Fields filled correctly | | 72 of 72 scored fields on 18 labeled public-domain photos with Sonnet 5.5, and the same with the Gemini fallback; Haiku 91.7%. A smoke test on museum photos, not a benchmark (below) |
 | Technical | AI cost per item | | Measured $0.0079 to $0.0089 (classify about $0.0004, extract $0.0075 to $0.0084); target under $0.02 |
 | Technical | Latency | | Classify 1.3 to 2.5 s; extract 2 to 4 s |
