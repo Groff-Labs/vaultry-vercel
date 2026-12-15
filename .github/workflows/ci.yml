@@ -1,0 +1,63 @@
+name: CI
+
+# Lint, typecheck and a production build on every pull request and every push
+# to main. The job names are required checks on main (the main-minimal
+# ruleset): rename a job only together with the ruleset.
+#
+# Vercel builds every pull request as a preview deployment too. This job is
+# the part that does not need Vercel: it fails fast on lint and type errors
+# and proves `next build` (which compiles the workflows) passes without any
+# project secrets.
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# A new push to a pull request cancels its older run.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # Matches the Vercel project's Node.js version (Project Settings > Build).
+  NODE_VERSION: '26'
+
+jobs:
+  lint:
+    name: Lint and typecheck
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      # v5 is the last release that installs pnpm 10; v6 needs pnpm 11.
+      # Reads the version from packageManager in package.json.
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      # next typegen writes the PageProps and LayoutProps helpers first.
+      - run: pnpm typecheck
+
+  build:
+    name: Build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
