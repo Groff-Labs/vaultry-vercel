@@ -6,14 +6,62 @@ import { useRouter } from 'next/navigation';
 import { withBase } from '@/lib/base-path';
 import { useState } from 'react';
 
-const SAMPLES = [
-  { file: 'coin-1878-cc-morgan-dollar.jpg', label: '1878-CC Morgan dollar' },
-  { file: 'card-t206-willie-keeler.jpg', label: 'T206 Willie Keeler card' },
-  { file: 'comic-whiz-comics-2.jpg', label: 'Whiz Comics #2 (1940)' },
-  { file: 'book-huckleberry-finn-1885.jpg', label: 'Huckleberry Finn (1885)' },
-  { file: 'stamp-1918-inverted-jenny.jpg', label: 'Inverted Jenny stamp (1918)' },
-  { file: 'bullion-johnson-matthey-500g-silver.jpg', label: 'Johnson Matthey 500 g silver bar' },
+/**
+ * Public-domain or CC0 samples, grouped by kind. Each is one of the eval
+ * photos (evals/photos, licenses in evals/photos/SOURCES.md) that Sonnet read
+ * correctly, resized to 1280 px. Labels name the item the way the photo does,
+ * without giving away fields the model has to read.
+ */
+const SAMPLE_GROUPS = [
+  {
+    kind: 'Coins',
+    samples: [
+      { file: 'coin-1878-cc-morgan-dollar.jpg', label: '1878-CC Morgan dollar' },
+      { file: 'coin-1921-peace-dollar.jpg', label: '1921 Peace dollar' },
+      { file: 'coin-1913-buffalo-nickel-type-1.jpg', label: '1913 Buffalo nickel' },
+    ],
+  },
+  {
+    kind: 'Trading cards',
+    samples: [
+      { file: 'card-t206-willie-keeler.jpg', label: 'T206 Willie Keeler card' },
+      { file: 'card-t206-eddie-collins.jpg', label: 'T206 Eddie Collins card' },
+      { file: 'card-t206-rube-waddell.jpg', label: 'T206 Rube Waddell card' },
+    ],
+  },
+  {
+    kind: 'Comic books',
+    samples: [
+      { file: 'comic-whiz-comics-2.jpg', label: 'Whiz Comics #2 (1940)' },
+      { file: 'comic-planet-comics-1.jpg', label: 'Planet Comics #1 (1940)' },
+      { file: 'comic-fight-comics-29.jpg', label: 'Fight Comics #29 (1943)' },
+    ],
+  },
+  {
+    kind: 'Books',
+    samples: [
+      { file: 'book-huckleberry-finn-1885.jpg', label: 'Huckleberry Finn (1885)' },
+      { file: 'book-great-gatsby-1925.jpg', label: 'The Great Gatsby (1925)' },
+    ],
+  },
+  {
+    kind: 'Stamps',
+    samples: [
+      { file: 'stamp-1918-inverted-jenny.jpg', label: 'Inverted Jenny stamp (1918)' },
+      { file: 'stamp-1840-penny-black.jpg', label: 'Penny Black stamp (1840)' },
+      { file: 'stamp-1851-canada-3d-beaver.jpg', label: 'Canada beaver stamp (1851)' },
+    ],
+  },
+  {
+    kind: 'Bullion',
+    samples: [
+      { file: 'bullion-johnson-matthey-500g-silver.jpg', label: 'Johnson Matthey 500 g silver bar' },
+      { file: 'bullion-goldas-1g-gold-card-front.jpg', label: 'Goldas 1 g gold bar in its card' },
+    ],
+  },
 ];
+
+const slug = (kind: string) => kind.toLowerCase().replace(/\s+/g, '-');
 
 const LONG_EDGE = 1600;
 const ACCEPTED = ['image/jpeg', 'image/png', 'image/webp'];
@@ -146,20 +194,30 @@ export function Uploader() {
 
       <div className="space-y-3">
         <p className="text-sm font-medium text-text-secondary">Nothing to hand? Try a public-domain sample:</p>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {SAMPLES.map((s) => (
-            <button
-              key={s.file}
-              type="button"
-              disabled={busy}
-              onClick={() => void pickSample(s.file)}
-              className="flex items-center gap-3 rounded-lg border border-border bg-bg-secondary p-2 text-left text-sm text-text-primary transition-colors hover:bg-bg-tertiary disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {/* Pre-made 160 px thumbnails, served as files: the image optimizer would
-                  fetch the original itself, around CloudFront, and proxy.ts refuses that. */}
-              <Image unoptimized src={withBase(`/samples/thumbs/${s.file}`)} alt="" width={56} height={56} className="h-14 w-14 rounded-lg bg-bg-primary object-contain" />
-              <span className="font-medium">{s.label}</span>
-            </button>
+        <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
+          {SAMPLE_GROUPS.map((group) => (
+            <section key={group.kind} aria-labelledby={`samples-${slug(group.kind)}`} className="space-y-2">
+              <h3 id={`samples-${slug(group.kind)}`} className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
+                {group.kind}
+              </h3>
+              <ul className="space-y-2">
+                {group.samples.map((s) => (
+                  <li key={s.file}>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void pickSample(s.file)}
+                      className="flex w-full items-center gap-3 rounded-lg border border-border bg-bg-secondary p-2 text-left text-sm text-text-primary transition-colors hover:bg-bg-tertiary disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {/* Pre-made 160 px thumbnails, served as files: the image optimizer would
+                          fetch the original itself, around CloudFront, and proxy.ts refuses that. */}
+                      <Image unoptimized src={withBase(`/samples/thumbs/${s.file}`)} alt="" width={48} height={48} className="h-12 w-12 shrink-0 rounded-md bg-bg-primary object-contain" />
+                      <span className="font-medium">{s.label}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
           ))}
         </div>
       </div>
