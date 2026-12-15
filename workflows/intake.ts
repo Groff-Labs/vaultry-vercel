@@ -14,6 +14,7 @@ import { FatalError, RetryableError, defineHook, getStepMetadata, getWorkflowMet
 import { EXTRACT_BY_KIND, classifyPhoto, type CallInfo, type Photo } from '@/lib/ai/vision';
 import { emit } from '@/lib/emit';
 import { plausibleIsbn } from '@/lib/isbn';
+import { plausiblePsaCert } from '@/lib/psa';
 import { log } from '@/lib/log';
 import { recordModelCall, recordModelCost, recordRun } from '@/lib/metrics';
 import type { RunEvent, Stage } from '@/lib/run-events';
@@ -150,8 +151,9 @@ async function extractStep(input: IntakeInput, kind: SupportedKind) {
 }
 
 /**
- * Catalog matches from Vaultry's own lookups: Scryfall or Pokemon TCG for
- * game cards, Comic Vine for comics, the ISBN lookup for books that show one.
+ * Catalog matches from Vaultry's own lookups: PSA for a card in a PSA slab,
+ * Scryfall or Pokemon TCG for other game cards, Comic Vine for comics, the
+ * ISBN lookup for books that show one.
  * Optional: a failure skips it. Returns how many matches the page shows.
  */
 async function enrichStep(kind: SupportedKind, proposal: Proposal): Promise<number> {
@@ -161,8 +163,18 @@ async function enrichStep(kind: SupportedKind, proposal: Proposal): Promise<numb
     return 0;
   };
   let lookup: { source: string; run: () => Promise<number> };
-  if (kind === 'trading_card') {
-    const card = proposal as CardProposal;
+  const card = kind === 'trading_card' ? (proposal as CardProposal) : null;
+  const psaCert = card ? plausiblePsaCert(card.gradingService, card.certificationNumber) : null;
+  if (card && psaCert) {
+    // A slab's cert number names exactly one card: PSA's record beats a name search.
+    lookup = {
+      source: 'psa',
+      run: async () => {
+        await emit({ type: 'psa_record', record: await vaultry.lookupPsa(psaCert) });
+        return 1;
+      },
+    };
+  } else if (card) {
     const source = card.kind === 'magic' ? 'scryfall' : card.kind === 'pokemon' ? 'pokemon-tcg' : null;
     if (!source) return skip('No catalog lookup for sports cards');
     lookup = {
@@ -218,7 +230,7 @@ const NO_LOOKUP: Partial<Record<SupportedKind, string>> = {
   bullion: 'No catalog lookup for bullion',
 };
 
-const SOURCE_LABEL: Record<string, string> = { scryfall: 'Scryfall', 'pokemon-tcg': 'Pokemon TCG', 'comic-vine': 'Comic Vine', isbn: 'ISBN' };
+const SOURCE_LABEL: Record<string, string> = { scryfall: 'Scryfall', 'pokemon-tcg': 'Pokemon TCG', 'comic-vine': 'Comic Vine', isbn: 'ISBN', psa: 'PSA' };
 
 /** What the model calls cost, from AI Gateway's own record of each generation. */
 async function costStep(calls: Array<CallInfo & { step: string }>) {

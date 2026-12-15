@@ -11,6 +11,7 @@ export type RunEvent =
   | { type: 'candidates'; source: 'scryfall' | 'pokemon-tcg'; cards: CardCandidate[] }
   | { type: 'comic_candidates'; comics: ComicCandidate[] }
   | { type: 'book_record'; record: BookRecord }
+  | { type: 'psa_record'; record: PsaRecord }
   | { type: 'cost'; calls: Array<CallInfo & { step: string; costUsd: number | null }>; totalUsd: number }
   | { type: 'done'; outcome: 'created' | 'discarded' | 'not_supported' | 'expired' | 'failed'; item?: { id: string; name: string; url: string; replayed: boolean }; detail?: string };
 
@@ -46,4 +47,17 @@ export interface BookRecord {
   pageCount: number | null;
   publisher: string | null;
   binding: string | null;
+}
+
+/** PSA's record for a slabbed card's cert number, through Vaultry's PSA lookup. */
+export interface PsaRecord {
+  certNumber: string;
+  year: string | null;
+  brand: string | null;
+  category: string | null;
+  cardNumber: string | null;
+  subject: string | null;
+  variety: string | null;
+  grade: string | null;
+  gradeDescription: string | null;
 }

@@ -13,7 +13,7 @@ import { getVercelOidcToken } from '@vercel/oidc';
 import { FatalError, RetryableError } from 'workflow';
 import { log } from '@/lib/log';
 import { recordVaultryCall } from '@/lib/metrics';
-import type { BookRecord, CardCandidate, ComicCandidate } from '@/lib/run-events';
+import type { BookRecord, CardCandidate, ComicCandidate, PsaRecord } from '@/lib/run-events';
 
 const AUDIENCE = process.env.VAULTRY_INTAKE_AUDIENCE ?? 'vaultry-intake';
 
@@ -103,4 +103,11 @@ export const vaultry = {
 
   /** One record, or a FatalError when Vaultry has none (404): the enrich step treats both as optional. */
   lookupBook: (isbn: string) => call<BookRecord>(`/lookups/isbn/${encodeURIComponent(isbn)}`),
+
+  /**
+   * One PSA record by cert number. Vaultry answers 503 when the demo
+   * tenant has no PSA entitlement; the enrich step treats that like any
+   * lookup failure and keeps what the model read from the slab label.
+   */
+  lookupPsa: (cert: string) => call<PsaRecord>(`/lookups/psa/${encodeURIComponent(cert)}`),
 };

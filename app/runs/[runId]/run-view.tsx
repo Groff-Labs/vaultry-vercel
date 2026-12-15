@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { withBase } from '@/lib/base-path';
 import { useEffect, useMemo, useState } from 'react';
-import { STAGES, type BookRecord, type RunEvent, type Stage } from '@/lib/run-events';
+import { bookFields, psaFields } from '@/lib/records';
+import { STAGES, type RunEvent, type Stage } from '@/lib/run-events';
 import type { SupportedKind } from '@/lib/schemas';
 
 type Event = RunEvent & { at: string };
@@ -122,6 +123,37 @@ interface Pick {
   imageUrl: string | null;
 }
 const HIDDEN_FIELDS = new Set(['kind']);
+
+/** A catalog record from one of Vaultry's lookups, as the confirm form shows it. */
+interface CatalogRecord {
+  heading: string;
+  fields: Record<string, unknown>;
+  note: string;
+  /** True when the run already applied it (a VIN decode); no button then. */
+  applied: boolean;
+}
+
+function catalogRecord(events: Event[]): CatalogRecord | null {
+  for (const e of events) {
+    if (e.type === 'book_record') {
+      return {
+        heading: "Vaultry's ISBN lookup found this record",
+        fields: bookFields(e.record),
+        note: `From ${e.record.source === 'openlibrary' ? 'Open Library' : 'Google Books'}. Edit anything after.`,
+        applied: false,
+      };
+    }
+    if (e.type === 'psa_record') {
+      return {
+        heading: `PSA's record for cert ${e.record.certNumber}`,
+        fields: psaFields(e.record),
+        note: "From PSA, through Vaultry's PSA lookup. Edit anything after.",
+        applied: false,
+      };
+    }
+  }
+  return null;
+}
 /** What Snap catalogs, for the "not supported" sentence. */
 const SUPPORTED_LIST = 'coins, trading cards, comics, books, stamps and bullion';
 
@@ -215,7 +247,7 @@ export function RunView({ runId, photo }: { runId: string; photo: string | null 
   const proposal = events.find((e): e is ProposalEvent => e.type === 'proposal');
   const cards = events.find((e): e is Extract<Event, { type: 'candidates' }> => e.type === 'candidates');
   const comics = events.find((e): e is Extract<Event, { type: 'comic_candidates' }> => e.type === 'comic_candidates');
-  const bookRecord = events.find((e): e is Extract<Event, { type: 'book_record' }> => e.type === 'book_record')?.record ?? null;
+  const record = catalogRecord(events);
   const picks: Pick[] = cards
     ? cards.cards.map((c) => ({ id: c.cardId, name: c.name, detail: [c.setName, c.number, c.year].filter(Boolean).join(' · '), imageUrl: c.imageUrl }))
     : comics
@@ -266,7 +298,7 @@ export function RunView({ runId, photo }: { runId: string; photo: string | null 
       {/* Once the run ends, the result leads on small screens instead of sitting under the progress list. */}
       <section className={`space-y-6 ${done ? 'order-first md:order-none' : ''}`}>
         {done ? <DoneBanner done={done} /> : null}
-        {proposal && waiting && !done ? <ConfirmForm runId={runId} proposal={proposal} picks={picks} bookRecord={bookRecord} /> : null}
+        {proposal && waiting && !done ? <ConfirmForm runId={runId} proposal={proposal} picks={picks} record={record} /> : null}
         {!proposal && !done ? (
           <Panel>
             <p className="font-medium">Reading your photo</p>
@@ -434,7 +466,7 @@ function DoneBanner({ done }: { done: DoneEvent }) {
   );
 }
 
-function ConfirmForm({ runId, proposal, picks, bookRecord }: { runId: string; proposal: ProposalEvent; picks: Pick[]; bookRecord: BookRecord | null }) {
+function ConfirmForm({ runId, proposal, picks, record }: { runId: string; proposal: ProposalEvent; picks: Pick[]; record: CatalogRecord | null }) {
   const [values, setValues] = useState<Record<string, unknown>>(proposal.fields);
   // What a person has typed into a number field, so a half-typed "1." stays visible while values keeps the last valid number.
   const [drafts, setDrafts] = useState<Record<string, string>>({});
@@ -485,16 +517,6 @@ function ConfirmForm({ runId, proposal, picks, bookRecord }: { runId: string; pr
     setInferred((prev) => new Set([...prev].filter((k) => !(k in fromRecord))));
   }
 
-  /** Copy the ISBN record's non-empty fields over the AI's. */
-  function applyBookRecord(record: BookRecord) {
-    const fromRecord = Object.fromEntries(
-      (['title', 'author', 'publisher', 'year', 'language', 'binding'] as const)
-        .map((k) => [k, record[k]] as const)
-        .filter(([, v]) => v !== null && v !== ''),
-    );
-    applyFields(fromRecord);
-  }
-
   return (
     <form
       className="space-y-6"
@@ -539,29 +561,29 @@ function ConfirmForm({ runId, proposal, picks, bookRecord }: { runId: string; pr
         </fieldset>
       ) : null}
 
-      {bookRecord ? (
-        <section aria-labelledby="book-record-heading" className="space-y-3 rounded-lg border border-border bg-bg-secondary p-5">
-          <h2 id="book-record-heading" className="text-sm font-semibold text-text-primary">
-            Vaultry&apos;s ISBN lookup found this record
+      {record ? (
+        <section aria-labelledby="record-heading" className="space-y-3 rounded-lg border border-border bg-bg-secondary p-5">
+          <h2 id="record-heading" className="text-sm font-semibold text-text-primary">
+            {record.heading}
           </h2>
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-            {(['title', 'author', 'publisher', 'year', 'binding', 'language'] as const)
-              .filter((k) => bookRecord[k] !== null && bookRecord[k] !== '')
-              .map((k) => (
-                <div key={k} className="contents">
-                  <dt className="text-text-secondary">{FIELD_LABELS[k]}</dt>
-                  <dd className="text-text-primary">{String(bookRecord[k])}</dd>
-                </div>
-              ))}
+            {Object.entries(record.fields).map(([k, v]) => (
+              <div key={k} className="contents">
+                <dt className="text-text-secondary">{FIELD_LABELS[k] ?? k}</dt>
+                <dd className="text-text-primary">{String(v)}</dd>
+              </div>
+            ))}
           </dl>
-          <button
-            type="button"
-            onClick={() => applyBookRecord(bookRecord)}
-            className="rounded-lg border border-border bg-bg-primary px-4 py-2 text-sm font-medium text-text-primary transition-colors hover:bg-bg-tertiary"
-          >
-            Use these fields
-          </button>
-          <p className="text-xs text-text-muted">From {bookRecord.source === 'openlibrary' ? 'Open Library' : 'Google Books'}. Edit anything after.</p>
+          {record.applied ? null : (
+            <button
+              type="button"
+              onClick={() => applyFields(record.fields)}
+              className="rounded-lg border border-border bg-bg-primary px-4 py-2 text-sm font-medium text-text-primary transition-colors hover:bg-bg-tertiary"
+            >
+              Use these fields
+            </button>
+          )}
+          <p className="text-xs text-text-muted">{record.note}</p>
         </section>
       ) : null}
 

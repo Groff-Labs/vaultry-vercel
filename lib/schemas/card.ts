@@ -4,7 +4,8 @@ import { z } from 'zod';
  * What the model proposes for a trading card. Field names match Vaultry's
  * trading card detail fields; `name`, `kind` and `inferred` are Snap's own.
  * `kind` picks the enrich lookup: Vaultry's Scryfall integration for Magic,
- * Pokemon TCG for Pokemon, none for sports cards.
+ * Pokemon TCG for Pokemon, none for sports cards. A card in a PSA slab
+ * gets PSA's own record for its cert number instead.
  */
 export const CardProposalSchema = z.object({
   name: z.string().describe('What a collector would call it, e.g. "1909 T206 Willie Keeler"'),
@@ -23,7 +24,7 @@ export const CardProposalSchema = z.object({
     .describe('A modern parallel or refractor (e.g. "Gold Refractor /50"). Null for base cards and for vintage cards.'),
   grade: z.string().nullable().describe('Grade on a slab label; null for a raw card'),
   gradingService: z.string().nullable().describe('PSA, BGS, SGC or CGC on a slab label; null for a raw card'),
-  certificationNumber: z.string().nullable(),
+  certificationNumber: z.string().nullable().describe('Certification number printed on a grading slab label, exactly as printed; null for a raw card'),
   autograph: z.boolean().describe('True only if an autograph is visible on the card'),
   memorabilia: z.boolean().describe('True only if a patch or relic piece is visible'),
   inferred: z

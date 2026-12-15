@@ -97,7 +97,7 @@ export const extractCoin = (photo: Photo, tenant?: string) =>
   extract(CoinProposalSchema, 'Propose catalog fields for this coin. Read the date and mint mark from the coin itself; list in `inferred` every field you did not read in the photo.', photo, tenant);
 
 export const extractCard = (photo: Photo, tenant?: string) =>
-  extract(CardProposalSchema, 'Propose catalog fields for this trading card. Read names and numbers from the card itself; list in `inferred` every field you did not read in the photo.', photo, tenant);
+  extract(CardProposalSchema, 'Propose catalog fields for this trading card. Read names and numbers from the card itself. If it is in a grading slab, read the grading service, grade and certification number from the label. List in `inferred` every field you did not read in the photo.', photo, tenant);
 
 export const extractComic = (photo: Photo, tenant?: string) =>
   extract(ComicProposalSchema, 'Propose catalog fields for this comic book. Read the series, issue number, cover date and publisher from the cover itself; list in `inferred` every field you did not read in the photo.', photo, tenant);
