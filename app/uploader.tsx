@@ -98,24 +98,24 @@ export function Uploader() {
   return (
     <div className="space-y-6">
       <label
-        className={`flex min-h-72 cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-stone-300 bg-white p-8 text-center transition focus-within:border-sky-600 hover:border-stone-500 dark:border-stone-700 dark:bg-stone-900 ${busy ? 'pointer-events-none' : ''}`}
+        className={`flex min-h-72 cursor-pointer flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed border-border bg-bg-secondary p-8 text-center transition-colors focus-within:border-primary hover:border-primary ${busy ? 'pointer-events-none' : ''}`}
       >
         {preview ? (
           // eslint-disable-next-line @next/next/no-img-element -- a local object URL, not an optimizable image
           <img src={preview} alt="Your photo" className="max-h-48 rounded-lg" />
         ) : (
-          <svg aria-hidden viewBox="0 0 24 24" className="h-10 w-10 text-stone-500" fill="none" stroke="currentColor" strokeWidth="1.5">
+          <svg aria-hidden viewBox="0 0 24 24" className="h-10 w-10 text-link" fill="none" stroke="currentColor" strokeWidth="1.5">
             <path d="M4 8h3l2-3h6l2 3h3v11H4z" strokeLinejoin="round" />
             <circle cx="12" cy="13" r="3.5" />
           </svg>
         )}
         <span className="text-lg font-medium">{phase ? `${phase.label}${phase.percent !== undefined ? ` ${phase.percent}%` : '...'}` : 'Take or choose a photo'}</span>
         {phase?.percent !== undefined ? (
-          <span className="h-1.5 w-48 overflow-hidden rounded-full bg-stone-200 dark:bg-stone-700" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={phase.percent} aria-label="Upload progress">
-            <span className="block h-full bg-sky-600 transition-all" style={{ width: `${phase.percent}%` }} />
+          <span className="h-1.5 w-48 overflow-hidden rounded-full bg-bg-tertiary" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={phase.percent} aria-label="Upload progress">
+            <span className="block h-full bg-primary transition-all" style={{ width: `${phase.percent}%` }} />
           </span>
         ) : (
-          <span className="text-sm text-stone-600 dark:text-stone-400">One coin or one card, front facing the camera. JPEG, PNG or WebP.</span>
+          <span className="text-sm text-text-secondary">One coin or one card, front facing the camera. JPEG, PNG or WebP.</span>
         )}
         <input
           type="file"
@@ -136,13 +136,13 @@ export function Uploader() {
       </div>
 
       {error ? (
-        <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950 dark:text-red-200">
+        <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-300">
           {error}
         </p>
       ) : null}
 
       <div className="space-y-3">
-        <p className="text-sm font-medium text-stone-700 dark:text-stone-300">No coin to hand? Try a public-domain sample:</p>
+        <p className="text-sm font-medium text-text-secondary">No coin to hand? Try a public-domain sample:</p>
         <div className="grid gap-3 sm:grid-cols-3">
           {SAMPLES.map((s) => (
             <button
@@ -150,21 +150,21 @@ export function Uploader() {
               type="button"
               disabled={busy}
               onClick={() => void pickSample(s.file)}
-              className="flex items-center gap-3 rounded-xl border border-stone-300 bg-white p-2 text-left text-sm hover:border-stone-500 disabled:opacity-50 dark:border-stone-700 dark:bg-stone-900"
+              className="flex items-center gap-3 rounded-lg border border-border bg-bg-secondary p-2 text-left text-sm text-text-primary transition-colors hover:bg-bg-tertiary disabled:cursor-not-allowed disabled:opacity-50"
             >
               {/* Pre-made 160 px thumbnails, served as files: the image optimizer would
                   fetch the original itself, around CloudFront, and proxy.ts refuses that. */}
-              <Image unoptimized src={withBase(`/samples/thumbs/${s.file}`)} alt="" width={56} height={56} className="h-14 w-14 rounded-lg bg-stone-100 object-contain dark:bg-stone-800" />
+              <Image unoptimized src={withBase(`/samples/thumbs/${s.file}`)} alt="" width={56} height={56} className="h-14 w-14 rounded-lg bg-bg-primary object-contain" />
               <span className="font-medium">{s.label}</span>
             </button>
           ))}
         </div>
       </div>
 
-      <label className="flex items-start gap-3 rounded-xl border border-stone-200 p-4 text-sm text-stone-700 dark:border-stone-800 dark:text-stone-300">
-        <input type="checkbox" checked={simulateLostResponse} onChange={(e) => setSimulateLostResponse(e.target.checked)} className="mt-0.5 h-4 w-4" />
+      <label className="flex items-start gap-3 rounded-lg border border-border bg-bg-secondary p-4 text-sm text-text-secondary">
+        <input type="checkbox" checked={simulateLostResponse} onChange={(e) => setSimulateLostResponse(e.target.checked)} className="mt-0.5 h-4 w-4 accent-primary" />
         <span>
-          <span className="font-medium text-stone-900 dark:text-stone-100">Failure demo:</span> lose Vaultry&apos;s first reply after it saves the item.
+          <span className="font-medium text-text-primary">Failure demo:</span> lose Vaultry&apos;s first reply after it saves the item.
           The run retries and Vaultry returns the same item, not a second one.
         </span>
       </label>
