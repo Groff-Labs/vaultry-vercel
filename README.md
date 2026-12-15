@@ -14,13 +14,14 @@ The demo writes only to a dedicated Vaultry demo tenant with made-up items of ea
 
 ## How it works
 
-- Snap is served at `/snap` on the Vaultry app's own domain, through Vaultry's CloudFront and WAF; in Vaultry's demo tenant, "Add from photo" opens it. Snap answers only requests that carry CloudFront's origin secret, and CloudFront forwards only Snap's cookie.
+- Snap is served at `/snap` on the Vaultry app's own domain, through Vaultry's CloudFront and WAF; in Vaultry's demo tenant, "Add from photo" opens it. Snap answers only requests that carry CloudFront's origin secret, and CloudFront forwards only Snap's session cookie and Vercel's canary cookie, never Vaultry's.
 - The browser resizes the photo to 1600 px and uploads it straight to private Vercel Blob with a short-lived token.
 - A durable Workflow run classifies the photo (Haiku 5.5), then extracts typed fields (Sonnet 5.5, with Gemini 3.7 Flash as a different-provider fallback), all through AI Gateway with zero data retention.
-- For Magic and Pokemon cards, the run asks Vaultry's own Scryfall or Pokemon TCG lookup for matching cards.
+- Where Vaultry has a catalog lookup, the run asks it for matches: Scryfall and Pokemon TCG for cards, a PSA cert on a slab, Comic Vine for comics, an ISBN for books, and NHTSA for a VIN.
 - The run pauses until a person checks the fields; fields the model inferred rather than read are flagged. Nothing is written before the person saves.
 - Snap then creates the item in Vaultry with the run id as the idempotency key, so a retry never makes a second item, and attaches the photo.
 - The run page streams each step live and shows each model call's latency and measured cost.
+- `/snap/runs` lists recent runs from everyone using the demo login: the item, how it ended, and a link to it in Vaultry.
 
 ## Where things live
 

@@ -33,6 +33,7 @@ How to read an entry: **Decision** is what was chosen, **Why** is the reason, **
 | D23 | 2026-12-15 | PSA lookups follow the tenant's own entitlement | [#16](https://github.com/Groff-Labs/vaultry-vercel/pull/16) |
 | D24 | 2026-12-15 | Release through Rolling Releases | [#15](https://github.com/Groff-Labs/vaultry-vercel/pull/15), [#17](https://github.com/Groff-Labs/vaultry-vercel/pull/17) |
 | D25 | 2026-12-15 | Per-user sign-in designed, not built | [#17](https://github.com/Groff-Labs/vaultry-vercel/pull/17) |
+| D26 | 2026-12-15 | Run history from plaintext run attributes | this PR |
 
 ## Entries
 
@@ -232,3 +233,11 @@ How to read an entry: **Decision** is what was chosen, **Why** is the reason, **
 - **Why:** one sign-in for people, writes attributed to the real person, and the path to real tenants. It changes production auth, so it waits for a review rather than shipping the night before a submission.
 - **Alternatives:** reading Vaultry's session from Snap's browser code, forwarding Vaultry's session cookie, or a full OAuth provider in Vaultry.
 - **Where:** [#17](https://github.com/Groff-Labs/vaultry-vercel/pull/17), `docs/diagrams/07-sign-in-through-vaultry.svg`; Vaultry's ADR-026.
+
+### D26. Run history from plaintext run attributes
+
+- **Decision:** `/snap/runs` lists recent runs, newest first, with the item, its kind, how the run ended and a link to the item in Vaultry. The workflow writes those facts as run attributes (`setAttributes`) from the steps that know them, and the page lists runs through Workflow's Storage API with `resolveData: 'none'`.
+- **Why:** on Vercel, Workflow encrypts each run's input, output and stream with a per-run key, so a run list can't read an item's name from them. Attributes are the documented plaintext metadata for listing and filtering runs. They hold demo data only: kind, name, outcome, the Vaultry link and the photo's Blob path, never the fields a person edited. The Storage API shows a run the moment it starts; the Analytics API serves a plan-limited window that trails the live state by a few seconds. Writes are best effort, so a label can never fail a run.
+- **Alternatives:** decrypting each run's output with `getRun` (one call per row and only for finished runs), a table of runs in Vaultry or Blob (a second store to keep in step), or the Analytics API.
+- **Where:** this PR: `lib/run-labels.ts`, `lib/history.ts`, `app/runs/page.tsx`, the label writes in `workflows/intake.ts`. Runs from before it show as "Finished" with no name.
+

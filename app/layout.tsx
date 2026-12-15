@@ -50,14 +50,22 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
                 <CameraGlyph />
               </span>
               <span className="text-lg font-semibold text-text-primary">Vaultry</span>
-              <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-link">Snap</span>
+              <span className="hidden rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-link sm:inline">Snap</span>
             </Link>
-            <a
-              href={VAULTRY_URL}
-              className="rounded-lg border border-border bg-bg-primary px-3 py-1.5 text-sm font-medium text-text-primary transition-colors hover:bg-bg-tertiary"
-            >
-              Back to Vaultry
-            </a>
+            <nav aria-label="Snap" className="flex items-center gap-2">
+              <Link
+                href="/runs"
+                className="rounded-lg px-2.5 py-1.5 text-sm font-medium text-text-primary transition-colors hover:bg-bg-tertiary"
+              >
+                History
+              </Link>
+              <a
+                href={VAULTRY_URL}
+                className="rounded-lg border border-border bg-bg-primary px-3 py-1.5 text-sm font-medium text-text-primary transition-colors hover:bg-bg-tertiary"
+              >
+                Back to Vaultry
+              </a>
+            </nav>
           </div>
         </header>
         <div role="note" className="border-b border-sky-300 bg-sky-50 text-sm text-sky-900 dark:border-sky-700 dark:bg-sky-900/30 dark:text-sky-200">

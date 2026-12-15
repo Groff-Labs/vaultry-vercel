@@ -10,7 +10,7 @@
  */
 import { gateway } from 'ai';
 import { get } from '@vercel/blob';
-import { FatalError, RetryableError, defineHook, getStepMetadata, getWorkflowMetadata, getWritable, sleep } from 'workflow';
+import { FatalError, RetryableError, defineHook, getStepMetadata, getWorkflowMetadata, getWritable, setAttributes, sleep } from 'workflow';
 import { EXTRACT_BY_KIND, classifyPhoto, type CallInfo, type Photo } from '@/lib/ai/vision';
 import { emit } from '@/lib/emit';
 import { plausibleIsbn } from '@/lib/isbn';
@@ -20,6 +20,7 @@ import { plausibleVin } from '@/lib/vin';
 import { log } from '@/lib/log';
 import { recordModelCall, recordModelCost, recordRun } from '@/lib/metrics';
 import type { RunEvent, Stage } from '@/lib/run-events';
+import { toAttributes, type RunLabels } from '@/lib/run-labels';
 import type { BookProposal, CardProposal, CoinProposal, ComicProposal, StampProposal, BullionProposal, VehicleProposal, SupportedKind } from '@/lib/schemas';
 import { ConfirmSchema } from '@/lib/schemas/confirm';
 import { vaultry, vaultryUrl } from '@/lib/vaultry';
@@ -62,7 +63,7 @@ async function runIntake(input: IntakeInput, at: { stage: Stage }) {
   const classified = await classifyStep(input);
   if (classified.kind === 'other') {
     await finish({ type: 'done', outcome: 'not_supported' });
-    return { outcome: 'not_supported' as const };
+    return { outcome: 'not_supported' as const, kind: 'other' as const };
   }
   const kind = classified.kind;
 
@@ -90,11 +91,11 @@ async function runIntake(input: IntakeInput, at: { stage: Stage }) {
   const decision = await Promise.race([hook, sleep(CONFIRM_WINDOW).then(() => null)]);
   if (!decision) {
     await finish({ type: 'done', outcome: 'expired' }, 'No check within 24 hours');
-    return { outcome: 'expired' as const };
+    return { outcome: 'expired' as const, kind, name: proposal.name };
   }
   if (decision.action === 'discard') {
     await finish({ type: 'done', outcome: 'discarded' }, 'Discarded');
-    return { outcome: 'discarded' as const };
+    return { outcome: 'discarded' as const, kind, name: proposal.name };
   }
 
   at.stage = 'create';
@@ -102,7 +103,7 @@ async function runIntake(input: IntakeInput, at: { stage: Stage }) {
   at.stage = 'photo';
   await photoStep(created.id, input.photoPathname, input.contentType);
   await finish({ type: 'done', outcome: 'created', item: created });
-  return { outcome: 'created' as const, item: created };
+  return { outcome: 'created' as const, kind, name: created.name, item: created };
 }
 
 // ---------------------------------------------------------------- steps
@@ -121,6 +122,7 @@ async function classifyStep(input: IntakeInput) {
   log.info('snap.classified', { kind, model: call.servedModel, ms: call.ms });
   const label = KIND_LABEL[kind];
   await emit({ type: 'stage', stage: 'classify', status: 'done', detail: label });
+  await labelRun({ kind });
   return { kind, call };
 }
 
@@ -154,6 +156,7 @@ async function extractStep(input: IntakeInput, kind: SupportedKind) {
     status: 'done',
     detail: fellBack ? `Read by the fallback model (${call.servedModel})` : `${Object.keys(proposal).length - 1} fields proposed`,
   });
+  await labelRun({ name: proposal.name });
   return { proposal: proposal as Proposal, call };
 }
 
@@ -329,6 +332,7 @@ async function askForConfirmation(kind: SupportedKind, proposal: Proposal, confi
     status: 'waiting',
     detail: matchCount > 0 && source && PICK_PROMPT[source] ? PICK_PROMPT[source] : 'Check the fields, edit any, then save',
   });
+  await labelRun({ phase: 'waiting' });
 }
 
 async function createStep(kind: SupportedKind, fields: Record<string, unknown>, runId: string, simulateLostResponse: boolean) {
@@ -379,6 +383,7 @@ async function reportFailure(stage: Stage, message: string) {
   log.error('snap.run_failed', { stage, detail });
   await emit({ type: 'stage', stage, status: 'failed', detail });
   await emit({ type: 'done', outcome: 'failed', detail });
+  await labelRun({ outcome: 'failed', failedAt: stage, phase: undefined });
   await getWritable().close();
 }
 reportFailure.maxRetries = 2;
@@ -390,5 +395,19 @@ async function finish(event: Extract<RunEvent, { type: 'done' }>, confirmNote?: 
   recordRun(event.outcome);
   log.info('snap.run_finished', { outcome: event.outcome, replayed: event.item?.replayed ?? null });
   await emit(event);
+  await labelRun({ outcome: event.outcome, item: event.item?.url, phase: undefined });
   await getWritable().close();
+}
+
+/**
+ * Plaintext labels for the history page (lib/run-labels.ts). Called from
+ * steps, whose attribute writes commit immediately. Best effort: setAttributes
+ * rejects an invalid write with FatalError, and a label must never fail the run.
+ */
+async function labelRun(labels: RunLabels) {
+  try {
+    await setAttributes(toAttributes(labels));
+  } catch (error) {
+    log.warn('snap.label_failed', { message: error instanceof Error ? error.message : 'unknown' });
+  }
 }
