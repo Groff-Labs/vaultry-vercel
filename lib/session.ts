@@ -5,6 +5,7 @@
  * not in a proxy, so a matcher mistake can't open a route.
  */
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import { io } from 'next/cache';
 import { cookies } from 'next/headers';
 
 export const SESSION_COOKIE = 'snap_session';
@@ -50,5 +51,9 @@ export function isValidSession(value: string | undefined, now = Date.now()): boo
 }
 
 export async function hasSession(): Promise<boolean> {
-  return isValidSession((await cookies()).get(SESSION_COOKIE)?.value);
+  const value = (await cookies()).get(SESSION_COOKIE)?.value;
+  // The expiry check reads the clock. With Cache Components a page may only
+  // do that at request time, so tell Next.js an IO read follows.
+  await io();
+  return isValidSession(value);
 }
