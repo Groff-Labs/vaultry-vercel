@@ -1,6 +1,9 @@
+import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { SessionGate } from '@/app/components/session-gate';
 import { RunView } from './run-view';
+
+export const metadata: Metadata = { title: 'Your item' };
 
 async function Run({ params, searchParams }: { params: PageProps<'/runs/[runId]'>['params']; searchParams: PageProps<'/runs/[runId]'>['searchParams'] }) {
   const { runId } = await params;

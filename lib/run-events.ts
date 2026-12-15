@@ -9,7 +9,7 @@ export type RunEvent =
   | { type: 'proposal'; kind: 'coin' | 'trading_card'; fields: Record<string, unknown>; inferred: string[]; confirmToken: string }
   | { type: 'candidates'; source: 'scryfall' | 'pokemon-tcg'; cards: CardCandidate[] }
   | { type: 'cost'; calls: Array<CallInfo & { step: string; costUsd: number | null }>; totalUsd: number }
-  | { type: 'done'; outcome: 'created' | 'discarded' | 'not_supported' | 'expired'; item?: { id: string; name: string; url: string; replayed: boolean } };
+  | { type: 'done'; outcome: 'created' | 'discarded' | 'not_supported' | 'expired' | 'failed'; item?: { id: string; name: string; url: string; replayed: boolean }; detail?: string };
 
 export interface CardCandidate {
   cardId: string;

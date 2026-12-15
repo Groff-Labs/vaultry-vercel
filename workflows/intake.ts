@@ -13,7 +13,7 @@ import { get } from '@vercel/blob';
 import { FatalError, RetryableError, defineHook, getStepMetadata, getWorkflowMetadata, getWritable, sleep } from 'workflow';
 import { classifyPhoto, extractCard, extractCoin, type CallInfo, type Photo } from '@/lib/ai/vision';
 import { emit } from '@/lib/emit';
-import type { CardCandidate, RunEvent } from '@/lib/run-events';
+import type { CardCandidate, RunEvent, Stage } from '@/lib/run-events';
 import type { CardProposal, CoinProposal } from '@/lib/schemas';
 import { ConfirmSchema } from '@/lib/schemas/confirm';
 import { vaultry, vaultryUrl } from '@/lib/vaultry';
@@ -36,6 +36,19 @@ const CONFIRM_WINDOW = '24h';
 
 export async function intakeWorkflow(input: IntakeInput) {
   'use workflow';
+  // Steps retry on their own. If one still fails for good, tell the page
+  // which stage and why, close the stream, then fail the run so the
+  // Workflow dashboard shows it as failed too.
+  const at: { stage: Stage } = { stage: 'classify' };
+  try {
+    return await runIntake(input, at);
+  } catch (error) {
+    await reportFailure(at.stage, error instanceof Error ? error.message : 'Unexpected error');
+    throw error;
+  }
+}
+
+async function runIntake(input: IntakeInput, at: { stage: Stage }) {
   // The run id is Vaultry's Idempotency-Key: a retried create returns the
   // item this run already made.
   const { workflowRunId } = getWorkflowMetadata();
@@ -47,7 +60,9 @@ export async function intakeWorkflow(input: IntakeInput) {
   }
   const kind = classified.kind;
 
+  at.stage = 'extract';
   const extracted = await extractStep(input, kind);
+  at.stage = 'enrich';
   // Pricing and the card lookup don't depend on each other.
   const [candidates] = await Promise.all([
     enrichStep(kind, extracted.proposal),
@@ -57,21 +72,24 @@ export async function intakeWorkflow(input: IntakeInput) {
     ]),
   ]);
 
+  at.stage = 'confirm';
   const token = await newConfirmToken();
   const hook = confirmHook.create({ token });
   await askForConfirmation(kind, extracted.proposal, token, candidates.length);
 
   const decision = await Promise.race([hook, sleep(CONFIRM_WINDOW).then(() => null)]);
   if (!decision) {
-    await finish({ type: 'done', outcome: 'expired' });
+    await finish({ type: 'done', outcome: 'expired' }, 'No check within 24 hours');
     return { outcome: 'expired' as const };
   }
   if (decision.action === 'discard') {
-    await finish({ type: 'done', outcome: 'discarded' });
+    await finish({ type: 'done', outcome: 'discarded' }, 'Discarded');
     return { outcome: 'discarded' as const };
   }
 
+  at.stage = 'create';
   const created = await createStep(kind, decision.fields, workflowRunId, input.simulateLostResponse === true);
+  at.stage = 'photo';
   await photoStep(created.id, input.photoPathname, input.contentType);
   await finish({ type: 'done', outcome: 'created', item: created });
   return { outcome: 'created' as const, item: created };
@@ -212,8 +230,20 @@ async function photoStep(itemId: string, pathname: string, contentType: string) 
 // response can add at most one duplicate photo.
 photoStep.maxRetries = 1;
 
-async function finish(event: Extract<RunEvent, { type: 'done' }>) {
+/** The page's last word on a run that failed for good. Kept short: no stack, no internal detail beyond the message. */
+async function reportFailure(stage: Stage, message: string) {
   'use step';
+  const detail = message.length > 200 ? `${message.slice(0, 200)}...` : message;
+  await emit({ type: 'stage', stage, status: 'failed', detail });
+  await emit({ type: 'done', outcome: 'failed', detail });
+  await getWritable().close();
+}
+reportFailure.maxRetries = 2;
+
+/** The run's last events. `confirmNote` settles the confirm stage when the run ends there. */
+async function finish(event: Extract<RunEvent, { type: 'done' }>, confirmNote?: string) {
+  'use step';
+  if (confirmNote) await emit({ type: 'stage', stage: 'confirm', status: 'skipped', detail: confirmNote });
   await emit(event);
   await getWritable().close();
 }

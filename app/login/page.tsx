@@ -1,8 +1,11 @@
+import type { Metadata } from 'next';
 import { Suspense } from 'react';
+
+export const metadata: Metadata = { title: 'Sign in' };
 
 async function ErrorNote({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
-  return error ? <p className="text-sm text-red-700 dark:text-red-400">That username and password don&apos;t match. Check the demo login in the email.</p> : null;
+  return error ? <p role="alert" className="text-sm text-red-700 dark:text-red-300">That username and password don&apos;t match. Check the demo login in the email.</p> : null;
 }
 
 export default function LoginPage({ searchParams }: PageProps<'/login'>) {
