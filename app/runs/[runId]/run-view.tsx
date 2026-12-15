@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { bookFields, psaFields, vinFields } from '@/lib/records';
 import { STAGES, type RunEvent, type Stage } from '@/lib/run-events';
 import type { SupportedKind } from '@/lib/schemas';
+import { tooLong } from '@/lib/vaultry-limits';
 
 type Event = RunEvent & { at: string };
 type StageEvent = Extract<Event, { type: 'stage' }>;
@@ -497,6 +498,9 @@ function ConfirmForm({ runId, proposal, picks, record }: { runId: string; propos
   const [error, setError] = useState<string | null>(null);
   // Fields the AI filled from knowledge. A catalog record the person accepts clears its fields from this set.
   const [inferred, setInferred] = useState(() => new Set(proposal.inferred));
+  // Text longer than Vaultry accepts. Caught here, so the person shortens it
+  // before Save rather than the run failing on Vaultry's 400 afterwards.
+  const overLimit = useMemo(() => tooLong(proposal.kind, values), [proposal.kind, values]);
 
   const groups = useMemo(() => {
     const defined = GROUPS[proposal.kind];
@@ -520,6 +524,12 @@ function ConfirmForm({ runId, proposal, picks, record }: { runId: string; propos
   }
 
   function save() {
+    const first = Object.keys(overLimit)[0];
+    if (first) {
+      setError('Shorten the highlighted field to save. Vaultry limits how long each field can be.');
+      document.getElementById(`field-${first}`)?.focus();
+      return;
+    }
     const fields = { ...values, ...(COVER_KINDS.has(proposal.kind) ? { coverImageUrl: cover } : {}) };
     void send({ action: 'save', fields }, 'save');
   }
@@ -636,12 +646,19 @@ function ConfirmForm({ runId, proposal, picks, record }: { runId: string; propos
                     </label>
                     <input
                       id={id}
+                      aria-invalid={key in overLimit || undefined}
+                      aria-describedby={key in overLimit ? `${id}-limit` : undefined}
                       value={key in drafts ? drafts[key] : value == null ? '' : String(value)}
                       inputMode={key === 'weight' ? 'decimal' : NUMBER_FIELDS[key] ? 'numeric' : undefined}
                       placeholder="Unknown"
                       onChange={(e) => setField(key, e.target.value, value)}
-                      className="w-full rounded-lg border border-border bg-bg-primary px-3 py-2 text-sm text-text-primary placeholder:text-text-muted focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                      className={`w-full rounded-lg border bg-bg-primary px-3 py-2 text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:ring-1 ${key in overLimit ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : 'border-border focus:border-primary focus:ring-primary'}`}
                     />
+                    {key in overLimit ? (
+                      <p id={`${id}-limit`} className="text-xs text-red-700 dark:text-red-300">
+                        Vaultry accepts at most {overLimit[key]} characters here; this is {String(value).length}. Shorten it to save.
+                      </p>
+                    ) : null}
                   </div>
                 );
               })}

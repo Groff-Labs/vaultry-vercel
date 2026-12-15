@@ -22,7 +22,7 @@ export const CardProposalSchema = z.object({
     .string()
     .nullable()
     .describe('A modern parallel or refractor (e.g. "Gold Refractor /50"). Null for base cards and for vintage cards.'),
-  grade: z.string().nullable().describe('Grade on a slab label; null for a raw card'),
+  grade: z.string().nullable().describe('Grade on a slab label, e.g. "9" or "MINT 9" (at most 50 characters); null for a raw card'),
   gradingService: z.string().nullable().describe('PSA, BGS, SGC or CGC on a slab label; null for a raw card'),
   certificationNumber: z.string().nullable().describe('Certification number printed on a grading slab label, exactly as printed; null for a raw card'),
   autograph: z.boolean().describe('True only if an autograph is visible on the card'),

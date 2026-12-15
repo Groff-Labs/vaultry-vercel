@@ -23,7 +23,7 @@ export const CoinProposalSchema = z.object({
   grade: z
     .string()
     .nullable()
-    .describe('Your estimate on the Sheldon scale, e.g. "MS-63". An estimate only: a person must confirm it.'),
+    .describe('Your estimate on the Sheldon scale, e.g. "MS-63": at most 50 characters, the grade only, no notes. An estimate only: a person must confirm it.'),
   certificationService: z
     .string()
     .nullable()

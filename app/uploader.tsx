@@ -4,7 +4,7 @@ import { upload } from '@vercel/blob/client';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { withBase } from '@/lib/base-path';
-import { useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 
 /**
  * Public-domain or CC0 samples, grouped by kind. Each is one of the eval
@@ -109,6 +109,22 @@ export function Uploader() {
   const [simulateLostResponse, setSimulateLostResponse] = useState(false);
   const busy = phase !== null;
 
+  // With Cache Components, Next.js keeps this page mounted but hidden (React
+  // Activity) when a run starts, so Back would show the last photo still
+  // "Starting the run". Reset the transient upload state as the page hides,
+  // as Next's "Preserving UI state" guide recommends; the failure-demo
+  // choice is a setting, so it stays.
+  useLayoutEffect(() => {
+    return () => {
+      setPhase(null);
+      setError(null);
+      setPreview((url) => {
+        if (url) URL.revokeObjectURL(url);
+        return null;
+      });
+    };
+  }, []);
+
   async function begin(source: Blob) {
     setError(null);
     try {
@@ -177,6 +193,8 @@ export function Uploader() {
           aria-label="Photo of the item to add"
           onChange={(e) => {
             const f = e.target.files?.[0];
+            // Clear the input so choosing the same photo again still fires a change.
+            e.target.value = '';
             if (f) void begin(f);
           }}
         />
