@@ -1,0 +1,761 @@
+{
+  "at": "2026-12-15T07:47:13.614Z",
+  "summary": {
+    "extractModel": "google/gemini-3.7-flash",
+    "classifyModel": "anthropic/claude-haiku-5.5",
+    "photos": 10,
+    "classification": {
+      "correct": 10,
+      "total": 10
+    },
+    "perField": {
+      "stamp.country": {
+        "correct": 5,
+        "total": 5
+      },
+      "stamp.year": {
+        "correct": 5,
+        "total": 5
+      },
+      "stamp.denomination": {
+        "correct": 5,
+        "total": 5
+      },
+      "stamp.perforation": {
+        "correct": 5,
+        "total": 5
+      },
+      "stamp.scottNumber": {
+        "correct": 1,
+        "total": 1
+      },
+      "bullion.metalType": {
+        "correct": 5,
+        "total": 5
+      },
+      "bullion.form": {
+        "correct": 5,
+        "total": 5
+      },
+      "bullion.weight": {
+        "correct": 5,
+        "total": 5
+      },
+      "bullion.weightUnit": {
+        "correct": 5,
+        "total": 5
+      },
+      "bullion.purity": {
+        "correct": 4,
+        "total": 4
+      },
+      "bullion.mint": {
+        "correct": 5,
+        "total": 5
+      }
+    },
+    "allFields": {
+      "correct": 50,
+      "total": 50
+    },
+    "fieldAccuracy": 1,
+    "totalCostUsd": 0.0403694,
+    "meanCostPerItemUsd": 0.00403694,
+    "pricedItems": 10,
+    "meanLatencyMs": 6982,
+    "fallbackUsed": 0,
+    "errors": [],
+    "wallClockMs": 39693
+  },
+  "results": [
+    {
+      "photo": "stamp-1840-penny-black.jpg",
+      "expectedKind": "stamp",
+      "predictedKind": "stamp",
+      "fields": {
+        "country": {
+          "expected": {
+            "oneOf": [
+              "United Kingdom",
+              "Great Britain",
+              "UK",
+              "Britain"
+            ]
+          },
+          "predicted": "United Kingdom",
+          "correct": true
+        },
+        "year": {
+          "expected": {
+            "equals": 1840
+          },
+          "predicted": 1840,
+          "correct": true
+        },
+        "denomination": {
+          "expected": {
+            "oneOf": [
+              "1d",
+              "one penny",
+              "1 penny",
+              "penny"
+            ]
+          },
+          "predicted": "ONE PENNY",
+          "correct": true
+        },
+        "perforation": {
+          "expected": {
+            "equals": "Imperforate"
+          },
+          "predicted": "Imperforate",
+          "correct": true
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9WANRGZPFC65W7TGJ21HTHW",
+        "inputTokens": 3434,
+        "outputTokens": 12,
+        "ms": 1519,
+        "costUsd": 0.0005744
+      },
+      "extract": {
+        "requestedModel": "google/gemini-3.7-flash",
+        "servedModel": "google/gemini-3.7-flash",
+        "generationId": "gen_01M9WANSHFZKB8MYNPQVE6Y3PE",
+        "inputTokens": 1966,
+        "outputTokens": 432,
+        "ms": 5191,
+        "costUsd": 0.0033195
+      }
+    },
+    {
+      "photo": "stamp-1918-inverted-jenny.jpg",
+      "expectedKind": "stamp",
+      "predictedKind": "stamp",
+      "fields": {
+        "country": {
+          "expected": {
+            "oneOf": [
+              "United States",
+              "USA",
+              "US",
+              "U S",
+              "United States of America"
+            ]
+          },
+          "predicted": "United States",
+          "correct": true
+        },
+        "year": {
+          "expected": {
+            "equals": 1918
+          },
+          "predicted": 1918,
+          "correct": true
+        },
+        "denomination": {
+          "expected": {
+            "oneOf": [
+              "24c",
+              "24 cents",
+              "24 cent",
+              "$0.24",
+              "24¢"
+            ]
+          },
+          "predicted": "24 CENTS",
+          "correct": true
+        },
+        "perforation": {
+          "expected": {
+            "equals": "Perforated"
+          },
+          "predicted": "Perforated",
+          "correct": true
+        },
+        "scottNumber": {
+          "expected": {
+            "oneOf": [
+              "C3a",
+              "C-3a"
+            ]
+          },
+          "predicted": "C3a",
+          "correct": true
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9WANRKAQS61JEFFYNT9BY21",
+        "inputTokens": 3492,
+        "outputTokens": 12,
+        "ms": 1418,
+        "costUsd": 0.0005802
+      },
+      "extract": {
+        "requestedModel": "google/gemini-3.7-flash",
+        "servedModel": "google/gemini-3.7-flash",
+        "generationId": "gen_01M9WANSEW8Q24DP7M40216B3X",
+        "inputTokens": 2002,
+        "outputTokens": 492,
+        "ms": 6497,
+        "costUsd": 0.0035715
+      }
+    },
+    {
+      "photo": "stamp-1847-franklin-5c.jpg",
+      "expectedKind": "stamp",
+      "predictedKind": "stamp",
+      "fields": {
+        "country": {
+          "expected": {
+            "oneOf": [
+              "United States",
+              "USA",
+              "US",
+              "U S",
+              "United States of America"
+            ]
+          },
+          "predicted": "United States",
+          "correct": true
+        },
+        "year": {
+          "expected": {
+            "equals": 1847
+          },
+          "predicted": 1847,
+          "correct": true
+        },
+        "denomination": {
+          "expected": {
+            "oneOf": [
+              "5c",
+              "5 cents",
+              "5 cent",
+              "five cents",
+              "$0.05",
+              "5¢"
+            ]
+          },
+          "predicted": "5 Cents",
+          "correct": true
+        },
+        "perforation": {
+          "expected": {
+            "equals": "Imperforate"
+          },
+          "predicted": "Imperforate",
+          "correct": true
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9WANRCQFYVFF37CJHZV5KBG",
+        "inputTokens": 3144,
+        "outputTokens": 12,
+        "ms": 1541,
+        "costUsd": 0.0005453999999999999
+      },
+      "extract": {
+        "requestedModel": "google/gemini-3.7-flash",
+        "servedModel": "google/gemini-3.7-flash",
+        "generationId": "gen_01M9WANSJXW47F91YWJR56CFG5",
+        "inputTokens": 1988,
+        "outputTokens": 505,
+        "ms": 7531,
+        "costUsd": 0.00360975
+      }
+    },
+    {
+      "photo": "stamp-1851-canada-3d-beaver.jpg",
+      "expectedKind": "stamp",
+      "predictedKind": "stamp",
+      "fields": {
+        "country": {
+          "expected": {
+            "contains": [
+              "canada"
+            ]
+          },
+          "predicted": "Canada",
+          "correct": true
+        },
+        "year": {
+          "expected": {
+            "equals": 1851
+          },
+          "predicted": 1851,
+          "correct": true
+        },
+        "denomination": {
+          "expected": {
+            "oneOf": [
+              "3d",
+              "3 pence",
+              "three pence",
+              "3p",
+              "threepence"
+            ]
+          },
+          "predicted": "3d",
+          "correct": true
+        },
+        "perforation": {
+          "expected": {
+            "equals": "Imperforate"
+          },
+          "predicted": "Imperforate",
+          "correct": true
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9WAP0YDJSJAGXJCRM96Z1VN",
+        "inputTokens": 3376,
+        "outputTokens": 12,
+        "ms": 1066,
+        "costUsd": 0.0005686
+      },
+      "extract": {
+        "requestedModel": "google/gemini-3.7-flash",
+        "servedModel": "google/gemini-3.7-flash",
+        "generationId": "gen_01M9WAP1ZCFF9ZB7J00YAZ74NJ",
+        "inputTokens": 1966,
+        "outputTokens": 390,
+        "ms": 5609,
+        "costUsd": 0.003162
+      }
+    },
+    {
+      "photo": "stamp-1947-centenary-3c.jpg",
+      "expectedKind": "stamp",
+      "predictedKind": "stamp",
+      "fields": {
+        "country": {
+          "expected": {
+            "oneOf": [
+              "United States",
+              "USA",
+              "US",
+              "U S",
+              "United States of America"
+            ]
+          },
+          "predicted": "United States",
+          "correct": true
+        },
+        "year": {
+          "expected": {
+            "equals": 1947
+          },
+          "predicted": 1947,
+          "correct": true
+        },
+        "denomination": {
+          "expected": {
+            "oneOf": [
+              "3c",
+              "3 cents",
+              "3 cent",
+              "$0.03",
+              "3¢"
+            ]
+          },
+          "predicted": "3¢",
+          "correct": true
+        },
+        "perforation": {
+          "expected": {
+            "equals": "Perforated"
+          },
+          "predicted": "Perforated",
+          "correct": true
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9WAP114FJ6X2TAVVP3JR090",
+        "inputTokens": 2738,
+        "outputTokens": 12,
+        "ms": 1019,
+        "costUsd": 0.0005048
+      },
+      "extract": {
+        "requestedModel": "google/gemini-3.7-flash",
+        "servedModel": "google/gemini-3.7-flash",
+        "generationId": "gen_01M9WAP1VWD9R99C6CFQE6RJ0T",
+        "inputTokens": 1952,
+        "outputTokens": 566,
+        "ms": 6913,
+        "costUsd": 0.0038115
+      }
+    },
+    {
+      "photo": "bullion-goldas-1g-gold-card-front.jpg",
+      "expectedKind": "bullion",
+      "predictedKind": "bullion",
+      "fields": {
+        "metalType": {
+          "expected": {
+            "equals": "Gold"
+          },
+          "predicted": "Gold",
+          "correct": true
+        },
+        "form": {
+          "expected": {
+            "equals": "Bar"
+          },
+          "predicted": "Bar",
+          "correct": true
+        },
+        "weight": {
+          "expected": {
+            "equals": 1
+          },
+          "predicted": 1,
+          "correct": true
+        },
+        "weightUnit": {
+          "expected": {
+            "equals": "g"
+          },
+          "predicted": "g",
+          "correct": true
+        },
+        "purity": {
+          "expected": {
+            "oneOf": [
+              ".9999",
+              "999.9"
+            ]
+          },
+          "predicted": ".9999",
+          "correct": true
+        },
+        "mint": {
+          "expected": {
+            "contains": [
+              "goldas"
+            ]
+          },
+          "predicted": "Goldas",
+          "correct": true
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9WAP0ZTSNK4ASBCTY3PY6F7",
+        "inputTokens": 2796,
+        "outputTokens": 12,
+        "ms": 1027,
+        "costUsd": 0.0005105999999999999
+      },
+      "extract": {
+        "requestedModel": "google/gemini-3.7-flash",
+        "servedModel": "google/gemini-3.7-flash",
+        "generationId": "gen_01M9WAP1YR7W2K091HBPHR0MTN",
+        "inputTokens": 2004,
+        "outputTokens": 464,
+        "ms": 5428,
+        "costUsd": 0.0034679999999999997
+      }
+    },
+    {
+      "photo": "bullion-goldas-1g-gold-card-back.jpg",
+      "expectedKind": "bullion",
+      "predictedKind": "bullion",
+      "fields": {
+        "metalType": {
+          "expected": {
+            "equals": "Gold"
+          },
+          "predicted": "Gold",
+          "correct": true
+        },
+        "form": {
+          "expected": {
+            "equals": "Bar"
+          },
+          "predicted": "Bar",
+          "correct": true
+        },
+        "weight": {
+          "expected": {
+            "equals": 1
+          },
+          "predicted": 1,
+          "correct": true
+        },
+        "weightUnit": {
+          "expected": {
+            "equals": "g"
+          },
+          "predicted": "g",
+          "correct": true
+        },
+        "purity": {
+          "expected": {
+            "oneOf": [
+              ".9999",
+              "999.9"
+            ]
+          },
+          "predicted": "999.9",
+          "correct": true
+        },
+        "mint": {
+          "expected": {
+            "contains": [
+              "goldas"
+            ]
+          },
+          "predicted": "Goldas Switzerland SARL",
+          "correct": true
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9WAP8T8Q7E8DJSAXBPAY4VH",
+        "inputTokens": 2854,
+        "outputTokens": 12,
+        "ms": 934,
+        "costUsd": 0.0005164
+      },
+      "extract": {
+        "requestedModel": "google/gemini-3.7-flash",
+        "servedModel": "google/gemini-3.7-flash",
+        "generationId": "gen_01M9WAP9H69B37QT1SQ40G37HJ",
+        "inputTokens": 2004,
+        "outputTokens": 321,
+        "ms": 4523,
+        "costUsd": 0.00293175
+      }
+    },
+    {
+      "photo": "bullion-goldas-50g-silver-card-front.jpg",
+      "expectedKind": "bullion",
+      "predictedKind": "bullion",
+      "fields": {
+        "metalType": {
+          "expected": {
+            "equals": "Silver"
+          },
+          "predicted": "Silver",
+          "correct": true
+        },
+        "form": {
+          "expected": {
+            "equals": "Bar"
+          },
+          "predicted": "Bar",
+          "correct": true
+        },
+        "weight": {
+          "expected": {
+            "equals": 50
+          },
+          "predicted": 50,
+          "correct": true
+        },
+        "weightUnit": {
+          "expected": {
+            "equals": "g"
+          },
+          "predicted": "g",
+          "correct": true
+        },
+        "mint": {
+          "expected": {
+            "contains": [
+              "goldas"
+            ]
+          },
+          "predicted": "Goldas",
+          "correct": true
+        },
+        "purity": {
+          "expected": {
+            "oneOf": [
+              ".999",
+              ".999+"
+            ]
+          },
+          "predicted": ".999+",
+          "correct": true
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9WAP8P96ZZG834QRCEB3JT7",
+        "inputTokens": 3028,
+        "outputTokens": 12,
+        "ms": 860,
+        "costUsd": 0.0005338000000000001
+      },
+      "extract": {
+        "requestedModel": "google/gemini-3.7-flash",
+        "servedModel": "google/gemini-3.7-flash",
+        "generationId": "gen_01M9WAP9ENBP15YJBSFT9N20S0",
+        "inputTokens": 1989,
+        "outputTokens": 573,
+        "ms": 5282,
+        "costUsd": 0.0038655
+      }
+    },
+    {
+      "photo": "bullion-goldas-50g-silver-card-back.jpg",
+      "expectedKind": "bullion",
+      "predictedKind": "bullion",
+      "fields": {
+        "metalType": {
+          "expected": {
+            "equals": "Silver"
+          },
+          "predicted": "Silver",
+          "correct": true
+        },
+        "form": {
+          "expected": {
+            "equals": "Bar"
+          },
+          "predicted": "Bar",
+          "correct": true
+        },
+        "weight": {
+          "expected": {
+            "equals": 50
+          },
+          "predicted": 50,
+          "correct": true
+        },
+        "weightUnit": {
+          "expected": {
+            "equals": "g"
+          },
+          "predicted": "g",
+          "correct": true
+        },
+        "mint": {
+          "expected": {
+            "contains": [
+              "goldas"
+            ]
+          },
+          "predicted": "Goldas",
+          "correct": true
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9WAP8N1QS8YJQ2Y3692VABZ",
+        "inputTokens": 3086,
+        "outputTokens": 12,
+        "ms": 1050,
+        "costUsd": 0.0005396
+      },
+      "extract": {
+        "requestedModel": "google/gemini-3.7-flash",
+        "servedModel": "google/gemini-3.7-flash",
+        "generationId": "gen_01M9WAP9KJCQARTCYPAZCD7NKZ",
+        "inputTokens": 1961,
+        "outputTokens": 608,
+        "ms": 6519,
+        "costUsd": 0.00397575
+      }
+    },
+    {
+      "photo": "bullion-johnson-matthey-500g-silver.jpg",
+      "expectedKind": "bullion",
+      "predictedKind": "bullion",
+      "fields": {
+        "metalType": {
+          "expected": {
+            "equals": "Silver"
+          },
+          "predicted": "Silver",
+          "correct": true
+        },
+        "form": {
+          "expected": {
+            "equals": "Bar"
+          },
+          "predicted": "Bar",
+          "correct": true
+        },
+        "weight": {
+          "expected": {
+            "equals": 500
+          },
+          "predicted": 500,
+          "correct": true
+        },
+        "weightUnit": {
+          "expected": {
+            "equals": "g"
+          },
+          "predicted": "g",
+          "correct": true
+        },
+        "purity": {
+          "expected": {
+            "oneOf": [
+              ".999"
+            ]
+          },
+          "predicted": "999",
+          "correct": true
+        },
+        "mint": {
+          "expected": {
+            "contains": [
+              "johnson matthey"
+            ]
+          },
+          "predicted": "Johnson Matthey",
+          "correct": true
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9WAPG1Q421XZTMNK6S6QFG4",
+        "inputTokens": 3086,
+        "outputTokens": 12,
+        "ms": 1017,
+        "costUsd": 0.0005396
+      },
+      "extract": {
+        "requestedModel": "google/gemini-3.7-flash",
+        "servedModel": "google/gemini-3.7-flash",
+        "generationId": "gen_01M9WAPH1FA54ZFNQJQG3KNXY1",
+        "inputTokens": 1961,
+        "outputTokens": 412,
+        "ms": 4875,
+        "costUsd": 0.00324075
+      }
+    }
+  ]
+}

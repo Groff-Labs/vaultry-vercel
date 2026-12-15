@@ -82,6 +82,23 @@ Added with the comic book and book types: 8 more public-domain photos, 4 Golden 
 - **No model invented an ISBN.** All 12 answers for the four books were empty.
 - **Classify sorted all 8 correctly** into comic_book or book, with the classify prompt now listing five choices.
 
+## Stamps and bullion (2026-12-15)
+
+Added with the stamp and bullion types: 10 more photos. Five stamps (Penny Black, 1847 Franklin 5c, 1851 Canada 3d beaver, the 1918 Inverted Jenny, the 1947 centenary 3c), and five photos of three silver and gold bars: two Goldas bars in their assay cards, each shot front and back, and a Johnson Matthey 500 g bar. Public domain or CC0; sources in [photos/SOURCES.md](photos/SOURCES.md). These ran on their own (`EVAL_ONLY=stamp-,bullion-`).
+
+- **Fields scored:** stamps: country, year, denomination, perforation, and the Scott number for the Inverted Jenny (21 values). Bullion: metal, form, weight, unit, fineness and refiner (29 values; the back of the 50 g card shows no fineness, so it isn't scored there).
+- **Weight is scored as stamped** (500 and "g"), because the model reads the stamp and Snap converts to Vaultry's troy ounces in code.
+
+| Extract model | Classified | Stamp fields | Bullion fields | All fields | Cost per item | Latency |
+|---|---|---|---|---|---|---|
+| `anthropic/claude-sonnet-5.5` (default) | 10/10 | 21/21 | 29/29 | **100%** | $0.0099 | 3.8 s |
+| `anthropic/claude-haiku-5.5` | 10/10 | 21/21 | 29/29 | **100%** | **$0.0015** | 5.9 s |
+| `google/gemini-3.7-flash` (fallback) | 10/10 | 21/21 | 29/29 | **100%** | $0.0040 | 7.0 s |
+
+- **A small, easy set.** Stamps and bars print most of what is scored, so this shows the schemas and prompts work, not where they break. Worn, partial or foreign-script stamps would be the harder next set.
+- **The classify prompt now lists eight kinds.** A classify-only re-run of the 26 earlier photos still sorted all 26 correctly; in particular the Silver Eagle stays a coin, per the rule that anything with a face value is a coin.
+- **Graded cards and vehicles have no photo evals.** No public-domain or CC0 photo of a PSA slab or a VIN plate could be found, and a private photo of someone's VIN is not one to publish. Their lookups (PSA's record, NHTSA's decode) give the facts; what the model must do is read one number off a label, which a person checks before saving.
+
 ## What the errors look like
 
 - **Haiku leaves card fields empty rather than guessing.** All six misses are nulls on vintage cards: set on Eddie Collins, set and brand on Rube Waddell, set, brand and year on Kid Elberfeld. None is a wrong value, and the confirm screen shows empty fields for a person to fill. Its names were right but formal: `John Franklin Baker`, `George Edward "Rube" Waddell`.

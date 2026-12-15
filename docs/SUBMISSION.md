@@ -105,7 +105,7 @@ Snap moves through five stages. Each has a gate to pass before the next, and eac
 | Stage | What happens | Gate to the next stage |
 |---|---|---|
 | **Preview** | Every pull request gets its own Vercel deployment. CI runs lint, typecheck, build, Semgrep, osv-scanner and gitleaks, and `main` requires all six to pass. | Checks green and a person has used the preview. |
-| **Validation** | A change to a prompt, schema or model re-runs the evals: 26 labeled public-domain photos, scored per field, across three models. The preview is exercised up to the confirm screen. | Accuracy and cost per item hold against the last run. |
+| **Validation** | A change to a prompt, schema or model re-runs the evals: 36 labeled public-domain or CC0 photos, scored per field, across three models. The preview is exercised up to the confirm screen. | Accuracy and cost per item hold against the last run. |
 | **Canary** | Two kinds. By deployment: Vercel Rolling Releases sends a share of traffic to the new deployment (for example 10%, then 50%) before the rest. By audience: the demo tenant today, then opt-in beta tenants, then one plan tier, through a Vaultry entitlement. | The failed-run and intake-error monitors stay quiet and AI spend stays inside the budget. |
 | **Cutover** | The rolling release completes and the entitlement turns on for every plan. | Done. |
 | **Rollback** | Three levers, each at a different layer (below). | |
@@ -133,6 +133,7 @@ Snap moves through five stages. Each has a gate to pass before the next, and eac
 | Business | Time to add an item | 30 s to 15 min by hand, including research | About 4 s from confirm to saved on a preview (including a simulated retry), plus the person's check; target under 30 s in all |
 | Business | Trials reaching activation | Kept private | Measure after launch; no number claimed |
 | Technical | Fields filled correctly | | 72 of 72 scored fields on 18 labeled public-domain photos with Sonnet 5.5, and the same with the Gemini fallback; Haiku 91.7%. A smoke test on museum photos, not a benchmark (below) |
+| Technical | Fields filled correctly, stamps and bullion | | 50 of 50 on 10 public-domain or CC0 photos, with all three models. Graded cards and vehicles have no photo evals: no license-clear photo of a PSA slab or a VIN plate exists to publish |
 | Technical | AI cost per item | | Measured $0.0079 to $0.0089 (classify about $0.0004, extract $0.0075 to $0.0084); target under $0.02 |
 | Technical | Latency | | Classify 1.3 to 2.5 s; extract 2 to 4 s |
 | Technical | Failure handling | | A lost Vaultry reply retried and returned the same item (tested on a preview). Provider fallback to Gemini 3.7 Flash is configured; not yet exercised by a real outage |
