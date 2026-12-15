@@ -2,6 +2,8 @@
 
 For Vaultry's engineering lead. This is the proposal and the record of the first slice: what hurts today, where Vercel fits, what was built, how it was tested, and what comes next.
 
+The short version is the 12-slide deck: [HTML](deck/index.html) or [PDF](deck/snap-deck.pdf).
+
 ## 1. The problem
 
 Vaultry is a live multi-tenant SaaS for collectors, with paying customers and a one-person engineering team. It runs entirely on AWS: one Bun container on ECS Fargate serves both the Hono API and the React single-page app, behind CloudFront and a WAF. Aurora Serverless (Postgres) with row-level security per tenant is the system of record; photos live in S3.

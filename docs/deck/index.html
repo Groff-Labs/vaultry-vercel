@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snap: photo intake for Vaultry, on Vercel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Graphite profile (docs/diagrams uses the same tokens): bone paper,
+     near-black ink, one copper accent. 16:9 slides at 1280x720, one per PDF page. */
+  :root {
+    --paper: #f3f1ec;
+    --paper-2: #e8e4db;
+    --ink: #1c1b19;
+    --muted: #4f4b44;
+    --soft: #6b665c;
+    --rule: rgba(28, 27, 25, 0.12);
+    --rule-solid: #c4bfb4;
+    --accent: #a2572c;
+    --accent-tint: rgba(162, 87, 44, 0.08);
+    --dark-paper: #1c1b19;
+    --dark-ink: #f3f1ec;
+    --dark-muted: #c8c3b8;
+    --dark-accent: #e89a5c;
+    --serif: 'Instrument Serif', Georgia, serif;
+    --sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { background: #d9d5cc; font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: antialiased; }
+  .deck { display: flex; flex-direction: column; align-items: center; gap: 32px; padding: 32px 0; }
+  html.shot .deck { gap: 0; padding: 0; }
+  .slide {
+    position: relative; width: 1280px; height: 720px; overflow: hidden;
+    background: var(--paper); padding: 48px 64px 46px;
+    display: flex; flex-direction: column;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  }
+  html.shot .slide { box-shadow: none; }
+  .eyebrow { font-family: var(--mono); font-size: 13px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--soft); margin: 0 0 10px; }
+  .eyebrow b { color: var(--accent); font-weight: 600; }
+  h1, h2 { font-family: var(--serif); font-weight: 400; margin: 0; letter-spacing: -0.01em; }
+  h2 { font-size: 44px; line-height: 1.08; }
+  .lede { font-size: 21px; line-height: 1.45; color: var(--muted); margin: 14px 0 0; max-width: 1040px; }
+  .foot { position: absolute; left: 64px; right: 64px; bottom: 18px; display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; color: var(--soft); }
+  .body { flex: 1; min-height: 0; margin-top: 18px; margin-bottom: 14px; display: flex; gap: 28px; }
+  .fig { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; }
+  .fig img { max-width: 100%; max-height: 100%; display: block; border: 1px solid var(--rule); border-radius: 6px; }
+  .side { width: 286px; flex: none; display: flex; flex-direction: column; gap: 16px; justify-content: center; }
+  .point { border-left: 2px solid var(--rule-solid); padding: 2px 0 2px 16px; }
+  .point.focal { border-left-color: var(--accent); }
+  .point h3 { font-size: 17px; font-weight: 600; margin: 0 0 4px; }
+  .point p { font-size: 14.5px; line-height: 1.42; color: var(--muted); margin: 0; }
+  .mono { font-family: var(--mono); }
+  .accent { color: var(--accent); }
+  a { color: inherit; }
+
+  /* Title slide: the dark Graphite skin. */
+  .slide.title { background: var(--dark-paper); color: var(--dark-ink); justify-content: center; padding: 72px 96px; }
+  .slide.title .eyebrow { color: var(--dark-muted); }
+  .slide.title .eyebrow b { color: var(--dark-accent); }
+  .slide.title h1 { font-size: 84px; line-height: 1.02; margin-top: 8px; }
+  .slide.title h1 em { font-style: italic; color: var(--dark-accent); }
+  .slide.title .lede { color: var(--dark-muted); font-size: 24px; max-width: 900px; margin-top: 28px; }
+  .slide.title .foot { color: var(--dark-muted); left: 96px; right: 96px; bottom: 40px; font-size: 13px; }
+
+  /* Problem slide */
+  .big { font-family: var(--serif); font-size: 64px; line-height: 1.05; margin: 6px 0 0; }
+  .big em { font-style: italic; color: var(--accent); }
+  .cols3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 40px; }
+  .card { background: #fff; border: 1px solid var(--rule); border-radius: 8px; padding: 22px 24px; }
+  .card .n { font-family: var(--mono); font-size: 13px; color: var(--accent); letter-spacing: 0.1em; }
+  .card h3 { font-size: 20px; font-weight: 600; margin: 8px 0 8px; line-height: 1.25; }
+  .card p { font-size: 15.5px; line-height: 1.45; color: var(--muted); margin: 0; }
+  .note { font-family: var(--serif); font-style: italic; font-size: 21px; color: var(--muted); margin-top: 26px; }
+
+  /* Tables */
+  table { border-collapse: collapse; width: 100%; }
+  th { font-family: var(--mono); font-size: 12px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--soft); text-align: left; padding: 0 14px 10px 0; border-bottom: 1px solid var(--rule-solid); }
+  td { font-size: 15px; line-height: 1.38; color: var(--muted); padding: 11px 14px 11px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  td:first-child { color: var(--ink); font-weight: 600; white-space: nowrap; }
+  tr.focal td:first-child { color: var(--accent); }
+
+  /* Try it */
+  .try { display: grid; grid-template-columns: 1.05fr 1fr; gap: 44px; margin-top: 30px; flex: 1; }
+  .links { display: flex; flex-direction: column; gap: 16px; }
+  .link { background: #fff; border: 1px solid var(--rule); border-radius: 8px; padding: 16px 20px; }
+  .link.focal { border-color: var(--accent); background: var(--accent-tint); }
+  .link .k { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--soft); }
+  .link .v { font-family: var(--mono); font-size: 21px; color: var(--ink); margin-top: 6px; }
+  .link .d { font-size: 14.5px; color: var(--muted); margin-top: 5px; line-height: 1.4; }
+  ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; display: flex; flex-direction: column; gap: 13px; }
+  ol.steps li { counter-increment: s; position: relative; padding-left: 40px; font-size: 16.5px; line-height: 1.42; color: var(--muted); }
+  ol.steps li::before { content: counter(s); position: absolute; left: 0; top: -1px; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--rule-solid); font-family: var(--mono); font-size: 13px; color: var(--ink); display: flex; align-items: center; justify-content: center; }
+  ol.steps li b { color: var(--ink); font-weight: 600; }
+
+  /* Rollout */
+  .stages { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-top: 34px; }
+  .stage { background: #fff; border: 1px solid var(--rule); border-radius: 8px; padding: 18px 18px 20px; position: relative; }
+  .stage .n { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; color: var(--soft); }
+  .stage h3 { font-family: var(--serif); font-weight: 400; font-size: 30px; margin: 4px 0 10px; }
+  .stage ul { margin: 0; padding: 0 0 0 16px; }
+  .stage li { font-size: 14.5px; line-height: 1.42; color: var(--muted); margin-bottom: 7px; }
+  .stage li b { color: var(--ink); font-weight: 600; }
+  .stage.focal { border-color: var(--accent); background: var(--accent-tint); }
+  .stage .tag { display: inline-block; font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; border: 1px solid var(--rule-solid); border-radius: 4px; padding: 2px 6px; color: var(--soft); margin-top: 4px; }
+  .gap { margin-top: 22px; font-size: 15.5px; line-height: 1.45; color: var(--muted); border-left: 2px solid var(--accent); padding-left: 16px; max-width: 1060px; }
+  .gap b { color: var(--ink); }
+
+  /* Measures */
+  .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 30px; }
+  .metric { background: #fff; border: 1px solid var(--rule); border-radius: 8px; padding: 20px 20px 18px; }
+  .metric.focal { border-color: var(--accent); background: var(--accent-tint); }
+  .metric .k { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--soft); }
+  .metric .v { font-family: var(--serif); font-size: 40px; line-height: 1.05; margin: 10px 0 8px; }
+  .metric .d { font-size: 14px; line-height: 1.42; color: var(--muted); }
+
+  /* Kickoff */
+  .kick { display: grid; grid-template-columns: 1.55fr 1fr; gap: 36px; margin-top: 24px; align-items: start; }
+  .kick td { font-size: 14px; padding: 7px 12px 7px 0; }
+  .kick th { padding-bottom: 8px; }
+  .ask { background: var(--accent-tint); border: 1px solid var(--accent); border-radius: 8px; padding: 18px 22px; }
+  .ask h3 { font-family: var(--mono); font-size: 12px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin: 0 0 12px; }
+  .ask ul { margin: 0; padding-left: 18px; }
+  .ask li { font-size: 15px; line-height: 1.42; color: var(--ink); margin-bottom: 9px; }
+
+  /* Built */
+  .built { display: grid; grid-template-columns: 1fr 1.2fr; gap: 40px; margin-top: 28px; }
+  .built h3 { font-family: var(--mono); font-size: 12px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--soft); margin: 0 0 14px; }
+  .built ul { margin: 0; padding-left: 18px; }
+  .built li { font-size: 16px; line-height: 1.45; color: var(--muted); margin-bottom: 9px; }
+  .built li b { color: var(--ink); font-weight: 600; }
+  .v-row { display: grid; grid-template-columns: 150px 1fr; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--rule); font-size: 15.5px; line-height: 1.42; color: var(--muted); }
+  .v-row:first-of-type { border-top: 1px solid var(--rule-solid); }
+  .v-row span { font-family: var(--mono); font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); padding-top: 2px; }
+
+  @page { size: 1280px 720px; margin: 0; }
+  @media print {
+    body { background: none; }
+    .deck { gap: 0; padding: 0; }
+    .slide { box-shadow: none; break-after: page; page-break-after: always; }
+    .slide:last-child { break-after: auto; page-break-after: auto; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<main class="deck">
+
+<!-- 1. Title -->
+<section class="slide title" id="s1">
+  <p class="eyebrow">Vaultry <b>+</b> Vercel · proposal and first slice</p>
+  <h1>Snap: photo intake<br>for Vaultry, <em>on Vercel</em></h1>
+  <p class="lede">Photograph a coin, a card, a comic or a book. AI proposes the catalog fields, a person checks them, and the item lands in Vaultry.</p>
+  <div class="foot"><span>Michael Groff · Solutions Architect take-home</span><span>app.vaultry.app/snap</span></div>
+</section>
+
+<!-- 2. Problem (Step 4.1) -->
+<section class="slide" id="s2">
+  <p class="eyebrow"><b>01</b> · The problem</p>
+  <p class="big">Adding one item by hand takes<br><em>30 seconds to 15 minutes.</em></p>
+  <p class="lede">Vaultry is a live multi-tenant SaaS for collectors, run by a one-person team, entirely on AWS. A rare coin means typing dozens of fields and searching catalogs for the details.</p>
+  <div class="cols3">
+    <div class="card"><div class="n">1 · ONBOARDING</div><h3>Manual entry is where trials stall</h3><p>Trials convert when they reach activation. Typing every field is the slowest part of getting there. Activation numbers are kept private.</p></div>
+    <div class="card"><div class="n">2 · RELEASES</div><h3>UI and API ship as one container</h3><p>Every UI change is an image build and a rolling deploy. No pull request gets a preview, and rollback means redeploying an older image.</p></div>
+    <div class="card"><div class="n">3 · TESTING</div><h3>Nowhere to try a change but production</h3><p>A full AWS Dev environment cost about $99 a month, half of it the database. It has been hibernated since September.</p></div>
+  </div>
+  <div class="foot"><span>Snap for Vaultry</span><span>2 / 12</span></div>
+</section>
+
+<!-- 3. Today (Step 4.2) -->
+<section class="slide" id="s3">
+  <p class="eyebrow"><b>02</b> · Current state</p>
+  <h2>Vaultry today: one container, one database, row-level security</h2>
+  <div class="body">
+    <div class="fig"><img src="../diagrams/01-vaultry-on-aws.svg" alt="Vaultry on AWS today: CloudFront and WAF, a locked-down load balancer, one Bun container on ECS Fargate, Aurora with row-level security, S3, inside a multi-account landing zone"></div>
+    <div class="side">
+      <div class="point"><h3>One Bun container</h3><p>The Hono API and the React app together on ECS Fargate, behind CloudFront, AWS WAF and a load balancer only CloudFront can reach.</p></div>
+      <div class="point focal"><h3>Tenant isolation</h3><p>Every query filters by tenant in code, and Postgres row-level security enforces it again.</p></div>
+      <div class="point"><h3>A real landing zone</h3><p>Separate accounts for production, logs, audit and network, with org-wide guardrails.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>Snap for Vaultry</span><span>3 / 12</span></div>
+</section>
+
+<!-- 4. Where Vercel fits (Step 4.2) -->
+<section class="slide" id="s4">
+  <p class="eyebrow"><b>02</b> · Target state · augment, don't replace</p>
+  <h2>Vercel adds one new slice. Two paths cross, both through Vaultry's edge.</h2>
+  <div class="body">
+    <div class="fig"><img src="../diagrams/02-snap-overview.svg" alt="Snap on Vercel beside Vaultry on AWS: people reach Snap at /snap through Vaultry's CloudFront and WAF, and Snap calls Vaultry's intake API with a Vercel OIDC token"></div>
+    <div class="side">
+      <div class="point focal"><h3>In: people at /snap</h3><p>Through Vaultry's own CloudFront and WAF, on Vaultry's domain. Only Snap's cookie is forwarded.</p></div>
+      <div class="point focal"><h3>Out: one intake API</h3><p>Snap calls Vaultry with a Vercel OIDC token. It never touches Aurora or S3.</p></div>
+      <div class="point"><h3>What stays on AWS, and why</h3><p>The API, Aurora, S3, billing, auth and monitoring. It is the system of record with years of tenant-safety work, and nothing in the pain requires moving it.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>Snap for Vaultry</span><span>4 / 12</span></div>
+</section>
+
+<!-- 5. One photo end to end -->
+<section class="slide" id="s5">
+  <p class="eyebrow"><b>02</b> · Target state · one run</p>
+  <h2>One photo, end to end</h2>
+  <div class="body">
+    <div class="fig"><img src="../diagrams/03-one-run.svg" alt="Sequence of one Snap run: upload to private Blob, classify and extract through AI Gateway, a pause for the person's check, then one idempotent create in Vaultry"></div>
+    <div class="side">
+      <div class="point"><h3>A durable run</h3><p>Every side effect is a Workflow step. A crash or redeploy resumes from the last finished step.</p></div>
+      <div class="point"><h3>Two models, one fallback</h3><p>Haiku classifies, Sonnet reads the fields, Gemini takes over if a provider fails.</p></div>
+      <div class="point focal"><h3>A person confirms</h3><p>The run waits up to 24 hours with no compute. Nothing is written to Vaultry before Save.</p></div>
+      <div class="point"><h3>Saved exactly once</h3><p>The run id is the idempotency key, so a retry returns the same item.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>Snap for Vaultry</span><span>5 / 12</span></div>
+</section>
+
+<!-- 6. Vercel choices (Step 4.3) -->
+<section class="slide" id="s6">
+  <p class="eyebrow"><b>03</b> · Vercel choices</p>
+  <h2>Each choice, why, and what it costs</h2>
+  <table style="margin-top:26px">
+    <thead><tr><th style="width:21%">Choice</th><th style="width:42%">Why</th><th>Trade-off, and the alternative</th></tr></thead>
+    <tbody>
+      <tr class="focal"><td>Workflow</td><td>Durable steps: no second paid model call and no second item after a crash. Pauses for the person at no compute cost.</td><td>Code must be deterministic, with all I/O in steps. The alternative is a queue, a state table and a scheduler Vaultry would run.</td></tr>
+      <tr><td>AI SDK, typed output</td><td>A closed choice for the kind, one zod schema per kind whose fields match Vaultry's. Inferred fields are flagged for checking.</td><td>The experimental Extractions API lacks boolean and enum fields, so the stable API won.</td></tr>
+      <tr><td>AI Gateway</td><td>Three models behind one API, a cross-provider fallback, zero data retention, no prompt training, measured cost per item.</td><td>Zero data retention narrows the providers; if none qualifies, the call fails rather than reroutes.</td></tr>
+      <tr><td>Private Blob</td><td>The browser uploads the resized photo straight to private storage, around the 4.5 MB function body limit.</td><td>A presigned S3 upload would keep photos in AWS, but needs a signing endpoint in Vaultry.</td></tr>
+      <tr class="focal"><td>Vercel OIDC</td><td>Vaultry verifies the issuer, audience, team, project and environment. No shared secret exists to leak or rotate.</td><td>Trust depends on Vercel's issuer being reachable; if not, intake answers 401.</td></tr>
+      <tr><td>Observability</td><td>One trace per run, logs with the run id, cost and latency metrics, three alerts. Photos are never recorded on spans.</td><td>Vaultry keeps CloudWatch and Sentry, so a cross-boundary incident means two places to look.</td></tr>
+    </tbody>
+  </table>
+  <div class="foot"><span>Also: served behind Vaultry's CloudFront, and Cache Components for a static shell. Details in docs/SUBMISSION.md</span><span>6 / 12</span></div>
+</section>
+
+<!-- 7. Trust -->
+<section class="slide" id="s7">
+  <p class="eyebrow"><b>03</b> · Security across the boundary</p>
+  <h2>Trust without shared secrets</h2>
+  <div class="body">
+    <div class="fig"><img src="../diagrams/04-trust-boundary.svg" alt="Control catalog: controls at Snap, at Vaultry's CloudFront and WAF edge, in the intake API and in CI, with the OIDC token crossing the trust boundary"></div>
+    <div class="side">
+      <div class="point focal"><h3>A token per call</h3><p>Vercel OIDC, audience <span class="mono">vaultry-intake</span>, production deployments only.</p></div>
+      <div class="point"><h3>Snap's own origin secret</h3><p>Never the one that guards Vaultry's API. The vercel.app address redirects to /snap.</p></div>
+      <div class="point"><h3>Vaultry's cookie stays home</h3><p>Only <span class="mono">snap_session</span> is forwarded, and a build test fails if any non-AWS origin could get a Vaultry cookie.</p></div>
+      <div class="point"><h3>One demo tenant, two kill switches</h3><p><span class="mono">disable-snap</span> stops intake in 30 seconds with no deploy.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>Snap for Vaultry</span><span>7 / 12</span></div>
+</section>
+
+<!-- 8. Try it (Step 4.4) -->
+<section class="slide" id="s8">
+  <p class="eyebrow"><b>04</b> · Working demo</p>
+  <h2>Try it: two minutes, four samples</h2>
+  <div class="try">
+    <div class="links">
+      <div class="link focal"><div class="k">Snap</div><div class="v">app.vaultry.app/snap</div><div class="d">Sign in as <span class="mono">reviewer</span>. The password is sent separately.</div></div>
+      <div class="link"><div class="k">Vaultry, to see the item land</div><div class="v">app.vaultry.app</div><div class="d"><span class="mono">vercel-interviewer</span>, a member of a demo tenant with made-up items only. Password and TOTP key sent separately.</div></div>
+      <div class="link"><div class="k">Code, full history</div><div class="v">github.com/Groff-Labs/vaultry-vercel</div><div class="d">The Vaultry side is private; its design is in the write-up and ADR-025.</div></div>
+    </div>
+    <ol class="steps">
+      <li>In Vaultry, press <b>Add from photo</b>. Snap opens at /snap on the same domain.</li>
+      <li>Take a photo, or pick a sample: <b>a coin, a card, a comic or a book</b>.</li>
+      <li>Watch it identify the item, read the fields and match Vaultry's catalog.</li>
+      <li>Check the fields, edit anything, then <b>Save to Vaultry</b>.</li>
+      <li>Open the item in Vaultry: your edits, your photo, Snap as creator.</li>
+      <li>Optional: tick <b>Failure demo</b> to lose Vaultry's reply. The retry returns the same item.</li>
+    </ol>
+  </div>
+  <div class="foot"><span>Snap for Vaultry</span><span>8 / 12</span></div>
+</section>
+
+<!-- 9. Rollout (Step 4.5) -->
+<section class="slide" id="s9">
+  <p class="eyebrow"><b>05</b> · Rollout plan</p>
+  <h2>Preview, validation, canary, cutover, rollback</h2>
+  <div class="stages">
+    <div class="stage"><div class="n">1</div><h3>Preview</h3><ul><li>A deployment for <b>every pull request</b></li><li>CI gates: lint, typecheck, build, Semgrep, osv-scanner, gitleaks</li></ul></div>
+    <div class="stage"><div class="n">2</div><h3>Validation</h3><ul><li><b>Evals</b> on labeled photos, per model</li><li>A run on the preview, up to the confirm screen</li></ul></div>
+    <div class="stage focal"><div class="n">3</div><h3>Canary</h3><ul><li>By tenant: <b>demo tenant</b> (today), then beta tenants, then a plan tier</li><li>By deployment: Vercel Rolling Releases</li></ul><span class="tag">Planned</span></div>
+    <div class="stage"><div class="n">4</div><h3>Cutover</h3><ul><li>The entitlement on <b>for every tenant</b></li><li>Once accuracy and cost per item hold on real photos</li></ul></div>
+    <div class="stage"><div class="n">5</div><h3>Rollback</h3><ul><li><b>Instant Rollback</b> to the last deployment</li><li><span class="mono">disable-snap</span>: 30 s, no deploy</li><li>The intake API's own switch</li></ul></div>
+  </div>
+  <p class="gap"><b>The honest gap:</b> a preview can't save to Vaultry, because Vaultry trusts production tokens only. Validating the save path before production needs a Vaultry environment that trusts previews, and per-user identity (a signed grant from Vaultry) comes before any beta tenant.</p>
+  <div class="foot"><span>Snap for Vaultry</span><span>9 / 12</span></div>
+</section>
+
+<!-- 10. Success measures (Step 4.6) -->
+<section class="slide" id="s10">
+  <p class="eyebrow"><b>06</b> · Success measures</p>
+  <h2>What changes, measured</h2>
+  <div class="metrics">
+    <div class="metric focal"><div class="k">Business · time per item</div><div class="v">4 s + a check</div><div class="d">By hand: 30 s to 15 min, with research. With Snap: about 4 s from confirm to saved, plus the person's check. Target under 30 s in all.</div></div>
+    <div class="metric"><div class="k">Technical · accuracy</div><div class="v">72 / 72</div><div class="d">Coin and card fields on 18 labeled photos, Sonnet 5.5 and the Gemini fallback. Comics and books: 34 / 36 on 8 photos, every model.</div></div>
+    <div class="metric"><div class="k">Technical · cost per item</div><div class="v">~1¢</div><div class="d">Measured from the Gateway: $0.008 to $0.011 an item on Sonnet. Target under 2¢.</div></div>
+    <div class="metric"><div class="k">Technical · reliability</div><div class="v">1 item</div><div class="d">A lost Vaultry reply, retried, returned the same item. The provider fallback is configured, not yet exercised by a real outage.</div></div>
+  </div>
+  <p class="gap"><b>Business outcome:</b> trial activation, measured after launch. No number is claimed today. The evals are museum photos; 30 or more real phone photos come before any of these is trusted in production.</p>
+  <div class="foot"><span>Snap for Vaultry</span><span>10 / 12</span></div>
+</section>
+
+<!-- 11. Before kickoff (Step 4.7) -->
+<section class="slide" id="s11">
+  <p class="eyebrow"><b>07</b> · Known limitations and risks</p>
+  <h2>What we would tell you before kickoff</h2>
+  <div class="kick">
+    <table>
+      <thead><tr><th style="width:38%">Limitation or risk</th><th>Mitigation</th></tr></thead>
+      <tbody>
+        <tr><td>One demo tenant, no per-user identity</td><td>A short-lived signed grant from Vaultry names the tenant and user</td></tr>
+        <tr><td>Snap's scripts run on Vaultry's origin</td><td>Move Snap to its own subdomain before a full rollout</td></tr>
+        <tr><td>Model errors on rare or worn items</td><td>A person confirms every field; grades are estimates</td></tr>
+        <tr><td>A model provider goes down</td><td>Gateway falls back to a second provider</td></tr>
+        <tr><td>Vercel's shared egress IPs</td><td>Intake has its own limit, counted in Postgres</td></tr>
+        <tr><td>The call crosses the public internet</td><td>TLS plus OIDC; Secure Compute (Enterprise) if private is required</td></tr>
+        <tr><td>Cost at scale</td><td>Spend is tagged by tenant; quotas per plan</td></tr>
+        <tr><td>Two places to look in an incident</td><td>Run id in every log line; one trace per run</td></tr>
+      </tbody>
+    </table>
+    <div class="ask">
+      <h3>What we need from you</h3>
+      <ul>
+        <li>Terms and privacy updates, with Vercel and the AI providers as subprocessors</li>
+        <li>An AI disclosure on items, and a photo retention rule</li>
+        <li>A data residency answer for photos and model calls</li>
+        <li>An AI budget per plan</li>
+        <li>Who is on call across Vercel and AWS</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Snap for Vaultry</span><span>11 / 12</span></div>
+</section>
+
+<!-- 12. Tooling and validation (Step 4.8) -->
+<section class="slide" id="s12">
+  <p class="eyebrow"><b>08</b> · Development tooling</p>
+  <h2>How it was built, and how the AI was checked</h2>
+  <div class="built">
+    <div>
+      <h3>Built with</h3>
+      <ul>
+        <li><b>Claude Code in VS Code</b>, with parallel subagents for independent work: research, diagrams, evals</li>
+        <li><b>MCP servers</b> for Vercel and for AWS, read-only</li>
+        <li><b>Guardrails:</b> no push to main, no force-push, gitleaks before every push</li>
+        <li><b>CI on every PR:</b> lint, typecheck, build, Semgrep, osv-scanner, gitleaks</li>
+        <li><b>Every PR</b> reviewed and merged by a person</li>
+      </ul>
+    </div>
+    <div>
+      <h3>How AI behavior was validated</h3>
+      <div class="v-row"><span>Test set</span>26 public-domain photos: coins, cards, comics, books</div>
+      <div class="v-row"><span>Rubric</span>Per-field scoring; an empty answer is right when the photo doesn't show it</div>
+      <div class="v-row"><span>Eval</span>Three models compared on accuracy, cost and latency</div>
+      <div class="v-row"><span>Regression</span>A coin from the first set re-run after the prompts changed: still 4 of 4</div>
+      <div class="v-row"><span>Manual review</span>Typed schemas, and a person confirms every save</div>
+    </div>
+  </div>
+  <div class="foot"><span>Candid product feedback: docs/PRODUCT-FEEDBACK.md</span><span>12 / 12</span></div>
+</section>
+
+</main>
+<script>
+  // ?only=N shows slide N alone with no margin, for a 1280x720 screenshot.
+  const only = Number(new URLSearchParams(location.search).get('only'));
+  if (only) {
+    document.documentElement.classList.add('shot');
+    document.querySelectorAll('.slide').forEach((s, i) => { if (i + 1 !== only) s.style.display = 'none'; });
+  }
+  // Arrow keys move between slides.
+  const slides = [...document.querySelectorAll('.slide')];
+  addEventListener('keydown', (e) => {
+    const keys = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ' ': 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 };
+    if (!(e.key in keys)) return;
+    e.preventDefault();
+    const mid = scrollY + innerHeight / 2;
+    let i = slides.findIndex((s) => s.offsetTop + s.offsetHeight > mid);
+    if (i < 0) i = slides.length - 1;
+    const next = slides[Math.min(slides.length - 1, Math.max(0, i + keys[e.key]))];
+    next.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+</script>
+</body>
+</html>
