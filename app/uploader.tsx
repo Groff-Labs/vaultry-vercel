@@ -152,7 +152,9 @@ export function Uploader() {
               onClick={() => void pickSample(s.file)}
               className="flex items-center gap-3 rounded-xl border border-stone-300 bg-white p-2 text-left text-sm hover:border-stone-500 disabled:opacity-50 dark:border-stone-700 dark:bg-stone-900"
             >
-              <Image src={withBase(`/samples/${s.file}`)} alt="" width={56} height={56} className="h-14 w-14 rounded-lg bg-stone-100 object-contain dark:bg-stone-800" />
+              {/* Pre-made 160 px thumbnails, served as files: the image optimizer would
+                  fetch the original itself, around CloudFront, and proxy.ts refuses that. */}
+              <Image unoptimized src={withBase(`/samples/thumbs/${s.file}`)} alt="" width={56} height={56} className="h-14 w-14 rounded-lg bg-stone-100 object-contain dark:bg-stone-800" />
               <span className="font-medium">{s.label}</span>
             </button>
           ))}
