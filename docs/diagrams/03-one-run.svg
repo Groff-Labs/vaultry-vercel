@@ -31,11 +31,11 @@
         <rect x="40" y="436" width="896" height="56" fill="#a2572c" fill-opacity="0.08"/>
         <line x1="40" y1="436" x2="936" y2="436" stroke="#a2572c" stroke-width="1" stroke-dasharray="4,3"/>
         <line x1="40" y1="492" x2="936" y2="492" stroke="#a2572c" stroke-width="1" stroke-dasharray="4,3"/>
-        <!-- OPT: card lookup only for Magic or Pokemon cards -->
+        <!-- OPT: catalog lookup for Magic or Pokemon cards, comics, and books with an ISBN -->
         <rect x="440" y="332" width="260" height="72" rx="4" fill="#1c1b19" stroke="#1c1b19" stroke-width="1" fill-opacity="0.02" stroke-opacity="0.22"/>
         <rect x="440" y="332" width="40" height="16" rx="2" fill="#f3f1ec" stroke="#1c1b19" stroke-width="1" stroke-opacity="0.22"/>
         <text x="460" y="344" fill="#4f4b44" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.12em">OPT</text>
-        <text x="500" y="362" fill="#4f4b44" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.04em">[Magic or Pokemon card]</text>
+        <text x="500" y="362" fill="#4f4b44" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.04em">[card, comic, or book with ISBN]</text>
         <!-- LOOP: the create retries with the same key -->
         <rect x="440" y="560" width="260" height="116" rx="4" fill="#1c1b19" stroke="#1c1b19" stroke-width="1" fill-opacity="0.02" stroke-opacity="0.22"/>
         <rect x="440" y="560" width="40" height="16" rx="2" fill="#f3f1ec" stroke="#1c1b19" stroke-width="1" stroke-opacity="0.22"/>
@@ -83,8 +83,8 @@
         <rect x="738" y="296" width="52" height="12" rx="2" fill="#f3f1ec"/>
         <text x="764.0" y="305" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">EXTRACT</text>
         <line x1="492" y1="388" x2="668" y2="388" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#d-03-one-run-arrow)"/>
-        <rect x="544" y="368" width="72" height="12" rx="2" fill="#f3f1ec"/>
-        <text x="580.0" y="377" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">CARD LOOKUP</text>
+        <rect x="536" y="368" width="88" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="580.0" y="377" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">CATALOG LOOKUP</text>
         <!-- 3. The person's check -->
         <line x1="120" y1="524" x2="484" y2="524" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#d-03-one-run-arrow)"/>
         <rect x="168" y="504" width="88" height="12" rx="2" fill="#f3f1ec"/>
@@ -147,12 +147,12 @@
         <text x="968" y="212" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">follows its NDJSON events through Snap and</text>
         <text x="968" y="226" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">reconnects from the last one it has.</text>
         <text x="968" y="280" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">2 · Read the photo</text>
-        <text x="968" y="300" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">Haiku 5.5 sorts it: coin, trading card or</text>
-        <text x="968" y="314" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">other. Other ends the run, nothing saved.</text>
+        <text x="968" y="300" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">Haiku 5.5 sorts it: coin, card, comic, book</text>
+        <text x="968" y="314" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">or other. Other ends the run, unsaved.</text>
         <text x="968" y="328" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">Sonnet 5.5 proposes the fields. Both calls</text>
         <text x="968" y="342" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">fall back to Gemini 3.7 Flash if a provider</text>
         <text x="968" y="356" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">fails. Then, side by side: a cost lookup on</text>
-        <text x="968" y="370" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">the Gateway and Vaultry's own card lookup.</text>
+        <text x="968" y="370" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">the Gateway and Vaultry's catalog lookup.</text>
         <text x="968" y="448" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">3 · The person's check</text>
         <text x="968" y="468" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">The run waits up to 24 h. The person edits</text>
         <text x="968" y="482" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">the fields, then saves or discards, through</text>

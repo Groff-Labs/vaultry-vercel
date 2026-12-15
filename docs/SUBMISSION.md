@@ -2,17 +2,18 @@
 
 For Vaultry's engineering lead. This is the proposal and the record of the first slice: what hurts today, where Vercel fits, what was built, how it was tested, and what comes next.
 
+The short version is the 10-slide deck, with one backup slide: [HTML](deck/index.html) or [PDF](deck/snap-deck.pdf).
+
 ## 1. The problem
 
-Vaultry is a live multi-tenant SaaS for collectors, with paying customers and a one-person engineering team. It runs entirely on AWS: one Bun container on ECS Fargate serves both the Hono API and the React single-page app, behind CloudFront and a WAF. Aurora Serverless (Postgres) with row-level security per tenant is the system of record; photos live in S3.
+Vaultry is a live multi-tenant SaaS for collectors, with paying customers and a one-person engineering team. It runs entirely on AWS: one Bun container on ECS Fargate serves both the Hono API (queries built with Drizzle ORM) and the React single-page app, behind CloudFront and a WAF. Aurora Serverless (Postgres) with row-level security per tenant is the system of record; photos live in S3.
 
-Three problems, in order of business cost:
+Two problems, in order of business cost:
 
 1. **Adding items by hand is the slowest part of onboarding.** A coin has dozens of numismatic fields and a trading card has its own set. Trials convert when they reach activation, and typing every field is where they stall.
    - Time to add one item by hand: 30 seconds for a common coin to 15 minutes for a rare one, most of it spent searching for the catalog details.
    - Trial activation and conversion rates: kept private.
-2. **The frontend and the API ship as one unit.** Every UI change is a container build and a rolling deploy. Rollback means redeploying an older image, and no pull request gets a preview.
-3. **There is nowhere to try a change except production.** A full AWS Dev environment cost about $99 a month in its own account from June to August 2026, before any share of the shared network account. About half of that was the always-on Aurora database; the load balancer, logging, secrets and keys made up most of the rest, and the container itself was about $6. It has been hibernated since September at about $15 a month.
+2. **Releases are built for a team of one, with one gap.** The frontend and the API ship together in one container on ECS Fargate, with rolling deploys, so a fix reaches customers in minutes. The Dev environment is hibernated on purpose while the business bootstraps. The trade-off is that nobody sees a UI change before it ships, and rolling back means deploying an earlier image. Snap closes that gap without adding standing cost: a preview deployment for every pull request, and canary releases through Vercel Rolling Releases.
 
 The business consequence: slow onboarding costs trial conversions, and coupled releases with no staging make every change slower and riskier for a team of one.
 
@@ -25,7 +26,7 @@ The two sketches below are the short version. [docs/diagrams](diagrams/README.md
 ```mermaid
 flowchart LR
   user[Collector's browser] --> cf[CloudFront + WAF]
-  cf --> ecs["ECS Fargate: one container<br/>Hono API + React SPA"]
+  cf --> ecs["ECS Fargate: one container<br/>Hono API + Drizzle ORM + React SPA"]
   ecs --> aurora[("Aurora Postgres<br/>row-level security per tenant")]
   ecs --> s3[("S3: photos, backups")]
   mkt[vaultry.app marketing site] --> s3m[("S3 + CloudFront<br/>static export")]
@@ -137,7 +138,7 @@ Snap moves through five stages. Each has a gate to pass before the next, and eac
 | Technical | AI cost per item | | Measured $0.0079 to $0.0089 (classify about $0.0004, extract $0.0075 to $0.0084); target under $0.02 |
 | Technical | Latency | | Classify 1.3 to 2.5 s; extract 2 to 4 s |
 | Technical | Failure handling | | A lost Vaultry reply retried and returned the same item (tested on a preview). Provider fallback to Gemini 3.7 Flash is configured; not yet exercised by a real outage |
-| Phase 2 | Release path | Image rebuild and redeploy; Dev hibernated (about $99 a month when up) | Preview per UI PR; rollback in under a minute |
+| Phase 2 | Release path | Rolling ECS deploy of the whole image; no UI preview | Preview per UI PR; rollback in under a minute |
 
 **The eval** ([evals/README.md](../evals/README.md)): 18 public-domain photos (11 US coins, 7 T206 cards), labeled by looking at each photo. A photo showing only a coin's reverse has no readable date, so the correct answer is an empty year: a model scores by not guessing. Grade is not scored.
 

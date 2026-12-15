@@ -295,7 +295,7 @@
         <rect x="688" y="134" width="44" height="12" rx="2" fill="transparent" stroke="rgba(28,27,25,0.40)" stroke-width="0.8"/>
         <text x="710" y="143" fill="#1c1b19" font-size="7" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">FARGATE</text>
         <text x="780" y="166" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Bun container</text>
-        <text x="780" y="182" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">Hono API + React SPA</text>
+        <text x="780" y="182" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">Hono + Drizzle ORM + React SPA</text>
         <text x="780" y="195" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">ECS Fargate, 2 to 10 tasks</text>
 
         <!-- Aurora Serverless v2 (focal) -->
@@ -395,7 +395,7 @@
         </div>
         <ul>
           <li>One container image serves the Hono API and the React SPA from the same origin.</li>
-          <li>Every query filters on <code>tenant_id</code> in code, and Postgres row-level security enforces it again.</li>
+          <li>Request-path queries are built with Drizzle ORM and bound parameters, filter on <code>tenant_id</code> in code, and Postgres row-level security enforces it again.</li>
           <li>The API connects as a least-privilege role and refuses to boot if that role could bypass RLS.</li>
         </ul>
       </div>
