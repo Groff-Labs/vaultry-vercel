@@ -24,9 +24,9 @@ export async function POST(request: Request) {
           addRandomSuffix: true,
         };
       },
-      // The run starts from the browser once the upload resolves, so nothing
-      // to do here (and this callback can't reach localhost in development).
-      onUploadCompleted: async () => {},
+      // No onUploadCompleted: the run starts from the browser once the upload
+      // resolves, and without it Blob never calls back (a callback wouldn't
+      // carry CloudFront's origin header, so proxy.ts would refuse it).
     });
     return NextResponse.json(json);
   } catch (error) {
