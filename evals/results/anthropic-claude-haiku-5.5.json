@@ -1,0 +1,1130 @@
+{
+  "at": "2026-12-15T04:08:15.355Z",
+  "summary": {
+    "extractModel": "anthropic/claude-haiku-5.5",
+    "classifyModel": "anthropic/claude-haiku-5.5",
+    "photos": 18,
+    "classification": {
+      "correct": 18,
+      "total": 18
+    },
+    "perField": {
+      "coin.denomination": {
+        "correct": 11,
+        "total": 11
+      },
+      "coin.year": {
+        "correct": 11,
+        "total": 11
+      },
+      "coin.mintMark": {
+        "correct": 11,
+        "total": 11
+      },
+      "coin.series": {
+        "correct": 11,
+        "total": 11
+      },
+      "card.playerOrCharacter": {
+        "correct": 7,
+        "total": 7
+      },
+      "card.setName": {
+        "correct": 4,
+        "total": 7
+      },
+      "card.brand": {
+        "correct": 5,
+        "total": 7
+      },
+      "card.year": {
+        "correct": 6,
+        "total": 7
+      }
+    },
+    "allFields": {
+      "correct": 66,
+      "total": 72
+    },
+    "fieldAccuracy": 0.9166666666666666,
+    "totalCostUsd": 0.025442799999999998,
+    "meanCostPerItemUsd": 0.0014134888888888888,
+    "pricedItems": 18,
+    "meanLatencyMs": 5739,
+    "fallbackUsed": 0,
+    "errors": [],
+    "wallClockMs": 52795
+  },
+  "results": [
+    {
+      "photo": "coin-1878-cc-morgan-dollar.jpg",
+      "expectedKind": "coin",
+      "predictedKind": "coin",
+      "fields": {
+        "denomination": {
+          "expected": {
+            "cents": 100
+          },
+          "predicted": "$1",
+          "correct": true
+        },
+        "year": {
+          "expected": {
+            "equals": 1878
+          },
+          "predicted": 1878,
+          "correct": true
+        },
+        "mintMark": {
+          "expected": {
+            "equals": "CC"
+          },
+          "predicted": "CC",
+          "correct": true
+        },
+        "series": {
+          "expected": {
+            "contains": [
+              "morgan"
+            ]
+          },
+          "predicted": "Morgan Dollar",
+          "correct": true
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9VY4D7K5FDB6D780MD3REPF",
+        "inputTokens": 2058,
+        "outputTokens": 11,
+        "ms": 1100,
+        "costUsd": 0.00043630000000000003
+      },
+      "extract": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9VY4DZQKCP3T6FR65X4N56C",
+        "inputTokens": 2896,
+        "outputTokens": 613,
+        "ms": 4167,
+        "costUsd": 0.0008211
+      }
+    },
+    {
+      "photo": "coin-1921-peace-dollar.jpg",
+      "expectedKind": "coin",
+      "predictedKind": "coin",
+      "fields": {
+        "denomination": {
+          "expected": {
+            "cents": 100
+          },
+          "predicted": "$1",
+          "correct": true
+        },
+        "year": {
+          "expected": {
+            "equals": 1921
+          },
+          "predicted": 1921,
+          "correct": true
+        },
+        "mintMark": {
+          "expected": {
+            "null": true
+          },
+          "predicted": null,
+          "correct": true
+        },
+        "series": {
+          "expected": {
+            "contains": [
+              "peace"
+            ]
+          },
+          "predicted": "Peace Dollar",
+          "correct": true
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9VY4D56QABYNG9H381DJRK7",
+        "inputTokens": 2058,
+        "outputTokens": 11,
+        "ms": 1116,
+        "costUsd": 0.00043630000000000003
+      },
+      "extract": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9VY4DXTKQFDYTTS4HRD7GM8",
+        "inputTokens": 2896,
+        "outputTokens": 1142,
+        "ms": 6671,
+        "costUsd": 0.0010856
+      }
+    },
+    {
+      "photo": "coin-1908-indian-quarter-eagle.jpg",
+      "expectedKind": "coin",
+      "predictedKind": "coin",
+      "fields": {
+        "denomination": {
+          "expected": {
+            "cents": 250
+          },
+          "predicted": "$2.50",
+          "correct": true
+        },
+        "year": {
+          "expected": {
+            "equals": 1908
+          },
+          "predicted": 1908,
+          "correct": true
+        },
+        "mintMark": {
+          "expected": {
+            "null": true
+          },
+          "predicted": null,
+          "correct": true
+        },
+        "series": {
+          "expected": {
+            "contains": [
+              "indian"
+            ]
+          },
+          "predicted": "Indian Head Quarter Eagle",
+          "correct": true
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9VY4D5HHGECW1PKWQCDN6GK",
+        "inputTokens": 2116,
+        "outputTokens": 11,
+        "ms": 1153,
+        "costUsd": 0.00044209999999999996
+      },
+      "extract": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9VY4E0WNQY111QF5RBAZK27",
+        "inputTokens": 2954,
+        "outputTokens": 785,
+        "ms": 4018,
+        "costUsd": 0.0009128999999999999
+      }
+    },
+    {
+      "photo": "coin-1913-buffalo-nickel-type-1.jpg",
+      "expectedKind": "coin",
+      "predictedKind": "coin",
+      "fields": {
+        "denomination": {
+          "expected": {
+            "cents": 5
+          },
+          "predicted": "5 cents",
+          "correct": true
+        },
+        "year": {
+          "expected": {
+            "equals": 1913
+          },
+          "predicted": 1913,
+          "correct": true
+        },
+        "mintMark": {
+          "expected": {
+            "null": true
+          },
+          "predicted": null,
+          "correct": true
+        },
+        "series": {
+          "expected": {
+            "contains": [
+              "buffalo"
+            ]
+          },
+          "predicted": "Buffalo Nickel",
+          "correct": true
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9VY4MGVR698SNB61TF3N32M",
+        "inputTokens": 2058,
+        "outputTokens": 11,
+        "ms": 786,
+        "costUsd": 0.00043630000000000003
+      },
+      "extract": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9VY4N769MW7TVKK11SF7QFZ",
+        "inputTokens": 2896,
+        "outputTokens": 703,
+        "ms": 4927,
+        "costUsd": 0.0008661000000000001
+      }
+    },
+    {
+      "photo": "coin-1909-lincoln-wheat-cent.jpg",
+      "expectedKind": "coin",
+      "predictedKind": "coin",
+      "fields": {
+        "denomination": {
+          "expected": {
+            "cents": 1
+          },
+          "predicted": "1 cent",
+          "correct": true
+        },
+        "year": {
+          "expected": {
+            "equals": 1909
+          },
+          "predicted": 1909,
+          "correct": true
+        },
+        "mintMark": {
+          "expected": {
+            "null": true
+          },
+          "predicted": null,
+          "correct": true
+        },
+        "series": {
+          "expected": {
+            "contains": [
+              "lincoln"
+            ]
+          },
+          "predicted": "Lincoln Wheat Cent",
+          "correct": true
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9VY4MJ3R1P6KSFKF4F3P7TV",
+        "inputTokens": 2058,
+        "outputTokens": 11,
+        "ms": 833,
+        "costUsd": 0.00043630000000000003
+      },
+      "extract": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9VY4N8W1XZHFY1R0MGCAEHP",
+        "inputTokens": 2896,
+        "outputTokens": 708,
+        "ms": 5062,
+        "costUsd": 0.0008686
+      }
+    },
+    {
+      "photo": "coin-1892-barber-dime.jpg",
+      "expectedKind": "coin",
+      "predictedKind": "coin",
+      "fields": {
+        "denomination": {
+          "expected": {
+            "cents": 10
+          },
+          "predicted": "10 cents",
+          "correct": true
+        },
+        "year": {
+          "expected": {
+            "equals": 1892
+          },
+          "predicted": 1892,
+          "correct": true
+        },
+        "mintMark": {
+          "expected": {
+            "null": true
+          },
+          "predicted": null,
+          "correct": true
+        },
+        "series": {
+          "expected": {
+            "contains": [
+              "barber"
+            ]
+          },
+          "predicted": "Barber Dime",
+          "correct": true
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9VY4MKGNHMFBG20NYY5Z43Y",
+        "inputTokens": 2116,
+        "outputTokens": 11,
+        "ms": 1034,
+        "costUsd": 0.00044209999999999996
+      },
+      "extract": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9VY4NDY55451Y587BS82E6Q",
+        "inputTokens": 2954,
+        "outputTokens": 847,
+        "ms": 4528,
+        "costUsd": 0.0009438999999999999
+      }
+    },
+    {
+      "photo": "coin-1887-liberty-v-nickel.jpg",
+      "expectedKind": "coin",
+      "predictedKind": "coin",
+      "fields": {
+        "denomination": {
+          "expected": {
+            "cents": 5
+          },
+          "predicted": "5 cents",
+          "correct": true
+        },
+        "year": {
+          "expected": {
+            "equals": 1887
+          },
+          "predicted": 1887,
+          "correct": true
+        },
+        "mintMark": {
+          "expected": {
+            "null": true
+          },
+          "predicted": null,
+          "correct": true
+        },
+        "series": {
+          "expected": {
+            "contains": [
+              "liberty"
+            ]
+          },
+          "predicted": "Liberty Head Nickel (V Nickel)",
+          "correct": true
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9VY4T9GYJ5V90GNWC3S3QWH",
+        "inputTokens": 2058,
+        "outputTokens": 11,
+        "ms": 1966,
+        "costUsd": 0.00043630000000000003
+      },
+      "extract": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9VY4W4K6AZ0C0KT4R9RPYHY",
+        "inputTokens": 2896,
+        "outputTokens": 656,
+        "ms": 3769,
+        "costUsd": 0.0008426
+      }
+    },
+    {
+      "photo": "coin-1943-steel-wheat-cent.jpg",
+      "expectedKind": "coin",
+      "predictedKind": "coin",
+      "fields": {
+        "denomination": {
+          "expected": {
+            "cents": 1
+          },
+          "predicted": "1 cent",
+          "correct": true
+        },
+        "year": {
+          "expected": {
+            "equals": 1943
+          },
+          "predicted": 1943,
+          "correct": true
+        },
+        "mintMark": {
+          "expected": {
+            "null": true
+          },
+          "predicted": null,
+          "correct": true
+        },
+        "series": {
+          "expected": {
+            "contains": [
+              "lincoln"
+            ]
+          },
+          "predicted": "Lincoln Wheat Cent",
+          "correct": true
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9VY4TAWGKCZ81RZMMG41H43",
+        "inputTokens": 2058,
+        "outputTokens": 11,
+        "ms": 813,
+        "costUsd": 0.00043630000000000003
+      },
+      "extract": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9VY4V0EHTGK796JDBVSM585",
+        "inputTokens": 2896,
+        "outputTokens": 741,
+        "ms": 4613,
+        "costUsd": 0.0008851
+      }
+    },
+    {
+      "photo": "coin-1932-washington-quarter.jpg",
+      "expectedKind": "coin",
+      "predictedKind": "coin",
+      "fields": {
+        "denomination": {
+          "expected": {
+            "cents": 25
+          },
+          "predicted": "25 cents",
+          "correct": true
+        },
+        "year": {
+          "expected": {
+            "equals": 1932
+          },
+          "predicted": 1932,
+          "correct": true
+        },
+        "mintMark": {
+          "expected": {
+            "null": true
+          },
+          "predicted": null,
+          "correct": true
+        },
+        "series": {
+          "expected": {
+            "contains": [
+              "washington"
+            ]
+          },
+          "predicted": "Washington Quarter",
+          "correct": true
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9VY4TE6TPS2PN1DAGMYP66J",
+        "inputTokens": 3740,
+        "outputTokens": 11,
+        "ms": 1104,
+        "costUsd": 0.0006045
+      },
+      "extract": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9VY4VBPR044H7Z4NFSXA5T9",
+        "inputTokens": 4578,
+        "outputTokens": 156,
+        "ms": 1851,
+        "costUsd": 0.0007608000000000001
+      }
+    },
+    {
+      "photo": "coin-1964-kennedy-half.jpg",
+      "expectedKind": "coin",
+      "predictedKind": "coin",
+      "fields": {
+        "denomination": {
+          "expected": {
+            "cents": 50
+          },
+          "predicted": "50 cents",
+          "correct": true
+        },
+        "year": {
+          "expected": {
+            "equals": 1964
+          },
+          "predicted": 1964,
+          "correct": true
+        },
+        "mintMark": {
+          "expected": {
+            "null": true
+          },
+          "predicted": null,
+          "correct": true
+        },
+        "series": {
+          "expected": {
+            "contains": [
+              "kennedy"
+            ]
+          },
+          "predicted": "Kennedy Half Dollar",
+          "correct": true
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9VY500XZA1Z7R8FB5MHPX89",
+        "inputTokens": 3740,
+        "outputTokens": 11,
+        "ms": 1071,
+        "costUsd": 0.0006045
+      },
+      "extract": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9VY50XS5S6WZ9PVQYQF96GV",
+        "inputTokens": 4578,
+        "outputTokens": 563,
+        "ms": 3188,
+        "costUsd": 0.0009643
+      }
+    },
+    {
+      "photo": "coin-2021-silver-eagle-type-2.jpg",
+      "expectedKind": "coin",
+      "predictedKind": "coin",
+      "fields": {
+        "denomination": {
+          "expected": {
+            "cents": 100
+          },
+          "predicted": "$1",
+          "correct": true
+        },
+        "year": {
+          "expected": {
+            "null": true
+          },
+          "predicted": null,
+          "correct": true
+        },
+        "mintMark": {
+          "expected": {
+            "equals": "W"
+          },
+          "predicted": "W",
+          "correct": true
+        },
+        "series": {
+          "expected": {
+            "contains": [
+              "silver eagle"
+            ]
+          },
+          "predicted": "American Silver Eagle",
+          "correct": true
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9VY4ZYFKF78891DSYE4E613",
+        "inputTokens": 3740,
+        "outputTokens": 11,
+        "ms": 932,
+        "costUsd": 0.0006045
+      },
+      "extract": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9VY50Q9JSN1TEPC838Z0W7Q",
+        "inputTokens": 4578,
+        "outputTokens": 894,
+        "ms": 6083,
+        "costUsd": 0.0011298
+      }
+    },
+    {
+      "photo": "card-t206-willie-keeler.jpg",
+      "expectedKind": "trading_card",
+      "predictedKind": "trading_card",
+      "fields": {
+        "playerOrCharacter": {
+          "expected": {
+            "oneOf": [
+              "willie keeler",
+              "wee willie keeler",
+              "william keeler"
+            ]
+          },
+          "predicted": "Willie Keeler",
+          "correct": true
+        },
+        "setName": {
+          "expected": {
+            "contains": [
+              "t206"
+            ]
+          },
+          "predicted": "T206 White Border",
+          "correct": true
+        },
+        "brand": {
+          "expected": {
+            "contains": [
+              "american tobacco"
+            ]
+          },
+          "predicted": "American Tobacco Company",
+          "correct": true
+        },
+        "year": {
+          "expected": {
+            "range": [
+              1909,
+              1911
+            ]
+          },
+          "predicted": 1909,
+          "correct": true
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9VY4ZWJS8TNRTFB14F1KHVN",
+        "inputTokens": 2232,
+        "outputTokens": 13,
+        "ms": 1068,
+        "costUsd": 0.0004547
+      },
+      "extract": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9VY50TQQ22EGZ8XD47Z6Z3T",
+        "inputTokens": 3199,
+        "outputTokens": 779,
+        "ms": 5221,
+        "costUsd": 0.0009343999999999999
+      }
+    },
+    {
+      "photo": "card-t206-eddie-collins.jpg",
+      "expectedKind": "trading_card",
+      "predictedKind": "trading_card",
+      "fields": {
+        "playerOrCharacter": {
+          "expected": {
+            "oneOf": [
+              "eddie collins",
+              "edward collins"
+            ]
+          },
+          "predicted": "Eddie Collins",
+          "correct": true
+        },
+        "setName": {
+          "expected": {
+            "contains": [
+              "t206"
+            ]
+          },
+          "predicted": null,
+          "correct": false
+        },
+        "brand": {
+          "expected": {
+            "contains": [
+              "american tobacco"
+            ]
+          },
+          "predicted": "American Tobacco Company",
+          "correct": true
+        },
+        "year": {
+          "expected": {
+            "range": [
+              1909,
+              1911
+            ]
+          },
+          "predicted": 1910,
+          "correct": true
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9VY56ST32AN72G899QMKMNJ",
+        "inputTokens": 2232,
+        "outputTokens": 13,
+        "ms": 1057,
+        "costUsd": 0.0004547
+      },
+      "extract": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9VY57PWZQXFMPSQXH0DWDB8",
+        "inputTokens": 3199,
+        "outputTokens": 986,
+        "ms": 5172,
+        "costUsd": 0.0010379
+      }
+    },
+    {
+      "photo": "card-t206-frank-baker.jpg",
+      "expectedKind": "trading_card",
+      "predictedKind": "trading_card",
+      "fields": {
+        "playerOrCharacter": {
+          "expected": {
+            "oneOf": [
+              "frank baker",
+              "home run baker",
+              "frank home run baker",
+              "john franklin baker"
+            ]
+          },
+          "predicted": "John Franklin Baker",
+          "correct": true
+        },
+        "setName": {
+          "expected": {
+            "contains": [
+              "t206"
+            ]
+          },
+          "predicted": "T206 White Border",
+          "correct": true
+        },
+        "brand": {
+          "expected": {
+            "contains": [
+              "american tobacco"
+            ]
+          },
+          "predicted": "American Tobacco Company",
+          "correct": true
+        },
+        "year": {
+          "expected": {
+            "range": [
+              1909,
+              1911
+            ]
+          },
+          "predicted": 1909,
+          "correct": true
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9VY56V6Y8DVKFGCEFTA2PQR",
+        "inputTokens": 2290,
+        "outputTokens": 13,
+        "ms": 850,
+        "costUsd": 0.00046049999999999997
+      },
+      "extract": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9VY57G1B49E6CZ0XC6YAR1A",
+        "inputTokens": 3257,
+        "outputTokens": 662,
+        "ms": 4403,
+        "costUsd": 0.0008817
+      }
+    },
+    {
+      "photo": "card-t206-rube-waddell.jpg",
+      "expectedKind": "trading_card",
+      "predictedKind": "trading_card",
+      "fields": {
+        "playerOrCharacter": {
+          "expected": {
+            "oneOf": [
+              "rube waddell",
+              "george waddell",
+              "george rube waddell"
+            ]
+          },
+          "predicted": "George Edward \"Rube\" Waddell",
+          "correct": true
+        },
+        "setName": {
+          "expected": {
+            "contains": [
+              "t206"
+            ]
+          },
+          "predicted": null,
+          "correct": false
+        },
+        "brand": {
+          "expected": {
+            "contains": [
+              "american tobacco"
+            ]
+          },
+          "predicted": null,
+          "correct": false
+        },
+        "year": {
+          "expected": {
+            "range": [
+              1909,
+              1911
+            ]
+          },
+          "predicted": 1910,
+          "correct": true
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9VY56RJPQ0D53VNPGWPHNXT",
+        "inputTokens": 2290,
+        "outputTokens": 13,
+        "ms": 899,
+        "costUsd": 0.00046049999999999997
+      },
+      "extract": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9VY57J7CGCT6X43JDTMJ9MD",
+        "inputTokens": 3257,
+        "outputTokens": 976,
+        "ms": 5403,
+        "costUsd": 0.0010387
+      }
+    },
+    {
+      "photo": "card-t206-hal-chase.jpg",
+      "expectedKind": "trading_card",
+      "predictedKind": "trading_card",
+      "fields": {
+        "playerOrCharacter": {
+          "expected": {
+            "oneOf": [
+              "hal chase",
+              "harold chase"
+            ]
+          },
+          "predicted": "Hal Chase",
+          "correct": true
+        },
+        "setName": {
+          "expected": {
+            "contains": [
+              "t206"
+            ]
+          },
+          "predicted": "T206 White Border",
+          "correct": true
+        },
+        "brand": {
+          "expected": {
+            "contains": [
+              "american tobacco"
+            ]
+          },
+          "predicted": "American Tobacco Company",
+          "correct": true
+        },
+        "year": {
+          "expected": {
+            "range": [
+              1909,
+              1911
+            ]
+          },
+          "predicted": 1909,
+          "correct": true
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9VY5D22WME0ARJHRSGF0NP9",
+        "inputTokens": 2232,
+        "outputTokens": 13,
+        "ms": 915,
+        "costUsd": 0.0004547
+      },
+      "extract": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9VY5DQA02D9NX22FX47BDEX",
+        "inputTokens": 3199,
+        "outputTokens": 828,
+        "ms": 4507,
+        "costUsd": 0.0009588999999999999
+      }
+    },
+    {
+      "photo": "card-t206-kid-elberfeld.jpg",
+      "expectedKind": "trading_card",
+      "predictedKind": "trading_card",
+      "fields": {
+        "playerOrCharacter": {
+          "expected": {
+            "oneOf": [
+              "kid elberfeld",
+              "norman elberfeld",
+              "norman kid elberfeld"
+            ]
+          },
+          "predicted": "Norman Elberfeld",
+          "correct": true
+        },
+        "setName": {
+          "expected": {
+            "contains": [
+              "t206"
+            ]
+          },
+          "predicted": null,
+          "correct": false
+        },
+        "brand": {
+          "expected": {
+            "contains": [
+              "american tobacco"
+            ]
+          },
+          "predicted": null,
+          "correct": false
+        },
+        "year": {
+          "expected": {
+            "range": [
+              1909,
+              1911
+            ]
+          },
+          "predicted": null,
+          "correct": false
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9VY5CWYM09R1KV19QH7NADA",
+        "inputTokens": 2290,
+        "outputTokens": 13,
+        "ms": 849,
+        "costUsd": 0.00046049999999999997
+      },
+      "extract": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9VY5DNVYPXNGZMSX2MR0G2M",
+        "inputTokens": 3257,
+        "outputTokens": 960,
+        "ms": 5507,
+        "costUsd": 0.0010307
+      }
+    },
+    {
+      "photo": "card-t206-clyde-milan.jpg",
+      "expectedKind": "trading_card",
+      "predictedKind": "trading_card",
+      "fields": {
+        "playerOrCharacter": {
+          "expected": {
+            "oneOf": [
+              "clyde milan",
+              "jesse clyde milan",
+              "jesse milan"
+            ]
+          },
+          "predicted": "Clyde Milan",
+          "correct": true
+        },
+        "setName": {
+          "expected": {
+            "contains": [
+              "t206"
+            ]
+          },
+          "predicted": "T206",
+          "correct": true
+        },
+        "brand": {
+          "expected": {
+            "contains": [
+              "american tobacco"
+            ]
+          },
+          "predicted": "American Tobacco Company",
+          "correct": true
+        },
+        "year": {
+          "expected": {
+            "range": [
+              1909,
+              1911
+            ]
+          },
+          "predicted": 1910,
+          "correct": true
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9VY5CYWN1D6ATX0A6FN45NY",
+        "inputTokens": 2232,
+        "outputTokens": 13,
+        "ms": 804,
+        "costUsd": 0.0004547
+      },
+      "extract": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9VY5DKP5MX04XKAN2Y8S65K",
+        "inputTokens": 3199,
+        "outputTokens": 838,
+        "ms": 5859,
+        "costUsd": 0.0009639
+      }
+    }
+  ]
+}
