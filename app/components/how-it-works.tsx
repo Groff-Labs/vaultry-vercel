@@ -9,19 +9,19 @@ const STEPS = [
 export function HowItWorks() {
   return (
     <section aria-labelledby="how-it-works" className="space-y-4">
-      <h2 id="how-it-works" className="text-sm font-semibold uppercase tracking-wide text-stone-600 dark:text-stone-400">
+      <h2 id="how-it-works" className="text-sm font-semibold uppercase tracking-wide text-text-secondary">
         How it works
       </h2>
       <ol className="grid gap-3 sm:grid-cols-4">
         {STEPS.map((step, i) => (
-          <li key={step.title} className="rounded-xl border border-stone-200 bg-white p-4 dark:border-stone-800 dark:bg-stone-900">
-            <p className="text-xs font-semibold text-amber-700 dark:text-amber-400">Step {i + 1}</p>
+          <li key={step.title} className="rounded-lg border border-border bg-bg-secondary p-4">
+            <p className="text-xs font-semibold text-link">Step {i + 1}</p>
             <p className="mt-1 font-medium">{step.title}</p>
-            <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">{step.body}</p>
+            <p className="mt-1 text-sm text-text-secondary">{step.body}</p>
           </li>
         ))}
       </ol>
-      <p className="text-sm text-stone-600 dark:text-stone-400">
+      <p className="text-sm text-text-secondary">
         The AI never saves anything on its own, and a grade it suggests is only an estimate for you to confirm.
       </p>
     </section>

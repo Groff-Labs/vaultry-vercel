@@ -169,10 +169,10 @@ export function RunView({ runId, photo }: { runId: string; photo: string | null 
       <aside className="space-y-6">
         {photo ? (
           // eslint-disable-next-line @next/next/no-img-element -- a private, session-only image
-          <img src={withBase(`/api/photo?pathname=${encodeURIComponent(photo)}`)} alt="The photo being read" className="w-full rounded-2xl border border-stone-200 dark:border-stone-800" />
+          <img src={withBase(`/api/photo?pathname=${encodeURIComponent(photo)}`)} alt="The photo being read" className="w-full rounded-lg border border-border" />
         ) : null}
         <section aria-labelledby="progress-heading" className="space-y-3">
-          <h2 id="progress-heading" className="text-sm font-semibold uppercase tracking-wide text-stone-600 dark:text-stone-400">
+          <h2 id="progress-heading" className="text-sm font-semibold uppercase tracking-wide text-text-secondary">
             Progress
           </h2>
           <ol className="space-y-3">
@@ -181,9 +181,9 @@ export function RunView({ runId, photo }: { runId: string; photo: string | null 
             ))}
           </ol>
         </section>
-        {!connected && !done ? <p className="text-xs text-stone-600 dark:text-stone-400">Reconnecting to the run...</p> : null}
+        {!connected && !done ? <p className="text-xs text-text-secondary">Reconnecting to the run...</p> : null}
         {cost ? <CostPanel cost={cost} /> : null}
-        <p className="font-mono text-xs text-stone-500">Run {runId}</p>
+        <p className="font-mono text-xs text-text-muted">Run {runId}</p>
       </aside>
 
       {/* Once the run ends, the result leads on small screens instead of sitting under the progress list. */}
@@ -193,13 +193,13 @@ export function RunView({ runId, photo }: { runId: string; photo: string | null 
         {!proposal && !done ? (
           <Panel>
             <p className="font-medium">Reading your photo</p>
-            <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">The proposed fields appear here in a few seconds.</p>
+            <p className="mt-1 text-sm text-text-secondary">The proposed fields appear here in a few seconds.</p>
           </Panel>
         ) : null}
         {proposal && !waiting && !done ? (
           <Panel>
             <p className="font-medium">Saving to Vaultry</p>
-            <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">Creating the item and attaching your photo.</p>
+            <p className="mt-1 text-sm text-text-secondary">Creating the item and attaching your photo.</p>
           </Panel>
         ) : null}
       </section>
@@ -208,14 +208,14 @@ export function RunView({ runId, photo }: { runId: string; photo: string | null 
 }
 
 function Panel({ children }: { children: React.ReactNode }) {
-  return <div className="rounded-2xl border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900">{children}</div>;
+  return <div className="rounded-lg border border-border bg-bg-secondary p-6">{children}</div>;
 }
 
 function StageIcon({ status }: { status?: StageStatus }) {
   const base = 'h-5 w-5 shrink-0';
   if (status === 'done')
     return (
-      <svg aria-hidden viewBox="0 0 20 20" className={`${base} text-emerald-600 dark:text-emerald-400`} fill="currentColor">
+      <svg aria-hidden viewBox="0 0 20 20" className={`${base} text-green-600 dark:text-green-400`} fill="currentColor">
         <path fillRule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.7-9.3a1 1 0 0 0-1.4-1.4L9 10.6 7.7 9.3a1 1 0 0 0-1.4 1.4l2 2a1 1 0 0 0 1.4 0l4-4Z" clipRule="evenodd" />
       </svg>
     );
@@ -227,7 +227,7 @@ function StageIcon({ status }: { status?: StageStatus }) {
     );
   if (status === 'running' || status === 'retrying')
     return (
-      <svg aria-hidden viewBox="0 0 20 20" className={`${base} animate-spin text-sky-600 dark:text-sky-400`} fill="none">
+      <svg aria-hidden viewBox="0 0 20 20" className={`${base} animate-spin text-link`} fill="none">
         <circle cx="10" cy="10" r="7" stroke="currentColor" strokeOpacity="0.25" strokeWidth="2.5" />
         <path d="M17 10a7 7 0 0 0-7-7" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
       </svg>
@@ -241,13 +241,13 @@ function StageIcon({ status }: { status?: StageStatus }) {
     );
   if (status === 'skipped')
     return (
-      <svg aria-hidden viewBox="0 0 20 20" className={`${base} text-stone-400`} fill="none" stroke="currentColor" strokeWidth="2">
+      <svg aria-hidden viewBox="0 0 20 20" className={`${base} text-text-muted`} fill="none" stroke="currentColor" strokeWidth="2">
         <circle cx="10" cy="10" r="7" />
         <path d="M7 10h6" strokeLinecap="round" />
       </svg>
     );
   return (
-    <svg aria-hidden viewBox="0 0 20 20" className={`${base} text-stone-300 dark:text-stone-600`} fill="none" stroke="currentColor" strokeWidth="2">
+    <svg aria-hidden viewBox="0 0 20 20" className={`${base} text-border`} fill="none" stroke="currentColor" strokeWidth="2">
       <circle cx="10" cy="10" r="7" />
     </svg>
   );
@@ -267,14 +267,14 @@ function StageRow({ label, state }: { label: string; state?: StageState }) {
     <li className="flex gap-3">
       <StageIcon status={status} />
       <div className="min-w-0">
-        <p className={`text-sm font-medium ${status ? '' : 'text-stone-500'}`}>
+        <p className={`text-sm font-medium ${status ? 'text-text-primary' : 'text-text-muted'}`}>
           {label}
           {status && STATUS_WORDS[status] ? (
-            <span className="ml-2 text-xs font-normal text-stone-600 dark:text-stone-400">{STATUS_WORDS[status]}</span>
+            <span className="ml-2 text-xs font-normal text-text-secondary">{STATUS_WORDS[status]}</span>
           ) : null}
-          {seconds !== null && status === 'done' ? <span className="ml-2 text-xs font-normal tabular-nums text-stone-500">{seconds.toFixed(1)} s</span> : null}
+          {seconds !== null && status === 'done' ? <span className="ml-2 text-xs font-normal tabular-nums text-text-muted">{seconds.toFixed(1)} s</span> : null}
         </p>
-        {state?.detail ? <p className="text-xs text-stone-600 dark:text-stone-400">{state.detail}</p> : null}
+        {state?.detail ? <p className="text-xs text-text-secondary">{state.detail}</p> : null}
       </div>
     </li>
   );
@@ -282,11 +282,11 @@ function StageRow({ label, state }: { label: string; state?: StageState }) {
 
 function CostPanel({ cost }: { cost: CostEvent }) {
   return (
-    <section aria-labelledby="cost-heading" className="space-y-2 rounded-xl bg-stone-100 p-4 text-xs dark:bg-stone-900">
-      <h2 id="cost-heading" className="font-medium text-stone-800 dark:text-stone-200">
+    <section aria-labelledby="cost-heading" className="space-y-2 rounded-lg border border-border bg-bg-secondary p-4 text-xs">
+      <h2 id="cost-heading" className="font-medium text-text-primary">
         AI cost for this item: {cost.totalUsd > 0 ? `$${cost.totalUsd.toFixed(4)}` : 'pending'}
       </h2>
-      <ul className="space-y-1 text-stone-600 dark:text-stone-400">
+      <ul className="space-y-1 text-text-secondary">
         {cost.calls.map((c) => (
           <li key={c.step}>
             <span className="font-medium">{c.step}</span>: {c.servedModel}
@@ -295,7 +295,7 @@ function CostPanel({ cost }: { cost: CostEvent }) {
           </li>
         ))}
       </ul>
-      <p className="text-stone-500">Measured by AI Gateway. Zero data retention, no training on your photo.</p>
+      <p className="text-text-muted">Measured by AI Gateway. Zero data retention, no training on your photo.</p>
     </section>
   );
 }
@@ -318,11 +318,11 @@ function doneSentence(done: DoneEvent): string {
 function DoneBanner({ done }: { done: DoneEvent }) {
   if (done.outcome === 'created' && done.item) {
     return (
-      <div className="space-y-4 rounded-2xl border border-emerald-300 bg-emerald-50 p-6 dark:border-emerald-800 dark:bg-emerald-950">
+      <div className="space-y-4 rounded-lg border border-green-200 bg-green-50 p-6 dark:border-green-800 dark:bg-green-900/20">
         <div className="space-y-1">
-          <p className="text-sm font-medium text-emerald-800 dark:text-emerald-300">Saved to Vaultry</p>
+          <p className="text-sm font-medium text-green-800 dark:text-green-300">Saved to Vaultry</p>
           <h1 className="text-2xl font-semibold tracking-tight">{done.item.name}</h1>
-          <p className="text-sm text-stone-700 dark:text-stone-300">
+          <p className="text-sm text-text-secondary">
             It&apos;s in the demo collection with your photo, added by Snap.
             {done.item.replayed ? ' The first save went through; the retry got the same item back instead of making a duplicate.' : ''}
           </p>
@@ -330,13 +330,11 @@ function DoneBanner({ done }: { done: DoneEvent }) {
         <div className="flex flex-wrap gap-3">
           <a
             href={done.item.url}
-            target="_blank"
-            rel="noreferrer"
-            className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800"
+            className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-hover disabled:opacity-50"
           >
-            Open it in Vaultry<span className="sr-only"> (opens in a new tab)</span>
+            Open it in Vaultry
           </a>
-          <Link href="/" className="rounded-lg px-4 py-2 text-sm font-medium text-stone-700 hover:bg-emerald-100 dark:text-stone-300 dark:hover:bg-emerald-900">
+          <Link href="/" className="rounded-lg border border-border bg-bg-primary px-4 py-2 text-sm font-medium text-text-primary transition-colors hover:bg-bg-secondary">
             Add another
           </Link>
         </div>
@@ -347,12 +345,12 @@ function DoneBanner({ done }: { done: DoneEvent }) {
   return (
     <div
       role={failed ? 'alert' : undefined}
-      className={`space-y-3 rounded-2xl border p-6 ${failed ? 'border-red-300 bg-red-50 dark:border-red-900 dark:bg-red-950' : 'border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900'}`}
+      className={`space-y-3 rounded-lg border p-6 ${failed ? 'border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-900/20' : 'border-border bg-bg-secondary'}`}
     >
-      {failed ? <p className="font-semibold text-red-800 dark:text-red-200">Something went wrong</p> : null}
-      <p className={failed ? 'text-sm text-red-900 dark:text-red-100' : ''}>{doneSentence(done)}</p>
-      {failed && done.detail ? <p className="break-words font-mono text-xs text-red-800 dark:text-red-200">{done.detail}</p> : null}
-      <Link href="/" className="inline-block text-sm font-medium underline underline-offset-4">
+      {failed ? <p className="font-semibold text-red-700 dark:text-red-300">Something went wrong</p> : null}
+      <p className={failed ? 'text-sm text-red-700 dark:text-red-300' : 'text-text-primary'}>{doneSentence(done)}</p>
+      {failed && done.detail ? <p className="break-words font-mono text-xs text-red-700 dark:text-red-300">{done.detail}</p> : null}
+      <Link href="/" className="inline-block text-sm font-medium text-link underline underline-offset-4">
         Try another photo
       </Link>
     </div>
@@ -408,16 +406,16 @@ function ConfirmForm({ runId, proposal, candidates }: { runId: string; proposal:
     >
       <div className="space-y-2">
         <h1 className="text-2xl font-semibold tracking-tight">Check the details</h1>
-        <p className="text-sm text-stone-600 dark:text-stone-400">Nothing is saved until you press Save. Edit any field that looks wrong.</p>
-        <p className="text-sm text-stone-600 dark:text-stone-400">
+        <p className="text-sm text-text-secondary">Nothing is saved until you press Save. Edit any field that looks wrong.</p>
+        <p className="text-sm text-text-secondary">
           <Badge /> means the AI filled it from collecting knowledge rather than reading it in the photo. Give those a second look.
         </p>
       </div>
 
       {candidates.length > 0 ? (
         <fieldset className="space-y-2">
-          <legend className="text-sm font-semibold">Matching cards from Vaultry&apos;s catalog lookup</legend>
-          <p className="text-xs text-stone-600 dark:text-stone-400">Pick one to use its catalog image, or leave them all unselected.</p>
+          <legend className="text-sm font-semibold text-text-primary">Matching cards from Vaultry&apos;s catalog lookup</legend>
+          <p className="text-xs text-text-secondary">Pick one to use its catalog image, or leave them all unselected.</p>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {candidates.slice(0, 3).map((c) => {
               const selected = cover !== null && cover === c.imageUrl;
@@ -427,12 +425,12 @@ function ConfirmForm({ runId, proposal, candidates }: { runId: string; proposal:
                   type="button"
                   aria-pressed={selected}
                   onClick={() => setCover(selected ? null : c.imageUrl)}
-                  className={`rounded-xl border bg-white p-2 text-left text-xs dark:bg-stone-900 ${selected ? 'border-sky-600 ring-2 ring-sky-600' : 'border-stone-200 hover:border-stone-400 dark:border-stone-800'}`}
+                  className={`rounded-lg border bg-bg-secondary p-2 text-left text-xs text-text-primary ${selected ? 'border-primary ring-2 ring-primary' : 'border-border hover:bg-bg-tertiary'}`}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element -- remote catalog image */}
                   {c.imageUrl ? <img src={c.imageUrl} alt="" className="mb-1 w-full rounded" /> : null}
                   <span className="font-medium">{c.name}</span>
-                  <span className="block text-stone-600 dark:text-stone-400">{[c.setName, c.number, c.year].filter(Boolean).join(' · ')}</span>
+                  <span className="block text-text-secondary">{[c.setName, c.number, c.year].filter(Boolean).join(' · ')}</span>
                 </button>
               );
             })}
@@ -442,10 +440,10 @@ function ConfirmForm({ runId, proposal, candidates }: { runId: string; proposal:
 
       {groups.map((group) =>
         group.fields.length === 0 ? null : (
-          <fieldset key={group.title} className="space-y-3 rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900">
-            <legend className="px-1 text-sm font-semibold">{group.title}</legend>
+          <fieldset key={group.title} className="space-y-3 rounded-lg border border-border bg-bg-secondary p-5">
+            <legend className="px-1 text-sm font-semibold text-text-primary">{group.title}</legend>
             {group.title === 'Condition' && proposal.kind === 'coin' ? (
-              <p className="text-xs text-stone-600 dark:text-stone-400">A grade from a photo is an estimate. Confirm it against the coin or its slab.</p>
+              <p className="text-xs text-text-secondary">A grade from a photo is an estimate. Confirm it against the coin or its slab.</p>
             ) : null}
             <div className="grid gap-4 sm:grid-cols-2">
               {group.fields.map((key) => {
@@ -453,15 +451,15 @@ function ConfirmForm({ runId, proposal, candidates }: { runId: string; proposal:
                 const id = `field-${key}`;
                 if (BOOLEAN_FIELDS.has(key)) {
                   return (
-                    <label key={key} htmlFor={id} className="flex items-center gap-2 text-sm">
-                      <input id={id} type="checkbox" className="h-4 w-4" checked={value === true} onChange={(e) => setValues((v) => ({ ...v, [key]: e.target.checked }))} />
+                    <label key={key} htmlFor={id} className="flex items-center gap-2 text-sm text-text-primary">
+                      <input id={id} type="checkbox" className="h-4 w-4 accent-primary" checked={value === true} onChange={(e) => setValues((v) => ({ ...v, [key]: e.target.checked }))} />
                       {FIELD_LABELS[key] ?? key}
                     </label>
                   );
                 }
                 return (
                   <div key={key} className={`space-y-1 text-sm ${key === 'name' ? 'sm:col-span-2' : ''}`}>
-                    <label htmlFor={id} className="flex items-center gap-2 font-medium">
+                    <label htmlFor={id} className="flex items-center gap-2 font-medium text-text-primary">
                       {FIELD_LABELS[key] ?? key}
                       {inferred.has(key) ? <Badge /> : null}
                     </label>
@@ -471,7 +469,7 @@ function ConfirmForm({ runId, proposal, candidates }: { runId: string; proposal:
                       inputMode={NUMBER_FIELDS.has(key) ? 'numeric' : undefined}
                       placeholder="Unknown"
                       onChange={(e) => setField(key, e.target.value, value)}
-                      className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 placeholder:text-stone-400 dark:border-stone-700 dark:bg-stone-950"
+                      className="w-full rounded-lg border border-border bg-bg-primary px-3 py-2 text-sm text-text-primary placeholder:text-text-muted focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                     />
                   </div>
                 );
@@ -482,16 +480,16 @@ function ConfirmForm({ runId, proposal, candidates }: { runId: string; proposal:
       )}
 
       {error ? (
-        <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950 dark:text-red-200">
+        <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-300">
           {error}
         </p>
       ) : null}
 
-      <div className="sticky bottom-0 -mx-6 flex gap-3 border-t border-stone-200 bg-[var(--background)]/95 px-6 py-4 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:py-0 dark:border-stone-800">
+      <div className="sticky bottom-0 -mx-6 flex gap-3 border-t border-border bg-bg-primary/95 px-6 py-4 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:py-0">
         <button
           type="submit"
           disabled={sending !== null}
-          className="flex-1 rounded-lg bg-stone-900 px-5 py-2.5 font-medium text-white hover:bg-stone-700 disabled:opacity-50 sm:flex-none dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-300"
+          className="flex-1 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-primary-hover disabled:opacity-50 sm:flex-none"
         >
           {sending === 'save' ? 'Saving...' : 'Save to Vaultry'}
         </button>
@@ -499,7 +497,7 @@ function ConfirmForm({ runId, proposal, candidates }: { runId: string; proposal:
           type="button"
           disabled={sending !== null}
           onClick={() => void send({ action: 'discard' }, 'discard')}
-          className="rounded-lg px-5 py-2.5 font-medium text-stone-700 hover:bg-stone-100 disabled:opacity-50 dark:text-stone-300 dark:hover:bg-stone-800"
+          className="rounded-lg border border-border bg-bg-primary px-5 py-2.5 text-sm font-medium text-text-primary transition-colors hover:bg-bg-secondary disabled:opacity-50"
         >
           {sending === 'discard' ? 'Discarding...' : 'Discard'}
         </button>
@@ -510,7 +508,7 @@ function ConfirmForm({ runId, proposal, candidates }: { runId: string; proposal:
 
 function Badge() {
   return (
-    <span className="inline-flex rounded align-middle bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-950 dark:bg-amber-900/60 dark:text-amber-100">
+    <span className="inline-flex rounded align-middle bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
       check
     </span>
   );

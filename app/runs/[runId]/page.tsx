@@ -13,7 +13,7 @@ async function Run({ params, searchParams }: { params: PageProps<'/runs/[runId]'
 
 export default function RunPage({ params, searchParams }: PageProps<'/runs/[runId]'>) {
   return (
-    <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-stone-200 dark:bg-stone-800" />}>
+    <Suspense fallback={<div className="h-96 animate-pulse rounded-lg bg-bg-tertiary" />}>
       <SessionGate>
         <Run params={params} searchParams={searchParams} />
       </SessionGate>

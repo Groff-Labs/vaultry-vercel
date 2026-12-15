@@ -8,12 +8,12 @@ export default function Home() {
     <div className="space-y-10">
       <div className="space-y-3">
         <h1 className="text-3xl font-semibold tracking-tight">Add an item from a photo</h1>
-        <p className="max-w-2xl text-stone-600 dark:text-stone-400">
+        <p className="max-w-2xl text-text-secondary">
           Photograph a coin or a trading card. Snap proposes the catalog fields, you check and edit them, and only then is the item saved to the
           Vaultry demo collection, with your photo.
         </p>
       </div>
-      <Suspense fallback={<div className="h-72 animate-pulse rounded-2xl bg-stone-200 dark:bg-stone-800" aria-label="Loading" />}>
+      <Suspense fallback={<div className="h-72 animate-pulse rounded-lg bg-bg-tertiary" aria-label="Loading" />}>
         <SessionGate>
           <Uploader />
         </SessionGate>

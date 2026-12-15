@@ -1,33 +1,116 @@
 @import "tailwindcss";
 
-:root {
-  --background: #fafaf9;
-  --foreground: #1c1917;
-}
+/*
+ * Snap's look mirrors Vaultry's web app so /snap feels like part of it: the
+ * same color tokens, the same system font, and the same four themes (system,
+ * light, dark, high contrast). The values below match Vaultry's design tokens;
+ * if Vaultry's palette changes, change them here too.
+ *
+ * The theme comes from a class on <html> that lib/theme.ts sets from Vaultry's
+ * stored choice. No class means "system", and the OS setting decides.
+ */
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0c0a09;
-    --foreground: #f5f5f4;
+/* `dark:` utilities fire for the Dark theme, or for System while the OS is
+   dark. Light and High contrast (a light theme) never get them. */
+@custom-variant dark {
+  &:where(.dark, .dark *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not(.light):not(.high-contrast), :root:not(.light):not(.high-contrast) *) {
+      @slot;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+/* Light (and the default before any class is set). */
+:root {
+  color-scheme: light;
+  --vt-primary: #2563eb;
+  --vt-primary-hover: #1d4ed8;
+  /* Brand blue as text: fine on light surfaces, too dark on dark ones (below). */
+  --vt-link: #2563eb;
+
+  --vt-bg-primary: #ffffff;
+  --vt-bg-secondary: #f8fafc;
+  --vt-bg-tertiary: #f1f5f9;
+
+  --vt-text-primary: #0f172a;
+  --vt-text-secondary: #475569;
+  --vt-text-muted: #5b6672;
+
+  --vt-border: #e2e8f0;
 }
 
-/* One visible focus style for keyboard users everywhere. */
+/* Dark: chosen in Vaultry, or System on a dark OS. */
+:root.dark {
+  color-scheme: dark;
+  --vt-link: #7cb2f5;
+  --vt-bg-primary: #0f172a;
+  --vt-bg-secondary: #1e293b;
+  --vt-bg-tertiary: #334155;
+  --vt-text-primary: #f8fafc;
+  --vt-text-secondary: #cbd5e1;
+  --vt-text-muted: #9fb0c3;
+  --vt-border: #334155;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not(.high-contrast) {
+    color-scheme: dark;
+    --vt-link: #7cb2f5;
+    --vt-bg-primary: #0f172a;
+    --vt-bg-secondary: #1e293b;
+    --vt-bg-tertiary: #334155;
+    --vt-text-primary: #f8fafc;
+    --vt-text-secondary: #cbd5e1;
+    --vt-text-muted: #9fb0c3;
+    --vt-border: #334155;
+  }
+}
+
+/* High contrast: light-based, black text and borders, darker blue. */
+:root.high-contrast {
+  color-scheme: light;
+  --vt-primary: #1d4ed8;
+  --vt-primary-hover: #1e3a8a;
+  --vt-link: #1d4ed8;
+  --vt-bg-primary: #ffffff;
+  --vt-bg-secondary: #ffffff;
+  --vt-bg-tertiary: #f2f2f2;
+  --vt-text-primary: #000000;
+  --vt-text-secondary: #1a1a1a;
+  --vt-text-muted: #333333;
+  --vt-border: #000000;
+}
+
+/* Tailwind utilities with Vaultry's names: bg-primary, bg-bg-secondary,
+   text-text-muted, border-border, and so on. `inline` keeps the var() so the
+   theme class switches them at runtime. */
+@theme inline {
+  --color-primary: var(--vt-primary);
+  --color-primary-hover: var(--vt-primary-hover);
+  --color-link: var(--vt-link);
+  --color-bg-primary: var(--vt-bg-primary);
+  --color-bg-secondary: var(--vt-bg-secondary);
+  --color-bg-tertiary: var(--vt-bg-tertiary);
+  --color-text-primary: var(--vt-text-primary);
+  --color-text-secondary: var(--vt-text-secondary);
+  --color-text-muted: var(--vt-text-muted);
+  --color-border: var(--vt-border);
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+  background-color: var(--vt-bg-primary);
+  color: var(--vt-text-primary);
+  font-family: var(--font-sans);
+}
+
+/* One visible focus style for keyboard users everywhere, in the link blue so
+   it reads on light and dark surfaces alike. */
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid #0284c7;
+  outline: 2px solid var(--vt-link);
   outline-offset: 2px;
   border-radius: 0.375rem;
 }

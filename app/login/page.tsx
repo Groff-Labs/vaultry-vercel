@@ -6,29 +6,29 @@ export const metadata: Metadata = { title: 'Sign in' };
 
 async function ErrorNote({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
-  return error ? <p role="alert" className="text-sm text-red-700 dark:text-red-300">That username and password don&apos;t match. Check the demo login in the email.</p> : null;
+  return error ? <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-300">That username and password don&apos;t match. Check the demo login in the email.</p> : null;
 }
 
 export default function LoginPage({ searchParams }: PageProps<'/login'>) {
   return (
-    <div className="mx-auto max-w-sm space-y-6">
+    <div className="mx-auto max-w-sm space-y-6 rounded-lg border border-border bg-bg-secondary p-6">
       <div className="space-y-2">
         <h1 className="text-2xl font-semibold tracking-tight">Sign in to the demo</h1>
-        <p className="text-sm text-stone-600 dark:text-stone-400">Use the shared demo login from the submission email.</p>
+        <p className="text-sm text-text-secondary">Use the shared demo login from the submission email.</p>
       </div>
       <form action={withBase('/api/login')} method="post" className="space-y-4">
-        <label className="block space-y-1 text-sm font-medium">
+        <label className="block space-y-1 text-sm font-medium text-text-primary">
           <span>Username</span>
-          <input name="username" autoComplete="username" required className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 dark:border-stone-700 dark:bg-stone-900" />
+          <input name="username" autoComplete="username" required className="w-full rounded-lg border border-border bg-bg-primary px-3 py-2 text-sm text-text-primary placeholder:text-text-muted focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary" />
         </label>
-        <label className="block space-y-1 text-sm font-medium">
+        <label className="block space-y-1 text-sm font-medium text-text-primary">
           <span>Password</span>
-          <input name="password" type="password" autoComplete="current-password" required className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 dark:border-stone-700 dark:bg-stone-900" />
+          <input name="password" type="password" autoComplete="current-password" required className="w-full rounded-lg border border-border bg-bg-primary px-3 py-2 text-sm text-text-primary placeholder:text-text-muted focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary" />
         </label>
         <Suspense fallback={null}>
           <ErrorNote searchParams={searchParams as Promise<{ error?: string }>} />
         </Suspense>
-        <button className="w-full rounded-lg bg-stone-900 px-4 py-2 font-medium text-white hover:bg-stone-700 dark:bg-stone-100 dark:text-stone-900">Sign in</button>
+        <button className="w-full rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-hover disabled:opacity-50">Sign in</button>
       </form>
     </div>
   );
