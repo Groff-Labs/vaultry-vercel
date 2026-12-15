@@ -137,6 +137,34 @@
   .v-row:first-of-type { border-top: 1px solid var(--rule-solid); }
   .v-row span { font-family: var(--mono); font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); padding-top: 2px; }
 
+
+  /* Title slide links */
+  .urls { margin-top: 36px; display: flex; flex-direction: column; gap: 10px; font-family: var(--mono); font-size: 17px; }
+  .urls a { color: var(--dark-ink); text-decoration: none; border-bottom: 1px solid rgba(243, 241, 236, 0.35); }
+  .urls .k { display: inline-block; width: 92px; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dark-accent); }
+  .urls .d { color: var(--dark-muted); font-family: var(--sans); font-size: 15px; margin-left: 10px; }
+  .cols2 { display: grid; grid-template-columns: 1fr 1.25fr; gap: 28px; margin-top: 36px; }
+  .card .ship { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 15.5px; line-height: 1.45; color: var(--ink); }
+  .card .ship b { color: var(--accent); }
+  .link .v a { text-decoration: none; border-bottom: 1px solid var(--rule-solid); }
+  /* Rollout plus measures */
+  .stages.tight { margin-top: 22px; }
+  .stages.tight .stage { padding: 14px 16px 14px; }
+  .stages.tight h3 { font-size: 26px; margin: 2px 0 8px; }
+  .stages.tight li { font-size: 13.5px; margin-bottom: 5px; }
+  .mrow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 16px; }
+  .m { border-top: 2px solid var(--rule-solid); padding-top: 10px; }
+  .m.focal { border-top-color: var(--accent); }
+  .m .k { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--soft); }
+  .m .v { font-family: var(--serif); font-size: 30px; line-height: 1.1; margin: 6px 0 4px; }
+  .m .d { font-size: 13.5px; line-height: 1.4; color: var(--muted); }
+  .sub { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--soft); margin-top: 20px; }
+  /* Production pitch */
+  .prod { display: grid; grid-template-columns: 1.6fr 1fr; gap: 32px; margin-top: 20px; align-items: start; }
+  .prod td { font-size: 14px; padding: 8px 12px 8px 0; }
+  .prod td:first-child { white-space: normal; width: 46%; }
+  .prod td .i { font-family: var(--mono); font-size: 12px; color: var(--accent); margin-right: 8px; }
+
   @page { size: 1280px 720px; margin: 0; }
   @media print {
     body { background: none; }
@@ -155,7 +183,11 @@
   <p class="eyebrow">Vaultry <b>+</b> Vercel · proposal and first slice</p>
   <h1>Snap: photo intake<br>for Vaultry, <em>on Vercel</em></h1>
   <p class="lede">Photograph a coin, a card, a comic or a book. AI proposes the catalog fields, a person checks them, and the item lands in Vaultry.</p>
-  <div class="foot"><span>Michael Groff · Solutions Architect take-home</span><span>app.vaultry.app/snap</span></div>
+  <div class="urls">
+    <div><span class="k">Demo</span><a href="https://app.vaultry.app/snap">https://app.vaultry.app/snap</a></div>
+    <div><span class="k">Vercel</span><a href="https://vaultry-snap.vercel.app">https://vaultry-snap.vercel.app</a><span class="d">redirects to the address above</span></div>
+  </div>
+  <div class="foot"><span>Michael Groff · Solutions Architect take-home</span><span>1 / 10</span></div>
 </section>
 
 <!-- 2. Problem (Step 4.1) -->
@@ -163,12 +195,11 @@
   <p class="eyebrow"><b>01</b> · The problem</p>
   <p class="big">Adding one item by hand takes<br><em>30 seconds to 15 minutes.</em></p>
   <p class="lede">Vaultry is a live multi-tenant SaaS for collectors, run by a one-person team, entirely on AWS. A rare coin means typing dozens of fields and searching catalogs for the details.</p>
-  <div class="cols3">
+  <div class="cols2">
     <div class="card"><div class="n">1 · ONBOARDING</div><h3>Manual entry is where trials stall</h3><p>Trials convert when they reach activation. Typing every field is the slowest part of getting there. Activation numbers are kept private.</p></div>
-    <div class="card"><div class="n">2 · RELEASES</div><h3>UI and API ship as one container</h3><p>Every UI change is an image build and a rolling deploy. No pull request gets a preview, and rollback means redeploying an older image.</p></div>
-    <div class="card"><div class="n">3 · TESTING</div><h3>Nowhere to try a change but production</h3><p>A full AWS Dev environment cost about $99 a month, half of it the database. It has been hibernated since September.</p></div>
+    <div class="card"><div class="n">2 · RELEASES</div><h3>Vaultry's app ships as one unit, only to production</h3><p>The UI and API are one container: every UI change is an image build and a rolling deploy. No pull request gets a preview, rollback means redeploying an image, and production is the only place to try a change.</p><div class="ship"><b>Snap ships the other way:</b> a preview for every pull request, and canary releases with Rolling Releases.</div></div>
   </div>
-  <div class="foot"><span>Snap for Vaultry</span><span>2 / 12</span></div>
+  <div class="foot"><span>Snap for Vaultry</span><span>2 / 10</span></div>
 </section>
 
 <!-- 3. Today (Step 4.2) -->
@@ -176,14 +207,14 @@
   <p class="eyebrow"><b>02</b> · Current state</p>
   <h2>Vaultry today: one container, one database, row-level security</h2>
   <div class="body">
-    <div class="fig"><img src="../diagrams/01-vaultry-on-aws.svg" alt="Vaultry on AWS today: CloudFront and WAF, a locked-down load balancer, one Bun container on ECS Fargate, Aurora with row-level security, S3, inside a multi-account landing zone"></div>
+    <div class="fig"><img src="../diagrams/01-vaultry-on-aws.svg" alt="Vaultry on AWS today: CloudFront and WAF, a locked-down load balancer, one Bun container with Hono, Drizzle ORM and React on ECS Fargate, Aurora with row-level security, S3, inside a multi-account landing zone"></div>
     <div class="side">
-      <div class="point"><h3>One Bun container</h3><p>The Hono API and the React app together on ECS Fargate, behind CloudFront, AWS WAF and a load balancer only CloudFront can reach.</p></div>
-      <div class="point focal"><h3>Tenant isolation</h3><p>Every query filters by tenant in code, and Postgres row-level security enforces it again.</p></div>
+      <div class="point"><h3>One Bun container</h3><p>The Hono API, with Drizzle ORM, and the React app together on ECS Fargate, behind CloudFront, AWS WAF and a load balancer only CloudFront can reach.</p></div>
+      <div class="point focal"><h3>Tenant isolation</h3><p>Request-path queries are built by Drizzle with bound parameters and filtered by tenant in code. Postgres row-level security enforces it again.</p></div>
       <div class="point"><h3>A real landing zone</h3><p>Separate accounts for production, logs, audit and network, with org-wide guardrails.</p></div>
     </div>
   </div>
-  <div class="foot"><span>Snap for Vaultry</span><span>3 / 12</span></div>
+  <div class="foot"><span>Snap for Vaultry</span><span>3 / 10</span></div>
 </section>
 
 <!-- 4. Where Vercel fits (Step 4.2) -->
@@ -198,7 +229,7 @@
       <div class="point"><h3>What stays on AWS, and why</h3><p>The API, Aurora, S3, billing, auth and monitoring. It is the system of record with years of tenant-safety work, and nothing in the pain requires moving it.</p></div>
     </div>
   </div>
-  <div class="foot"><span>Snap for Vaultry</span><span>4 / 12</span></div>
+  <div class="foot"><span>Snap for Vaultry</span><span>4 / 10</span></div>
 </section>
 
 <!-- 5. One photo end to end -->
@@ -214,7 +245,7 @@
       <div class="point"><h3>Saved exactly once</h3><p>The run id is the idempotency key, so a retry returns the same item.</p></div>
     </div>
   </div>
-  <div class="foot"><span>Snap for Vaultry</span><span>5 / 12</span></div>
+  <div class="foot"><span>Snap for Vaultry</span><span>5 / 10</span></div>
 </section>
 
 <!-- 6. Vercel choices (Step 4.3) -->
@@ -232,34 +263,18 @@
       <tr><td>Observability</td><td>One trace per run, logs with the run id, cost and latency metrics, three alerts. Photos are never recorded on spans.</td><td>Vaultry keeps CloudWatch and Sentry, so a cross-boundary incident means two places to look.</td></tr>
     </tbody>
   </table>
-  <div class="foot"><span>Also: served behind Vaultry's CloudFront, and Cache Components for a static shell. Details in docs/SUBMISSION.md</span><span>6 / 12</span></div>
+  <div class="foot"><span>Also: served behind Vaultry's CloudFront, and Cache Components for a static shell. Details in docs/SUBMISSION.md</span><span>6 / 10</span></div>
 </section>
 
-<!-- 7. Trust -->
+<!-- 7. Try it (Step 4.4) -->
 <section class="slide" id="s7">
-  <p class="eyebrow"><b>03</b> · Security across the boundary</p>
-  <h2>Trust without shared secrets</h2>
-  <div class="body">
-    <div class="fig"><img src="../diagrams/04-trust-boundary.svg" alt="Control catalog: controls at Snap, at Vaultry's CloudFront and WAF edge, in the intake API and in CI, with the OIDC token crossing the trust boundary"></div>
-    <div class="side">
-      <div class="point focal"><h3>A token per call</h3><p>Vercel OIDC, audience <span class="mono">vaultry-intake</span>, production deployments only.</p></div>
-      <div class="point"><h3>Snap's own origin secret</h3><p>Never the one that guards Vaultry's API. The vercel.app address redirects to /snap.</p></div>
-      <div class="point"><h3>Vaultry's cookie stays home</h3><p>Only <span class="mono">snap_session</span> is forwarded, and a build test fails if any non-AWS origin could get a Vaultry cookie.</p></div>
-      <div class="point"><h3>One demo tenant, two kill switches</h3><p><span class="mono">disable-snap</span> stops intake in 30 seconds with no deploy.</p></div>
-    </div>
-  </div>
-  <div class="foot"><span>Snap for Vaultry</span><span>7 / 12</span></div>
-</section>
-
-<!-- 8. Try it (Step 4.4) -->
-<section class="slide" id="s8">
   <p class="eyebrow"><b>04</b> · Working demo</p>
   <h2>Try it: two minutes, four samples</h2>
   <div class="try">
     <div class="links">
-      <div class="link focal"><div class="k">Snap</div><div class="v">app.vaultry.app/snap</div><div class="d">Sign in as <span class="mono">reviewer</span>. The password is sent separately.</div></div>
-      <div class="link"><div class="k">Vaultry, to see the item land</div><div class="v">app.vaultry.app</div><div class="d"><span class="mono">vercel-interviewer</span>, a member of a demo tenant with made-up items only. Password and TOTP key sent separately.</div></div>
-      <div class="link"><div class="k">Code, full history</div><div class="v">github.com/Groff-Labs/vaultry-vercel</div><div class="d">The Vaultry side is private; its design is in the write-up and ADR-025.</div></div>
+      <div class="link focal"><div class="k">Snap</div><div class="v"><a href="https://app.vaultry.app/snap">app.vaultry.app/snap</a></div><div class="d">Sign in as <span class="mono">reviewer</span>. The password is sent separately.</div></div>
+      <div class="link"><div class="k">Vaultry, to see the item land</div><div class="v"><a href="https://app.vaultry.app">app.vaultry.app</a></div><div class="d"><span class="mono">vercel-interviewer</span>, a member of a demo tenant with made-up items only. Password and TOTP key sent separately.</div></div>
+      <div class="link"><div class="k">Code, full history</div><div class="v"><a href="https://github.com/Groff-Labs/vaultry-vercel">github.com/Groff-Labs/vaultry-vercel</a></div><div class="d">The Vaultry side is private; its design is in the write-up and ADR-025.</div></div>
     </div>
     <ol class="steps">
       <li>In Vaultry, press <b>Add from photo</b>. Snap opens at /snap on the same domain.</li>
@@ -270,54 +285,45 @@
       <li>Optional: tick <b>Failure demo</b> to lose Vaultry's reply. The retry returns the same item.</li>
     </ol>
   </div>
-  <div class="foot"><span>Snap for Vaultry</span><span>8 / 12</span></div>
+  <div class="foot"><span>Snap for Vaultry</span><span>7 / 10</span></div>
 </section>
 
-<!-- 9. Rollout (Step 4.5) -->
-<section class="slide" id="s9">
-  <p class="eyebrow"><b>05</b> · Rollout plan</p>
-  <h2>Preview, validation, canary, cutover, rollback</h2>
-  <div class="stages">
+<!-- 8. Rollout and measures (Step 4.5 and 4.6) -->
+<section class="slide" id="s8">
+  <p class="eyebrow"><b>05 · 06</b> · Rollout plan and success measures</p>
+  <h2>How it ships, and how we know it's working</h2>
+  <div class="stages tight">
     <div class="stage"><div class="n">1</div><h3>Preview</h3><ul><li>A deployment for <b>every pull request</b></li><li>CI gates: lint, typecheck, build, Semgrep, osv-scanner, gitleaks</li></ul></div>
-    <div class="stage"><div class="n">2</div><h3>Validation</h3><ul><li><b>Evals</b> on labeled photos, per model</li><li>A run on the preview, up to the confirm screen</li></ul></div>
-    <div class="stage focal"><div class="n">3</div><h3>Canary</h3><ul><li>By tenant: <b>demo tenant</b> (today), then beta tenants, then a plan tier</li><li>By deployment: Vercel Rolling Releases</li></ul><span class="tag">Planned</span></div>
+    <div class="stage"><div class="n">2</div><h3>Validation</h3><ul><li><b>Evals</b> on labeled photos, per model</li><li>A run on the preview, up to the confirm screen; a preview can't save to Vaultry</li></ul></div>
+    <div class="stage focal"><div class="n">3</div><h3>Canary</h3><ul><li><b>Rolling Releases, configured:</b> 10% first, manual approval, then 100%</li><li>By tenant: demo tenant today, then beta tenants, then a plan tier</li></ul></div>
     <div class="stage"><div class="n">4</div><h3>Cutover</h3><ul><li>The entitlement on <b>for every tenant</b></li><li>Once accuracy and cost per item hold on real photos</li></ul></div>
     <div class="stage"><div class="n">5</div><h3>Rollback</h3><ul><li><b>Instant Rollback</b> to the last deployment</li><li><span class="mono">disable-snap</span>: 30 s, no deploy</li><li>The intake API's own switch</li></ul></div>
   </div>
-  <p class="gap"><b>The honest gap:</b> a preview can't save to Vaultry, because Vaultry trusts production tokens only. Validating the save path before production needs a Vaultry environment that trusts previews, and per-user identity (a signed grant from Vaultry) comes before any beta tenant.</p>
-  <div class="foot"><span>Snap for Vaultry</span><span>9 / 12</span></div>
-</section>
-
-<!-- 10. Success measures (Step 4.6) -->
-<section class="slide" id="s10">
-  <p class="eyebrow"><b>06</b> · Success measures</p>
-  <h2>What changes, measured</h2>
-  <div class="metrics">
-    <div class="metric focal"><div class="k">Business · time per item</div><div class="v">4 s + a check</div><div class="d">By hand: 30 s to 15 min, with research. With Snap: about 4 s from confirm to saved, plus the person's check. Target under 30 s in all.</div></div>
-    <div class="metric"><div class="k">Technical · accuracy</div><div class="v">72 / 72</div><div class="d">Coin and card fields on 18 labeled photos, Sonnet 5.5 and the Gemini fallback. Comics and books: 34 / 36 on 8 photos, every model.</div></div>
-    <div class="metric"><div class="k">Technical · cost per item</div><div class="v">~1¢</div><div class="d">Measured from the Gateway: $0.008 to $0.011 an item on Sonnet. Target under 2¢.</div></div>
-    <div class="metric"><div class="k">Technical · reliability</div><div class="v">1 item</div><div class="d">A lost Vaultry reply, retried, returned the same item. The provider fallback is configured, not yet exercised by a real outage.</div></div>
+  <p class="sub">How we know it's working</p>
+  <div class="mrow">
+    <div class="m focal"><div class="k">Time per item</div><div class="v">4 s + a check</div><div class="d">By hand: 30 s to 15 min, with research.</div></div>
+    <div class="m"><div class="k">Accuracy</div><div class="v">72 / 72</div><div class="d">Coin and card fields, 18 photos. Comics and books: 34 / 36 on 8.</div></div>
+    <div class="m"><div class="k">Cost per item</div><div class="v">~1¢</div><div class="d">$0.008 to $0.011 on Sonnet, measured from the Gateway.</div></div>
+    <div class="m"><div class="k">Reliability</div><div class="v">1 item</div><div class="d">A lost reply, retried, returned the same item. Fallback not yet tested by a real outage.</div></div>
   </div>
-  <p class="gap"><b>Business outcome:</b> trial activation, measured after launch. No number is claimed today. The evals are museum photos; 30 or more real phone photos come before any of these is trusted in production.</p>
-  <div class="foot"><span>Snap for Vaultry</span><span>10 / 12</span></div>
+  <div class="foot"><span>The first canary has not run yet. Trial activation is measured after launch; no number is claimed.</span><span>8 / 10</span></div>
 </section>
 
-<!-- 11. Before kickoff (Step 4.7) -->
-<section class="slide" id="s11">
+<!-- 9. Into production (Step 4.7) -->
+<section class="slide" id="s9">
   <p class="eyebrow"><b>07</b> · Known limitations and risks</p>
-  <h2>What we would tell you before kickoff</h2>
-  <div class="kick">
+  <h2>What it takes to get this into production</h2>
+  <p class="lede" style="font-size:18px;margin-top:8px">What we would tell you before kickoff: the steps in order, and the risk each one answers.</p>
+  <div class="prod">
     <table>
-      <thead><tr><th style="width:38%">Limitation or risk</th><th>Mitigation</th></tr></thead>
+      <thead><tr><th>Step</th><th>Why: the risk today</th></tr></thead>
       <tbody>
-        <tr><td>One demo tenant, no per-user identity</td><td>A short-lived signed grant from Vaultry names the tenant and user</td></tr>
-        <tr><td>Snap's scripts run on Vaultry's origin</td><td>Move Snap to its own subdomain before a full rollout</td></tr>
-        <tr><td>Model errors on rare or worn items</td><td>A person confirms every field; grades are estimates</td></tr>
-        <tr><td>A model provider goes down</td><td>Gateway falls back to a second provider</td></tr>
-        <tr><td>Vercel's shared egress IPs</td><td>Intake has its own limit, counted in Postgres</td></tr>
-        <tr><td>The call crosses the public internet</td><td>TLS plus OIDC; Secure Compute (Enterprise) if private is required</td></tr>
-        <tr><td>Cost at scale</td><td>Spend is tagged by tenant; quotas per plan</td></tr>
-        <tr><td>Two places to look in an incident</td><td>Run id in every log line; one trace per run</td></tr>
+        <tr><td><span class="i">1</span>Per-user identity: a short-lived grant Vaultry signs</td><td>Snap writes to one demo tenant; it can't act for a real user yet</td></tr>
+        <tr><td><span class="i">2</span>Snap on its own subdomain</td><td>At /snap, Snap's scripts run on Vaultry's origin</td></tr>
+        <tr><td><span class="i">3</span>Per-tenant limits and AI quotas</td><td>Vercel's shared egress defeats per-IP limits, and AI cost grows with use</td></tr>
+        <tr><td><span class="i">4</span>Terms, privacy, subprocessors, AI disclosure, photo retention</td><td>Photos and model calls leave AWS, and collectors should know AI proposed the fields</td></tr>
+        <tr><td><span class="i">5</span>On-call and a cross-platform runbook</td><td>Snap's signals live on Vercel, Vaultry's in CloudWatch and Sentry</td></tr>
+        <tr><td><span class="i">6</span>Canary cohorts: demo tenant, beta tenants, a plan tier</td><td>Models miss on rare or worn items; a person still confirms every field</td></tr>
       </tbody>
     </table>
     <div class="ask">
@@ -326,16 +332,16 @@
         <li>Terms and privacy updates, with Vercel and the AI providers as subprocessors</li>
         <li>An AI disclosure on items, and a photo retention rule</li>
         <li>A data residency answer for photos and model calls</li>
-        <li>An AI budget per plan</li>
-        <li>Who is on call across Vercel and AWS</li>
+        <li>Whether the call into Vaultry must be private (Secure Compute, Enterprise)</li>
+        <li>An AI budget per plan, and an on-call owner across Vercel and AWS</li>
       </ul>
     </div>
   </div>
-  <div class="foot"><span>Snap for Vaultry</span><span>11 / 12</span></div>
+  <div class="foot"><span>Snap for Vaultry</span><span>9 / 10</span></div>
 </section>
 
-<!-- 12. Tooling and validation (Step 4.8) -->
-<section class="slide" id="s12">
+<!-- 10. Tooling and validation (Step 4.8) -->
+<section class="slide" id="s10">
   <p class="eyebrow"><b>08</b> · Development tooling</p>
   <h2>How it was built, and how the AI was checked</h2>
   <div class="built">
@@ -358,7 +364,23 @@
       <div class="v-row"><span>Manual review</span>Typed schemas, and a person confirms every save</div>
     </div>
   </div>
-  <div class="foot"><span>Candid product feedback: docs/PRODUCT-FEEDBACK.md</span><span>12 / 12</span></div>
+  <div class="foot"><span>Candid product feedback: docs/PRODUCT-FEEDBACK.md</span><span>10 / 10</span></div>
+</section>
+
+<!-- Backup: trust, for the deep dive -->
+<section class="slide" id="b1">
+  <p class="eyebrow"><b>Backup</b> · 03 · security across the boundary</p>
+  <h2>Backup: where each control sits</h2>
+  <div class="body">
+    <div class="fig"><img src="../diagrams/04-trust-boundary.svg" alt="Control catalog: controls at Snap, at Vaultry's CloudFront and WAF edge, in the intake API and in CI, with the OIDC token crossing the trust boundary"></div>
+    <div class="side">
+      <div class="point focal"><h3>A token per call</h3><p>Vercel OIDC, audience <span class="mono">vaultry-intake</span>, production deployments only.</p></div>
+      <div class="point"><h3>Snap's own origin secret</h3><p>Never the one that guards Vaultry's API. The vercel.app address redirects to /snap.</p></div>
+      <div class="point"><h3>Vaultry's cookie stays home</h3><p>Only <span class="mono">snap_session</span> is forwarded, and a build test fails if any non-AWS origin could get a Vaultry cookie.</p></div>
+      <div class="point"><h3>One demo tenant, two kill switches</h3><p><span class="mono">disable-snap</span> stops intake in 30 seconds with no deploy.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>Snap for Vaultry</span><span>Backup</span></div>
 </section>
 
 </main>
