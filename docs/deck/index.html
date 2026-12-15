@@ -197,7 +197,7 @@
   <p class="lede">Vaultry is a live multi-tenant SaaS for collectors, run by a one-person team, entirely on AWS. A rare coin means typing dozens of fields and searching catalogs for the details.</p>
   <div class="cols2">
     <div class="card"><div class="n">1 · ONBOARDING</div><h3>Manual entry is where trials stall</h3><p>Trials convert when they reach activation. Typing every field is the slowest part of getting there. Activation numbers are kept private.</p></div>
-    <div class="card"><div class="n">2 · RELEASES</div><h3>Vaultry's app ships as one unit, only to production</h3><p>The UI and API are one container: every UI change is an image build and a rolling deploy. No pull request gets a preview, rollback means redeploying an image, and production is the only place to try a change.</p><div class="ship"><b>Snap ships the other way:</b> a preview for every pull request, and canary releases with Rolling Releases.</div></div>
+    <div class="card"><div class="n">2 · RELEASES</div><h3>Releases built for a team of one</h3><p>The UI and API ship together in one container on ECS Fargate, with rolling deploys, so a fix is live in minutes. Dev is hibernated on purpose while the business bootstraps. The trade-off: nobody sees a UI change before it ships.</p><div class="ship"><b>Snap closes that gap without adding cost:</b> a preview for every pull request, and canary releases with Rolling Releases.</div></div>
   </div>
   <div class="foot"><span>Snap for Vaultry</span><span>2 / 10</span></div>
 </section>

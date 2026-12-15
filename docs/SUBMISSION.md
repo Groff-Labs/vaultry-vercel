@@ -13,7 +13,7 @@ Two problems, in order of business cost:
 1. **Adding items by hand is the slowest part of onboarding.** A coin has dozens of numismatic fields and a trading card has its own set. Trials convert when they reach activation, and typing every field is where they stall.
    - Time to add one item by hand: 30 seconds for a common coin to 15 minutes for a rare one, most of it spent searching for the catalog details.
    - Trial activation and conversion rates: kept private.
-2. **Vaultry's app ships as one unit, and only to production.** The frontend and the API are one container, so every UI change is a container build and a rolling deploy. No pull request gets a preview, rollback means redeploying an older image, and the only place to try a change is production. Snap is the first slice that ships the other way: a preview deployment for every pull request, and canary releases through Vercel Rolling Releases.
+2. **Releases are built for a team of one, with one gap.** The frontend and the API ship together in one container on ECS Fargate, with rolling deploys, so a fix reaches customers in minutes. The Dev environment is hibernated on purpose while the business bootstraps. The trade-off is that nobody sees a UI change before it ships, and rolling back means deploying an earlier image. Snap closes that gap without adding standing cost: a preview deployment for every pull request, and canary releases through Vercel Rolling Releases.
 
 The business consequence: slow onboarding costs trial conversions, and coupled releases with no staging make every change slower and riskier for a team of one.
 
@@ -126,7 +126,7 @@ This also answers "nowhere to try a change" for the frontend: every UI pull requ
 | Technical | AI cost per item | | Measured $0.0079 to $0.0089 (classify about $0.0004, extract $0.0075 to $0.0084); target under $0.02 |
 | Technical | Latency | | Classify 1.3 to 2.5 s; extract 2 to 4 s |
 | Technical | Failure handling | | A lost Vaultry reply retried and returned the same item (tested on a preview). Provider fallback to Gemini 3.7 Flash is configured; not yet exercised by a real outage |
-| Phase 2 | Release path | Image rebuild and redeploy; no previews | Preview per UI PR; rollback in under a minute |
+| Phase 2 | Release path | Rolling ECS deploy of the whole image; no UI preview | Preview per UI PR; rollback in under a minute |
 
 **The eval** ([evals/README.md](../evals/README.md)): 18 public-domain photos (11 US coins, 7 T206 cards), labeled by looking at each photo. A photo showing only a coin's reverse has no readable date, so the correct answer is an empty year: a model scores by not guessing. Grade is not scored.
 
