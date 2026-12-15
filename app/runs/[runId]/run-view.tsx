@@ -469,6 +469,9 @@ function DoneBanner({ done }: { done: DoneEvent }) {
           <Link href="/" className="rounded-lg border border-border bg-bg-primary px-4 py-2 text-sm font-medium text-text-primary transition-colors hover:bg-bg-secondary">
             Add another
           </Link>
+          <Link href="/runs" className="self-center text-sm font-medium text-link underline underline-offset-4">
+            See all runs
+          </Link>
         </div>
       </div>
     );
@@ -482,9 +485,14 @@ function DoneBanner({ done }: { done: DoneEvent }) {
       {failed ? <p className="font-semibold text-red-700 dark:text-red-300">Something went wrong</p> : null}
       <p className={failed ? 'text-sm text-red-700 dark:text-red-300' : 'text-text-primary'}>{doneSentence(done)}</p>
       {failed && done.detail ? <p className="break-words font-mono text-xs text-red-700 dark:text-red-300">{done.detail}</p> : null}
-      <Link href="/" className="inline-block text-sm font-medium text-link underline underline-offset-4">
-        Try another photo
-      </Link>
+      <div className="flex flex-wrap gap-4">
+        <Link href="/" className="inline-block text-sm font-medium text-link underline underline-offset-4">
+          Try another photo
+        </Link>
+        <Link href="/runs" className="inline-block text-sm font-medium text-link underline underline-offset-4">
+          See all runs
+        </Link>
+      </div>
     </div>
   );
 }

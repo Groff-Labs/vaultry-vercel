@@ -21,6 +21,7 @@ The demo writes only to a dedicated Vaultry demo tenant with made-up items of ea
 - The run pauses until a person checks the fields; fields the model inferred rather than read are flagged. Nothing is written before the person saves.
 - Snap then creates the item in Vaultry with the run id as the idempotency key, so a retry never makes a second item, and attaches the photo.
 - The run page streams each step live and shows each model call's latency and measured cost.
+- `/snap/runs` lists recent runs from everyone using the demo login: the item, how it ended, and a link to it in Vaultry.
 
 ## Where things live
 
