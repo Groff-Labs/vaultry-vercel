@@ -1,37 +1,58 @@
 # Snap for Vaultry
 
-Snap adds an item to a Vaultry collection from a photo. Take a picture of a coin or a trading card, review the fields it proposes, confirm, and the item lands in Vaultry.
+Snap adds an item to a Vaultry collection from a photo. Take a picture of a coin or a trading card, check and edit the fields it proposes, and save: the item lands in Vaultry with your photo. [Vaultry](https://vaultry.app) is a live multi-tenant SaaS for collectors that runs on AWS; adding items by hand is the slowest part of its onboarding. Snap is the first slice of Vaultry on Vercel: it runs beside the AWS stack and crosses into it through one narrow, OIDC-authenticated API.
 
-This repo is the first slice of Vaultry on Vercel. It runs beside Vaultry's existing AWS stack and talks to it through one narrow API.
+The full write-up for Vaultry's engineering lead is in [docs/SUBMISSION.md](docs/SUBMISSION.md).
 
-## The customer
+## Try it
 
-[Vaultry](https://vaultry.app) is a live multi-tenant SaaS for collectors, with paying customers and a one-person engineering team. Today it runs entirely on AWS:
+- **App:** DEMO_URL
+- **Snap login:** username `reviewer`; the password is sent separately.
+- **Vaultry login,** to see the item land: `vercel-interviewer`, with a password and a TOTP key sent separately.
 
-- One container on ECS Fargate serves both the API and the React single-page app, behind CloudFront and a WAF.
-- Aurora Serverless (Postgres) is the system of record, with row-level security per tenant. Photos live in S3.
-- The marketing site is a static Next.js export, pushed to S3 by GitHub Actions.
+The demo writes only to a dedicated Vaultry demo tenant with made-up coins and cards.
 
-## The pain
+## How it works
 
-1. **Adding items by hand is the slowest part of onboarding.** A coin has dozens of numismatic fields, and a trading card has its own set. Trials convert when they reach activation, and typing every field is where they stall.
-2. **The frontend and the API ship as one unit.** Every UI change is a container build and a rolling deploy. Rollback means redeploying an older image, and no pull request gets a preview.
-3. **There is nowhere to try a change except production.** A full AWS staging environment costs too much for a pre-scale SaaS, so it is turned off.
+- The browser resizes the photo to 1600 px and uploads it straight to private Vercel Blob with a short-lived token.
+- A durable Workflow run classifies the photo (Haiku 5.5), then extracts typed fields (Sonnet 5.5, with Gemini 3.7 Flash as a different-provider fallback), all through AI Gateway with zero data retention.
+- For Magic and Pokemon cards, the run asks Vaultry's own Scryfall or Pokemon TCG lookup for matching cards.
+- The run pauses until a person checks the fields; fields the model inferred rather than read are flagged. Nothing is written before the person saves.
+- Snap then creates the item in Vaultry with the run id as the idempotency key, so a retry never makes a second item, and attaches the photo.
+- The run page streams each step live and shows each model call's latency and measured cost.
 
-## Where Vercel fits
+## Where things live
 
-| Role | What | Phase |
-|---|---|---|
-| Augment | Snap: a photo goes through AI Gateway and the AI SDK, which propose structured fields. A durable Workflow enriches them, waits for a person to confirm, then creates the item. | 1, this repo |
-| Connect | Vaultry's API, database, storage, billing and auth stay on AWS. Snap calls one intake API that verifies Vercel's OIDC token. No shared secret is stored anywhere. | 1, this repo |
-| Replace | Move the single-page app and the marketing site to Vercel for per-PR previews, Rolling Releases and instant rollback. The API stays in its container. | 2, design only |
+| Path | What |
+|---|---|
+| `workflows/intake.ts` | The durable run: every side effect is a step |
+| `lib/ai/` | Model choices, Gateway routing options, classify and extract |
+| `lib/schemas/` | What the model proposes for a coin or a card, and what a person confirms |
+| `lib/vaultry.ts` | The only code that calls Vaultry: a Vercel OIDC token, no shared secret |
+| `app/` | Pages and API routes: sign-in, upload, start a run, stream it, confirm |
+| `evals/` | Labeled sample photos and the accuracy and cost evaluation ([evals/README.md](evals/README.md)) |
 
-## Ground rules
+**The Vaultry side** lives in Vaultry's private repository: an intake API (`/api/v1/intake`) that verifies the Vercel OIDC token's issuer, audience, team, project and environment, reaches only a dedicated demo tenant under that tenant's own row-level security, keeps an idempotency key per create, and has two kill switches. Its design is recorded in Vaultry's ADR-025.
 
-- **The model never writes to Vaultry.** It proposes field values; a person confirms them; code writes.
-- **One demo tenant, made-up data.** Snap can reach only a dedicated Vaultry demo tenant, holding invented coins and trading cards. The intake API is behind a kill switch and stays off outside the review window.
-- **Written fresh.** No code is copied from Vaultry's private repositories.
+## Run it locally
 
-## Status
+```bash
+pnpm install
+vercel link          # the vaultry-snap project
+vercel env pull      # writes .env.local, including a development OIDC token
+pnpm dev
+```
 
-Work in progress. The demo URL, test login, architecture and write-up will be linked here from `docs/`.
+A local run classifies and extracts, but can't save to Vaultry: Vaultry trusts only tokens from this project's production and preview deployments. Test the full path on a preview deployment.
+
+To try extraction on the sample photos without the app (paid, about a cent per photo):
+
+```bash
+pnpm tsx --env-file=.env.local scripts/try-extract.mts evals/photos/*.jpg
+```
+
+## More
+
+- [docs/SUBMISSION.md](docs/SUBMISSION.md): problem, architecture, Vercel choices, rollout plan, measures, risks.
+- [docs/PRODUCT-FEEDBACK.md](docs/PRODUCT-FEEDBACK.md): candid notes on Vercel from this build and an earlier one.
+- [evals/README.md](evals/README.md): how field accuracy and cost per item are measured.

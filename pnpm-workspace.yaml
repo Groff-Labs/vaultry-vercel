@@ -1,3 +1,14 @@
+# Dependencies whose install scripts pnpm should not run. Each works
+# without its script, and running fewer third-party scripts at install is
+# the safer default:
+# - sharp, unrs-resolver: from create-next-app's defaults.
+# - @swc/core: the Workflow compiler; its native binary arrives as a
+#   platform package, and Vercel builds compile workflows without the script.
+# - esbuild: used by tsx for scripts; ships its binary the same way.
+# - cbor-extract: an optional native speed-up; falls back to JavaScript.
 ignoredBuiltDependencies:
   - sharp
   - unrs-resolver
+  - '@swc/core'
+  - esbuild
+  - cbor-extract
