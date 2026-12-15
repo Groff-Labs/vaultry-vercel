@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vaultry on AWS today</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* Tokens: graphite profile, light skin */
+    :root {
+      --color-paper:       #f3f1ec;
+      --color-paper-2:     #e8e4db;
+      --color-ink:         #1c1b19;
+      --color-muted:       #4f4b44;
+      --color-soft:        #6b665c;
+      --color-rule:        rgba(28,27,25,0.12);
+      --color-accent:      #a2572c;
+      --color-accent-tint: rgba(162,87,44,0.08);
+      --color-link:        #8a4a24;
+      --font-sans:   'Geist', system-ui, sans-serif;
+      --font-serif:  'Instrument Serif', 'Noto Serif', serif;
+      --font-mono:   'Geist Mono', ui-monospace, Menlo, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      min-height: 100vh;
+      padding: 3rem 2rem;
+      color: var(--color-ink);
+    }
+
+    .container { max-width: 1320px; margin: 0 auto; }
+
+    /* Header */
+    .header { margin-bottom: 2rem; }
+
+    .header-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.75rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.75rem, 3vw + 1rem, 2.5rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      color: var(--color-ink);
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      line-height: 1.55;
+      color: var(--color-muted);
+      max-width: 68ch;
+    }
+
+    /* Diagram container: clean, borderless, scrolls locally on narrow screens */
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    svg { width: 100%; min-width: 1280px; display: block; }  /* == viewBox width */
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+
+    /* Caption cards: varied widths, hairline borders, no shadows */
+    .cards {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr 0.9fr;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+    @media (max-width: 900px) {
+      .cards { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 6px;
+      border: 1px solid var(--color-rule);
+      padding: 1.25rem;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.875rem;
+      padding-bottom: 0.875rem;
+      border-bottom: 1px solid rgba(28,27,25,0.08);
+    }
+
+    .card-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .card-dot.ink   { background: var(--color-ink); }
+    .card-dot.muted { background: var(--color-muted); }
+    .card-dot.coral { background: var(--color-accent); }
+
+    .card h3 {
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--color-ink);
+      letter-spacing: -0.005em;
+    }
+
+    .card ul {
+      list-style: none;
+      color: var(--color-muted);
+      font-size: 0.8125rem;
+      line-height: 1.55;
+    }
+
+    .card li {
+      margin-bottom: 0.4rem;
+      padding-left: 0.875rem;
+      position: relative;
+    }
+
+    .card li::before {
+      content: '\00B7';
+      position: absolute;
+      left: 0.15rem;
+      color: rgba(28,27,25,0.45);
+      font-weight: 600;
+    }
+
+    .card code {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--color-ink);
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid rgba(28,27,25,0.10);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      color: var(--color-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <div class="header">
+      <p class="header-eyebrow">Architecture · 01 · Current state</p>
+      <h1>Vaultry on AWS today</h1>
+      <p class="subtitle">A live multi-tenant SaaS for collectors: one Bun container behind CloudFront, AWS WAF and a locked-down load balancer, and one Aurora cluster that keeps tenants apart with row-level security, all inside a multi-account AWS landing zone.</p>
+    </div>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="01-vaultry-on-aws-title 01-vaultry-on-aws-desc">
+        <title id="01-vaultry-on-aws-title">Vaultry on AWS today</title>
+        <desc id="01-vaultry-on-aws-desc">Vaultry's production AWS account inside a Landing Zone Accelerator organization: collectors reach one Bun container on ECS Fargate through CloudFront, AWS WAF and an origin-locked load balancer, and the container keeps tenant data in Aurora PostgreSQL with row-level security, files in S3, and calls Stripe, Google OAuth and Sentry through NAT egress.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#4f4b44"/>
+          </marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#a2572c"/>
+          </marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#8a4a24"/>
+          </marker>
+        </defs>
+
+        <!-- Background -->
+        <rect width="100%" height="100%" fill="#f3f1ec"/>
+
+        <!-- ============================== ZONES ============================== -->
+
+        <!-- Organization (Landing Zone Accelerator) -->
+        <rect x="176" y="40" width="912" height="600" rx="8" fill="rgba(28,27,25,0.02)" stroke="rgba(28,27,25,0.10)" stroke-width="0.8"/>
+        <rect x="188" y="44" width="280" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="196" y="53" fill="#6b665c" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, Menlo, monospace" letter-spacing="0.14em">AWS ORGANIZATION · LANDING ZONE ACCELERATOR</text>
+
+        <!-- Vaultry Prod account -->
+        <rect x="196" y="68" width="872" height="460" rx="8" fill="rgba(28,27,25,0.02)" stroke="rgba(28,27,25,0.14)" stroke-width="0.8"/>
+        <rect x="208" y="72" width="256" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="216" y="81" fill="#6b665c" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, Menlo, monospace" letter-spacing="0.14em">VAULTRY PROD ACCOUNT (LIVE) · US-EAST-1</text>
+
+        <!-- Shared VPC (traffic boundary) -->
+        <rect x="448" y="96" width="596" height="292" rx="8" fill="rgba(28,27,25,0.02)" stroke="rgba(28,27,25,0.24)" stroke-width="1" stroke-dasharray="6,4"/>
+        <rect x="460" y="100" width="364" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="468" y="109" fill="#6b665c" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, Menlo, monospace" letter-spacing="0.14em">VPC · OWNED BY THE NETWORK ACCOUNT, SUBNETS SHARED BY RAM</text>
+
+        <!-- Other accounts in the organization (text columns, not nodes) -->
+        <line x1="372" y1="556" x2="372" y2="620" stroke="rgba(28,27,25,0.10)" stroke-width="0.8"/>
+        <line x1="548" y1="556" x2="548" y2="620" stroke="rgba(28,27,25,0.10)" stroke-width="0.8"/>
+        <line x1="724" y1="556" x2="724" y2="620" stroke="rgba(28,27,25,0.10)" stroke-width="0.8"/>
+        <line x1="900" y1="556" x2="900" y2="620" stroke="rgba(28,27,25,0.10)" stroke-width="0.8"/>
+
+        <text x="208" y="568" fill="#6b665c" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, Menlo, monospace" letter-spacing="0.14em">MANAGEMENT</text>
+        <text x="208" y="586" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Org root</text>
+        <text x="208" y="602" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace">SCP + RCP guardrails</text>
+
+        <text x="384" y="568" fill="#6b665c" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, Menlo, monospace" letter-spacing="0.14em">SECURITY</text>
+        <text x="384" y="586" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Log Archive, Audit</text>
+        <text x="384" y="602" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace">central logs, sec tools</text>
+
+        <text x="560" y="568" fill="#6b665c" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, Menlo, monospace" letter-spacing="0.14em">NETWORK</text>
+        <text x="560" y="586" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">VPCs + NAT egress</text>
+        <text x="560" y="602" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace">subnets shared by RAM</text>
+
+        <text x="736" y="568" fill="#6b665c" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, Menlo, monospace" letter-spacing="0.14em">SHARED SERVICES</text>
+        <text x="736" y="586" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">ECR registry</text>
+        <text x="736" y="602" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace">app container images</text>
+
+        <text x="912" y="568" fill="#6b665c" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, Menlo, monospace" letter-spacing="0.14em">VAULTRY DEV</text>
+        <text x="912" y="586" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Hibernated</text>
+        <text x="912" y="602" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace">ECS, CDN, NAT torn down</text>
+        <text x="912" y="615" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace">database kept</text>
+
+        <!-- ============================== ARROWS (before nodes) ============================== -->
+
+        <!-- Collectors -> app edge -->
+        <line x1="152" y1="168" x2="218" y2="168" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- Collectors -> marketing site -->
+        <path d="M 96,200 V 456 Q 96,464 104,464 H 218" fill="none" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- CloudFront -> ALB -->
+        <line x1="420" y1="168" x2="470" y2="168" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- ALB -> ECS -->
+        <line x1="632" y1="168" x2="678" y2="168" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- ECS -> Aurora (focal path) -->
+        <line x1="780" y1="208" x2="780" y2="294" stroke="#a2572c" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+        <rect x="788" y="246" width="76" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="826" y="255" fill="#a2572c" font-size="8" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">TENANT-SCOPED</text>
+
+        <!-- ECS -> S3 -->
+        <path d="M 880,184 H 964 Q 972,184 972,192 V 426" fill="none" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- ECS -> account services -->
+        <path d="M 680,192 H 664 Q 656,192 656,200 V 452 Q 656,460 648,460 H 634" fill="none" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- ECS -> external APIs (out through NAT) -->
+        <line x1="880" y1="152" x2="1110" y2="152" stroke="#8a4a24" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <rect x="976" y="132" width="48" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="1000" y="141" fill="#8a4a24" font-size="8" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">VIA NAT</text>
+
+        <!-- ============================== NODES ============================== -->
+
+        <!-- Collectors (outside AWS) -->
+        <rect x="40" y="136" width="112" height="64" rx="6" fill="#f3f1ec"/>
+        <rect x="40" y="136" width="112" height="64" rx="6" fill="rgba(79,75,68,0.10)" stroke="#6b665c" stroke-width="1"/>
+        <rect x="48" y="142" width="28" height="12" rx="2" fill="transparent" stroke="rgba(107,102,92,0.40)" stroke-width="0.8"/>
+        <text x="62" y="151" fill="#6b665c" font-size="7" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">USER</text>
+        <text x="96" y="176" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Collectors</text>
+        <text x="96" y="191" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">web browser</text>
+
+        <!-- CloudFront + WAF (app) -->
+        <rect x="220" y="124" width="200" height="88" rx="6" fill="#f3f1ec"/>
+        <rect x="220" y="124" width="200" height="88" rx="6" fill="rgba(28,27,25,0.03)" stroke="rgba(28,27,25,0.30)" stroke-width="1"/>
+        <rect x="228" y="130" width="28" height="12" rx="2" fill="transparent" stroke="rgba(28,27,25,0.22)" stroke-width="0.8"/>
+        <text x="242" y="139" fill="#6b665c" font-size="7" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">EDGE</text>
+        <text x="320" y="162" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">CloudFront + WAF</text>
+        <text x="320" y="178" fill="#8a4a24" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">app.vaultry.app</text>
+        <text x="320" y="191" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">host-guard function</text>
+        <text x="320" y="204" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">managed rules, rate limit</text>
+
+        <!-- Application Load Balancer -->
+        <rect x="472" y="128" width="160" height="80" rx="6" fill="#f3f1ec"/>
+        <rect x="472" y="128" width="160" height="80" rx="6" fill="rgba(28,27,25,0.03)" stroke="rgba(28,27,25,0.30)" stroke-width="1"/>
+        <rect x="480" y="134" width="24" height="12" rx="2" fill="transparent" stroke="rgba(28,27,25,0.22)" stroke-width="0.8"/>
+        <text x="492" y="143" fill="#6b665c" font-size="7" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">ALB</text>
+        <text x="552" y="166" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Load balancer</text>
+        <text x="552" y="182" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">CloudFront ranges only</text>
+        <text x="552" y="195" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">+ origin-verify header</text>
+
+        <!-- ECS Fargate: Bun container -->
+        <rect x="680" y="128" width="200" height="80" rx="6" fill="#f3f1ec"/>
+        <rect x="680" y="128" width="200" height="80" rx="6" fill="#ffffff" stroke="#1c1b19" stroke-width="1"/>
+        <rect x="688" y="134" width="44" height="12" rx="2" fill="transparent" stroke="rgba(28,27,25,0.40)" stroke-width="0.8"/>
+        <text x="710" y="143" fill="#1c1b19" font-size="7" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">FARGATE</text>
+        <text x="780" y="166" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Bun container</text>
+        <text x="780" y="182" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">Hono API + React SPA</text>
+        <text x="780" y="195" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">ECS Fargate, 2 to 10 tasks</text>
+
+        <!-- Aurora Serverless v2 (focal) -->
+        <rect x="680" y="296" width="200" height="80" rx="6" fill="#f3f1ec"/>
+        <rect x="680" y="296" width="200" height="80" rx="6" fill="rgba(162,87,44,0.08)" stroke="#a2572c" stroke-width="1"/>
+        <rect x="688" y="302" width="24" height="12" rx="2" fill="transparent" stroke="rgba(162,87,44,0.50)" stroke-width="0.8"/>
+        <text x="700" y="311" fill="#a2572c" font-size="7" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">DB</text>
+        <text x="780" y="334" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Aurora Serverless v2</text>
+        <text x="780" y="350" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">PostgreSQL 17, one writer</text>
+        <text x="780" y="363" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">row-level security per tenant</text>
+
+        <!-- S3 buckets -->
+        <rect x="912" y="428" width="120" height="64" rx="6" fill="#f3f1ec"/>
+        <rect x="912" y="428" width="120" height="64" rx="6" fill="rgba(28,27,25,0.05)" stroke="#4f4b44" stroke-width="1"/>
+        <rect x="920" y="434" width="24" height="12" rx="2" fill="transparent" stroke="rgba(79,75,68,0.50)" stroke-width="0.8"/>
+        <text x="932" y="443" fill="#4f4b44" font-size="7" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">S3</text>
+        <text x="972" y="466" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">S3 buckets</text>
+        <text x="972" y="481" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">photos, backups</text>
+
+        <!-- Account services -->
+        <rect x="472" y="420" width="160" height="80" rx="6" fill="#f3f1ec"/>
+        <rect x="472" y="420" width="160" height="80" rx="6" fill="rgba(28,27,25,0.03)" stroke="rgba(28,27,25,0.30)" stroke-width="1"/>
+        <rect x="480" y="426" width="24" height="12" rx="2" fill="transparent" stroke="rgba(28,27,25,0.22)" stroke-width="0.8"/>
+        <text x="492" y="435" fill="#6b665c" font-size="7" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">OPS</text>
+        <text x="552" y="458" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Account services</text>
+        <text x="552" y="474" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">Secrets Manager, SES</text>
+        <text x="552" y="487" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">CloudWatch alarms</text>
+
+        <!-- Marketing site -->
+        <rect x="220" y="420" width="200" height="88" rx="6" fill="#f3f1ec"/>
+        <rect x="220" y="420" width="200" height="88" rx="6" fill="rgba(28,27,25,0.03)" stroke="rgba(28,27,25,0.30)" stroke-width="1"/>
+        <rect x="228" y="426" width="28" height="12" rx="2" fill="transparent" stroke="rgba(28,27,25,0.22)" stroke-width="0.8"/>
+        <text x="242" y="435" fill="#6b665c" font-size="7" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">SITE</text>
+        <text x="320" y="458" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Marketing site</text>
+        <text x="320" y="474" fill="#8a4a24" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">vaultry.app</text>
+        <text x="320" y="487" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">Next.js static export</text>
+        <text x="320" y="500" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">S3 + CloudFront + WAF</text>
+
+        <!-- External APIs (outside AWS) -->
+        <rect x="1112" y="108" width="128" height="88" rx="6" fill="#f3f1ec"/>
+        <rect x="1112" y="108" width="128" height="88" rx="6" fill="rgba(79,75,68,0.10)" stroke="#6b665c" stroke-width="1"/>
+        <rect x="1120" y="114" width="28" height="12" rx="2" fill="transparent" stroke="rgba(107,102,92,0.40)" stroke-width="0.8"/>
+        <text x="1134" y="123" fill="#6b665c" font-size="7" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">SAAS</text>
+        <text x="1176" y="146" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">External APIs</text>
+        <text x="1176" y="162" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">Stripe billing</text>
+        <text x="1176" y="175" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">Google OAuth</text>
+        <text x="1176" y="188" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, Menlo, monospace" text-anchor="middle">Sentry errors</text>
+
+        <!-- ============================== LEGEND ============================== -->
+        <line x1="40" y1="652" x2="1240" y2="652" stroke="rgba(28,27,25,0.10)" stroke-width="0.8"/>
+        <text x="40" y="684" fill="#4f4b44" font-size="8" font-family="'Geist Mono', ui-monospace, Menlo, monospace" letter-spacing="0.14em">LEGEND</text>
+
+        <rect x="120" y="676" width="14" height="10" rx="2" fill="rgba(162,87,44,0.08)" stroke="#a2572c" stroke-width="1"/>
+        <text x="140" y="684" fill="#4f4b44" font-size="9" font-family="'Geist', system-ui, sans-serif">Focal: tenant data</text>
+
+        <rect x="260" y="676" width="14" height="10" rx="2" fill="#ffffff" stroke="#1c1b19" stroke-width="1"/>
+        <text x="280" y="684" fill="#4f4b44" font-size="9" font-family="'Geist', system-ui, sans-serif">App runtime</text>
+
+        <rect x="400" y="676" width="14" height="10" rx="2" fill="rgba(28,27,25,0.03)" stroke="rgba(28,27,25,0.30)" stroke-width="1"/>
+        <text x="420" y="684" fill="#4f4b44" font-size="9" font-family="'Geist', system-ui, sans-serif">AWS managed service</text>
+
+        <rect x="540" y="676" width="14" height="10" rx="2" fill="rgba(28,27,25,0.05)" stroke="#4f4b44" stroke-width="1"/>
+        <text x="560" y="684" fill="#4f4b44" font-size="9" font-family="'Geist', system-ui, sans-serif">Object storage</text>
+
+        <rect x="680" y="676" width="14" height="10" rx="2" fill="rgba(79,75,68,0.10)" stroke="#6b665c" stroke-width="1"/>
+        <text x="700" y="684" fill="#4f4b44" font-size="9" font-family="'Geist', system-ui, sans-serif">Outside AWS</text>
+
+        <line x1="820" y1="681" x2="834" y2="681" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <text x="840" y="684" fill="#4f4b44" font-size="9" font-family="'Geist', system-ui, sans-serif">Request or call</text>
+
+        <line x1="960" y1="681" x2="974" y2="681" stroke="#8a4a24" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <text x="980" y="684" fill="#4f4b44" font-size="9" font-family="'Geist', system-ui, sans-serif">Call out of AWS</text>
+
+        <line x1="1100" y1="681" x2="1114" y2="681" stroke="#a2572c" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+        <text x="1120" y="684" fill="#4f4b44" font-size="9" font-family="'Geist', system-ui, sans-serif">Tenant-scoped SQL</text>
+      </svg>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-dot ink"></span>
+          <h3>Request path</h3>
+        </div>
+        <ul>
+          <li>Cloudflare is the DNS provider in DNS-only mode, so browsers connect straight to CloudFront.</li>
+          <li>A CloudFront Function rejects any Host header other than app.vaultry.app.</li>
+          <li>AWS WAF runs the managed Common, Known Bad Inputs and SQLi rule sets, plus a per-IP rate limit.</li>
+          <li>The load balancer admits only CloudFront's origin-facing ranges on 443 and returns 403 to any request without the origin-verify header.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-dot coral"></span>
+          <h3>Tenant isolation</h3>
+        </div>
+        <ul>
+          <li>One container image serves the Hono API and the React SPA from the same origin.</li>
+          <li>Every query filters on <code>tenant_id</code> in code, and Postgres row-level security enforces it again.</li>
+          <li>The API connects as a least-privilege role and refuses to boot if that role could bypass RLS.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-dot muted"></span>
+          <h3>Landing zone</h3>
+        </div>
+        <ul>
+          <li>Accounts are managed by Landing Zone Accelerator.</li>
+          <li>The Network account owns each VPC and its NAT egress, and shares subnets into the workload account with AWS RAM.</li>
+          <li>Shared Services hosts ECR. Dev is hibernated to save cost; the marketing site ships from GitHub Actions.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>Vaultry · Architecture overview</span>
+      <span>Drawn from the vaultry-infra CDK app, December 2026</span>
+    </div>
+
+  </div>
+</body>
+</html>

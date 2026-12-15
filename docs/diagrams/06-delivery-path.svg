@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1280" height="720" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="delivery-path-title delivery-path-desc" id="d-06-delivery-path-root">
+        <title id="delivery-path-title">How a change reaches production</title>
+        <desc id="delivery-path-desc">Release path for three repos: Snap on Vercel gets a preview deployment per pull request and instant rollback, the Vaultry app ships through CI, an image build and a rolling ECS deploy with no UI preview and rebuild-based rollback, and the infra repo deploys with CDK after checks.</desc>
+        <defs>
+      <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
+      #d-06-delivery-path-root { --color-paper:   #f3f1ec;
+      --color-ink:     #1c1b19;
+      --color-muted:   #4f4b44;
+      --color-accent:  #a2572c;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace; }
+      #d-06-delivery-path-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #d-06-delivery-path-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#d-06-delivery-path-root .diagram-container { overflow-x: visible; }
+}</style>
+          <marker id="d-06-delivery-path-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f4b44"/></marker>
+          <marker id="d-06-delivery-path-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#a2572c"/></marker>
+          <marker id="d-06-delivery-path-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#8a4a24"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f3f1ec"/>
+
+        <!-- Rule shared by all three repos -->
+        <text x="40" y="56" fill="#4f4b44" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">ALL THREE REPOS</text>
+        <text x="160" y="56" fill="#1c1b19" font-size="11" font-family="'Geist', system-ui, sans-serif">Every change is a pull request; nothing is pushed to main directly. gitleaks runs before every push: a pre-push hook in Snap, CI in the app and infra.</text>
+
+        <!-- Column headers -->
+        <text x="340" y="96" fill="#4f4b44" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.18em">PULL REQUEST</text>
+        <text x="600" y="96" fill="#4f4b44" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.18em">AFTER MERGE TO MAIN</text>
+        <text x="840" y="96" fill="#4f4b44" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.18em">LIVE</text>
+        <text x="984" y="96" fill="#4f4b44" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">ROLLBACK</text>
+
+        <!-- Lane dividers -->
+        <line x1="40" y1="112" x2="1240" y2="112" stroke="#1c1b19" stroke-width="1" stroke-opacity="0.22"/>
+        <line x1="40" y1="272" x2="1240" y2="272" stroke="#1c1b19" stroke-width="1" stroke-opacity="0.10"/>
+        <line x1="40" y1="432" x2="1240" y2="432" stroke="#1c1b19" stroke-width="1" stroke-opacity="0.10"/>
+        <line x1="40" y1="592" x2="1240" y2="592" stroke="#1c1b19" stroke-width="1" stroke-opacity="0.22"/>
+        <line x1="200" y1="112" x2="200" y2="592" stroke="#1c1b19" stroke-width="1" stroke-opacity="0.22"/>
+        <line x1="960" y1="112" x2="960" y2="592" stroke="#1c1b19" stroke-width="1" stroke-opacity="0.10"/>
+
+        <!-- Lane labels -->
+        <text x="56" y="188" fill="#1c1b19" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">SNAP</text>
+        <text x="56" y="204" fill="#6b665c" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">Vercel</text>
+
+        <text x="56" y="348" fill="#1c1b19" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">VAULTRY APP</text>
+        <text x="56" y="364" fill="#6b665c" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">AWS ECS</text>
+
+        <text x="56" y="508" fill="#1c1b19" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">VAULTRY INFRA</text>
+        <text x="56" y="524" fill="#6b665c" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">AWS CDK</text>
+
+        <!-- Arrows (drawn before nodes) -->
+        <line x1="448" y1="192" x2="504" y2="192" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#d-06-delivery-path-arrow)"/>
+        <line x1="696" y1="192" x2="728" y2="192" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#d-06-delivery-path-arrow)"/>
+        <line x1="448" y1="352" x2="504" y2="352" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#d-06-delivery-path-arrow)"/>
+        <line x1="696" y1="352" x2="728" y2="352" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#d-06-delivery-path-arrow)"/>
+        <line x1="448" y1="512" x2="504" y2="512" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#d-06-delivery-path-arrow)"/>
+
+        <!-- SNAP lane -->
+        <!-- Focal: one preview deployment per pull request -->
+        <rect x="232" y="148" width="216" height="88" rx="6" fill="#f3f1ec"/>
+        <rect x="232" y="148" width="216" height="88" rx="6" fill="#a2572c" stroke="#a2572c" stroke-width="1.2" fill-opacity="0.08"/>
+        <text x="340" y="176" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Preview deployment</text>
+        <text x="340" y="194" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">one per pull request</text>
+        <text x="340" y="208" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Vercel deployment protection</text>
+        <text x="340" y="222" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">can’t write to Vaultry</text>
+
+        <rect x="504" y="164" width="192" height="56" rx="6" fill="#f3f1ec"/>
+        <rect x="504" y="164" width="192" height="56" rx="6" fill="#ffffff" stroke="#1c1b19" stroke-width="1"/>
+        <text x="600" y="188" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Production deployment</text>
+        <text x="600" y="204" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">built and deployed by Vercel</text>
+
+        <rect x="728" y="152" width="224" height="80" rx="6" fill="#f3f1ec"/>
+        <rect x="728" y="152" width="224" height="80" rx="6" fill="#ffffff" stroke="#1c1b19" stroke-width="1"/>
+        <text x="840" y="178" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Served at /snap</text>
+        <text x="840" y="196" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">app.vaultry.app/snap</text>
+        <text x="840" y="210" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">via Vaultry CloudFront + WAF</text>
+        <text x="840" y="224" fill="#6b665c" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">vercel.app address redirects here</text>
+
+        <text x="984" y="188" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Instant rollback</text>
+        <text x="984" y="204" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">to a previous deployment</text>
+
+        <!-- VAULTRY APP lane -->
+        <rect x="232" y="292" width="216" height="120" rx="6" fill="#f3f1ec"/>
+        <rect x="232" y="292" width="216" height="120" rx="6" fill="#ffffff" stroke="#1c1b19" stroke-width="1"/>
+        <text x="340" y="318" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">PR CI</text>
+        <text x="340" y="336" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">typecheck · lint · unit tests</text>
+        <text x="340" y="350" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Docker Postgres integration</text>
+        <text x="340" y="364" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">tenant-isolation checks</text>
+        <text x="340" y="378" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">semgrep · gitleaks · OSV</text>
+        <line x1="256" y1="386" x2="424" y2="386" stroke="#1c1b19" stroke-width="1" stroke-opacity="0.12"/>
+        <text x="340" y="400" fill="#6b665c" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">no UI preview</text>
+
+        <rect x="504" y="324" width="192" height="56" rx="6" fill="#f3f1ec"/>
+        <rect x="504" y="324" width="192" height="56" rx="6" fill="#ffffff" stroke="#1c1b19" stroke-width="1"/>
+        <text x="600" y="348" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Main CI, image build</text>
+        <text x="600" y="364" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">image scan · push</text>
+
+        <rect x="728" y="324" width="224" height="56" rx="6" fill="#f3f1ec"/>
+        <rect x="728" y="324" width="224" height="56" rx="6" fill="#ffffff" stroke="#1c1b19" stroke-width="1"/>
+        <text x="840" y="348" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">ECS rolling deploy</text>
+        <text x="840" y="364" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">then admin smoke test</text>
+
+        <text x="984" y="348" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Rebuild an older commit</text>
+        <text x="984" y="364" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">manual deploy · ECS rolls again</text>
+
+        <!-- VAULTRY INFRA lane -->
+        <rect x="232" y="476" width="216" height="72" rx="6" fill="#f3f1ec"/>
+        <rect x="232" y="476" width="216" height="72" rx="6" fill="#ffffff" stroke="#1c1b19" stroke-width="1"/>
+        <text x="340" y="502" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">PR checks</text>
+        <text x="340" y="520" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">jest synth tests · cdk diff</text>
+        <text x="340" y="534" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">checkov · gitleaks · OSV</text>
+
+        <rect x="504" y="484" width="192" height="56" rx="6" fill="#f3f1ec"/>
+        <rect x="504" y="484" width="192" height="56" rx="6" fill="#ffffff" stroke="#1c1b19" stroke-width="1"/>
+        <text x="600" y="508" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">CDK deploy to prod</text>
+        <text x="600" y="524" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">bootstrap secrets once</text>
+
+        <!-- Phase 2 note: design only -->
+        <rect x="200" y="604" width="640" height="28" rx="4" fill="#1c1b19" stroke="#1c1b19" stroke-width="1" stroke-dasharray="4,3" fill-opacity="0.02" stroke-opacity="0.20"/>
+        <text x="216" y="622" fill="#4f4b44" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">PHASE 2 · NOT BUILT</text>
+        <text x="352" y="622" fill="#4f4b44" font-size="11" font-family="'Geist', system-ui, sans-serif">The single-page app and marketing site would move to Vercel, like Snap.</text>
+
+        <!-- Legend -->
+        <line x1="40" y1="652" x2="1240" y2="652" stroke="#1c1b19" stroke-width="0.8" stroke-opacity="0.10"/>
+        <text x="40" y="676" fill="#4f4b44" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">LEGEND</text>
+
+        <rect x="120" y="666" width="14" height="10" rx="2" fill="#ffffff" stroke="#1c1b19" stroke-width="1"/>
+        <text x="140" y="675" fill="#4f4b44" font-size="9" font-family="'Geist', system-ui, sans-serif">Step</text>
+
+        <rect x="192" y="666" width="14" height="10" rx="2" fill="#a2572c" stroke="#a2572c" stroke-width="1" fill-opacity="0.08"/>
+        <text x="212" y="675" fill="#4f4b44" font-size="9" font-family="'Geist', system-ui, sans-serif">Focal: per-PR preview</text>
+
+        <line x1="340" y1="671" x2="368" y2="671" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#d-06-delivery-path-arrow)"/>
+        <text x="376" y="675" fill="#4f4b44" font-size="9" font-family="'Geist', system-ui, sans-serif">Next step</text>
+
+        <rect x="448" y="666" width="14" height="10" rx="2" fill="#1c1b19" stroke="#1c1b19" stroke-width="1" stroke-dasharray="4,3" fill-opacity="0.02" stroke-opacity="0.20"/>
+        <text x="468" y="675" fill="#4f4b44" font-size="9" font-family="'Geist', system-ui, sans-serif">Design only, not built</text>
+      </svg>

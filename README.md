@@ -6,7 +6,7 @@ The full write-up for Vaultry's engineering lead is in [docs/SUBMISSION.md](docs
 
 ## Try it
 
-- **App:** DEMO_URL
+- **App:** https://app.vaultry.app/snap
 - **Snap login:** username `reviewer`; the password is sent separately.
 - **Vaultry login,** to see the item land: `vercel-interviewer`, with a password and a TOTP key sent separately.
 
@@ -14,6 +14,7 @@ The demo writes only to a dedicated Vaultry demo tenant with made-up coins and c
 
 ## How it works
 
+- Snap is served at `/snap` on the Vaultry app's own domain, through Vaultry's CloudFront and WAF; in Vaultry's demo tenant, "Add from photo" opens it. Snap answers only requests that carry CloudFront's origin secret, and CloudFront forwards only Snap's cookie.
 - The browser resizes the photo to 1600 px and uploads it straight to private Vercel Blob with a short-lived token.
 - A durable Workflow run classifies the photo (Haiku 5.5), then extracts typed fields (Sonnet 5.5, with Gemini 3.7 Flash as a different-provider fallback), all through AI Gateway with zero data retention.
 - For Magic and Pokemon cards, the run asks Vaultry's own Scryfall or Pokemon TCG lookup for matching cards.
@@ -43,7 +44,7 @@ vercel env pull      # writes .env.local, including a development OIDC token
 pnpm dev
 ```
 
-A local run classifies and extracts, but can't save to Vaultry: Vaultry trusts only tokens from this project's production and preview deployments. Test the full path on a preview deployment.
+A local run classifies and extracts, but can't save to Vaultry: Vaultry trusts only tokens from this project's production deployment, so local runs and preview deployments stop at Save with a 401 (and show the failure banner). The full path runs only in production, at https://app.vaultry.app/snap.
 
 To try extraction on the sample photos without the app (paid, about a cent per photo):
 
@@ -61,5 +62,6 @@ pnpm tsx --env-file=.env.local scripts/try-extract.mts evals/photos/*.jpg
 ## More
 
 - [docs/SUBMISSION.md](docs/SUBMISSION.md): problem, architecture, Vercel choices, rollout plan, measures, risks.
+- [docs/diagrams](docs/diagrams/README.md): six diagrams of Vaultry on AWS and Snap on Vercel, from architecture to controls, observability and delivery.
 - [docs/PRODUCT-FEEDBACK.md](docs/PRODUCT-FEEDBACK.md): candid notes on Vercel from this build and an earlier one.
 - [evals/README.md](evals/README.md): how field accuracy and cost per item are measured.

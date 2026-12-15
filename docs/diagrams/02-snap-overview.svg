@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1280" height="584" viewBox="0 0 1280 584" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="02-snap-overview-title 02-snap-overview-desc" id="d-02-snap-overview-root">
+        <title id="02-snap-overview-title">Snap: where Vercel fits</title>
+        <desc id="02-snap-overview-desc">Snap, a Next.js app on Vercel, runs beside Vaultry's unchanged AWS stack, and only two paths cross between them, both through Vaultry's CloudFront and WAF: people reach Snap at app.vaultry.app/snap, and Snap's workflow calls Vaultry's intake API with a Vercel OIDC token.</desc>
+        <defs>
+      <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
+      #d-02-snap-overview-root { --color-paper:   #f3f1ec;
+      --color-ink:     #1c1b19;
+      --color-muted:   #4f4b44;
+      --color-accent:  #a2572c;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace; }
+      #d-02-snap-overview-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #d-02-snap-overview-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#d-02-snap-overview-root .diagram-container { overflow-x: visible; }
+}</style>
+          <marker id="d-02-snap-overview-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f4b44"/></marker>
+          <marker id="d-02-snap-overview-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#a2572c"/></marker>
+          <marker id="d-02-snap-overview-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#8a4a24"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f3f1ec"/>
+
+        <!-- ============ Zones (painted first) ============ -->
+        <!-- AWS: stays as it is -->
+        <rect x="40" y="160" width="544" height="328" rx="8" fill="#1c1b19" stroke="#1c1b19" stroke-width="0.8" fill-opacity="0.02" stroke-opacity="0.10"/>
+        <rect x="52" y="164" width="164" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="134" y="173" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">VAULTRY ON AWS · AS IS</text>
+
+        <!-- The boundary: a tinted seam between the two sides, edged by dashed lines (security treatment) -->
+        <rect x="608" y="160" width="128" height="328" fill="#a2572c" fill-opacity="0.05"/>
+        <line x1="608" y1="160" x2="608" y2="488" stroke="#a2572c" stroke-width="1" stroke-dasharray="4,4" stroke-opacity="0.50"/>
+        <line x1="736" y1="160" x2="736" y2="488" stroke="#a2572c" stroke-width="1" stroke-dasharray="4,4" stroke-opacity="0.50"/>
+        <rect x="636" y="164" width="72" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="672" y="173" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">BOUNDARY</text>
+
+        <!-- Vercel: new -->
+        <rect x="760" y="160" width="480" height="328" rx="8" fill="#1c1b19" stroke="#1c1b19" stroke-width="0.8" fill-opacity="0.02" stroke-opacity="0.10"/>
+        <rect x="772" y="164" width="140" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="842" y="173" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">SNAP ON VERCEL · NEW</text>
+
+        <!-- ============ Arrows (behind nodes) ============ -->
+        <!-- Person -> CloudFront + WAF (permitted ingress, same domain) -->
+        <path d="M 592,68 H 488 Q 480,68 480,76 V 208" fill="none" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#d-02-snap-overview-arrow)"/>
+        <!-- Person -> private Blob (browser uploads the photo directly) -->
+        <path d="M 752,60 H 1120 Q 1128,60 1128,68 V 208" fill="none" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#d-02-snap-overview-arrow)"/>
+        <!-- Blocked: direct visit to the vercel.app address stops before Snap -->
+        <path d="M 752,76 H 884 Q 892,76 892,84 V 144" fill="none" stroke="#6b665c" stroke-width="1.2" stroke-dasharray="4,3"/>
+        <line x1="880" y1="146" x2="904" y2="146" stroke="#1c1b19" stroke-width="2"/>
+
+        <!-- CloudFront -> ECS: everything except /snap -->
+        <line x1="400" y1="304" x2="320" y2="304" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#d-02-snap-overview-arrow)"/>
+        <!-- ECS -> Aurora, ECS -> S3 -->
+        <line x1="160" y1="344" x2="160" y2="400" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#d-02-snap-overview-arrow)"/>
+        <line x1="296" y1="344" x2="296" y2="400" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#d-02-snap-overview-arrow)"/>
+
+        <!-- Crossing 1: CloudFront -> Snap at /snap -->
+        <line x1="560" y1="240" x2="784" y2="240" stroke="#8a4a24" stroke-width="1.6" marker-end="url(#d-02-snap-overview-arrow-link)"/>
+        <!-- Crossing 2: Workflow -> CloudFront -> intake API, Vercel OIDC token -->
+        <line x1="784" y1="400" x2="560" y2="400" stroke="#8a4a24" stroke-width="1.6" marker-end="url(#d-02-snap-overview-arrow-link)"/>
+
+        <!-- Inside Vercel -->
+        <line x1="892" y1="272" x2="892" y2="344" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#d-02-snap-overview-arrow)"/>
+        <line x1="1000" y1="400" x2="1040" y2="400" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#d-02-snap-overview-arrow)"/>
+
+        <!-- ============ Arrow labels (masked, 8px clear of their stroke) ============ -->
+        <rect x="496" y="48" width="80" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="536" y="57" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">APP AND /SNAP</text>
+
+        <rect x="900" y="40" width="76" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="938" y="49" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">PHOTO UPLOAD</text>
+
+        <rect x="332" y="284" width="56" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="360" y="293" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">ALL ELSE</text>
+
+        <rect x="652" y="220" width="40" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="672" y="229" fill="#8a4a24" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">/SNAP</text>
+
+        <rect x="638" y="380" width="68" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="672" y="389" fill="#8a4a24" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">OIDC TOKEN</text>
+
+        <rect x="900" y="302" width="80" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="940" y="311" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">START, RESUME</text>
+
+        <!-- ============ Nodes ============ -->
+        <!-- Person (input) -->
+        <rect x="592" y="40" width="160" height="56" rx="6" fill="#f3f1ec"/>
+        <rect x="592" y="40" width="160" height="56" rx="6" fill="#4f4b44" stroke="#6b665c" stroke-width="1" fill-opacity="0.10"/>
+        <rect x="600" y="46" width="32" height="12" rx="2" fill="none" stroke="#6b665c" stroke-width="0.8" stroke-opacity="0.40"/>
+        <text x="616" y="55" fill="#6b665c" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">USER</text>
+        <text x="672" y="75" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Collector</text>
+        <text x="672" y="89" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">web browser</text>
+
+        <!-- CloudFront + WAF (focal: the gate both crossings pass) -->
+        <rect x="400" y="208" width="160" height="224" rx="6" fill="#f3f1ec"/>
+        <rect x="400" y="208" width="160" height="224" rx="6" fill="#a2572c" stroke="#a2572c" stroke-width="1.2" fill-opacity="0.08"/>
+        <rect x="408" y="214" width="32" height="12" rx="2" fill="none" stroke="#a2572c" stroke-width="0.8" stroke-opacity="0.40"/>
+        <text x="424" y="223" fill="#a2572c" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">EDGE</text>
+        <text x="480" y="314" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">CloudFront + WAF</text>
+        <text x="480" y="330" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">app.vaultry.app</text>
+        <text x="480" y="343" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">intake needs a bearer</text>
+
+        <!-- ECS: Hono API + SPA -->
+        <rect x="64" y="264" width="256" height="80" rx="6" fill="#f3f1ec"/>
+        <rect x="64" y="264" width="256" height="80" rx="6" fill="#ffffff" stroke="#1c1b19" stroke-width="1"/>
+        <rect x="72" y="270" width="28" height="12" rx="2" fill="none" stroke="#1c1b19" stroke-width="0.8" stroke-opacity="0.40"/>
+        <text x="86" y="279" fill="#4f4b44" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">APP</text>
+        <text x="192" y="304" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">ECS: Hono API + SPA</text>
+        <text x="192" y="320" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">app + /api/v1/intake</text>
+        <text x="192" y="333" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">intake: one demo tenant</text>
+
+        <!-- Aurora Postgres (store) -->
+        <rect x="64" y="400" width="184" height="64" rx="6" fill="#f3f1ec"/>
+        <rect x="64" y="400" width="184" height="64" rx="6" fill="#1c1b19" stroke="#4f4b44" stroke-width="1" fill-opacity="0.05"/>
+        <rect x="72" y="406" width="36" height="12" rx="2" fill="none" stroke="#4f4b44" stroke-width="0.8" stroke-opacity="0.40"/>
+        <text x="90" y="415" fill="#4f4b44" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">STORE</text>
+        <text x="156" y="438" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Aurora Postgres</text>
+        <text x="156" y="452" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">row-level security per tenant</text>
+
+        <!-- S3 (store) -->
+        <rect x="272" y="400" width="96" height="64" rx="6" fill="#f3f1ec"/>
+        <rect x="272" y="400" width="96" height="64" rx="6" fill="#1c1b19" stroke="#4f4b44" stroke-width="1" fill-opacity="0.05"/>
+        <rect x="280" y="406" width="36" height="12" rx="2" fill="none" stroke="#4f4b44" stroke-width="0.8" stroke-opacity="0.40"/>
+        <text x="298" y="415" fill="#4f4b44" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">STORE</text>
+        <text x="320" y="438" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">S3</text>
+        <text x="320" y="452" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">photos</text>
+
+        <!-- Snap: Next.js app -->
+        <rect x="784" y="208" width="216" height="64" rx="6" fill="#f3f1ec"/>
+        <rect x="784" y="208" width="216" height="64" rx="6" fill="#ffffff" stroke="#1c1b19" stroke-width="1"/>
+        <rect x="792" y="214" width="28" height="12" rx="2" fill="none" stroke="#1c1b19" stroke-width="0.8" stroke-opacity="0.40"/>
+        <text x="806" y="223" fill="#4f4b44" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">APP</text>
+        <text x="892" y="246" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Snap: Next.js app</text>
+        <text x="892" y="260" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">upload, run page, confirm</text>
+
+        <!-- Private Blob (store) -->
+        <rect x="1040" y="208" width="176" height="64" rx="6" fill="#f3f1ec"/>
+        <rect x="1040" y="208" width="176" height="64" rx="6" fill="#1c1b19" stroke="#4f4b44" stroke-width="1" fill-opacity="0.05"/>
+        <rect x="1048" y="214" width="36" height="12" rx="2" fill="none" stroke="#4f4b44" stroke-width="0.8" stroke-opacity="0.40"/>
+        <text x="1066" y="223" fill="#4f4b44" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">STORE</text>
+        <text x="1128" y="246" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Private Blob</text>
+        <text x="1128" y="260" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">photos</text>
+
+        <!-- Workflow run -->
+        <rect x="784" y="344" width="216" height="112" rx="6" fill="#f3f1ec"/>
+        <rect x="784" y="344" width="216" height="112" rx="6" fill="#ffffff" stroke="#1c1b19" stroke-width="1"/>
+        <rect x="792" y="350" width="28" height="12" rx="2" fill="none" stroke="#1c1b19" stroke-width="0.8" stroke-opacity="0.40"/>
+        <text x="806" y="359" fill="#4f4b44" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">RUN</text>
+        <text x="892" y="382" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Workflow run</text>
+        <text x="892" y="398" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">one durable run per photo</text>
+        <text x="892" y="411" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">classify, extract, enrich</text>
+        <text x="892" y="424" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">wait for a person's check</text>
+        <text x="892" y="437" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">create item, attach photo</text>
+
+        <!-- AI Gateway -->
+        <rect x="1040" y="344" width="176" height="112" rx="6" fill="#f3f1ec"/>
+        <rect x="1040" y="344" width="176" height="112" rx="6" fill="#ffffff" stroke="#1c1b19" stroke-width="1"/>
+        <rect x="1048" y="350" width="24" height="12" rx="2" fill="none" stroke="#1c1b19" stroke-width="0.8" stroke-opacity="0.40"/>
+        <text x="1060" y="359" fill="#4f4b44" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">AI</text>
+        <text x="1128" y="382" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">AI Gateway</text>
+        <text x="1128" y="398" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">classify: Haiku 5.5</text>
+        <text x="1128" y="411" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">extract: Sonnet 5.5</text>
+        <text x="1128" y="424" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">fallback: Gemini 3.7 Flash</text>
+        <text x="1128" y="437" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">zero data retention</text>
+
+        <!-- ============ Boundary notes: what each crossing carries ============ -->
+        <text x="672" y="256" fill="#4f4b44" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Snap's own secret</text>
+        <text x="672" y="268" fill="#4f4b44" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Snap's cookie only</text>
+
+        <text x="672" y="416" fill="#4f4b44" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">aud vaultry-intake</text>
+        <text x="672" y="428" fill="#4f4b44" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">team, project, prod</text>
+        <text x="672" y="440" fill="#4f4b44" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">no shared secret</text>
+
+        <!-- Blocked path outcome -->
+        <text x="908" y="116" fill="#4f4b44" font-size="8" font-family="'Geist Mono', ui-monospace, monospace">vaultry-snap.vercel.app</text>
+        <text x="908" y="128" fill="#4f4b44" font-size="8" font-family="'Geist Mono', ui-monospace, monospace">redirected to /snap</text>
+
+        <!-- ============ Callout (margin) ============ -->
+        <text x="452" y="124" fill="#4f4b44" font-size="14" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', serif" text-anchor="end">“Add from photo” in Vaultry's sidebar opens /snap</text>
+        <path d="M 456,120 H 474" fill="none" stroke="#1c1b19" stroke-width="1" stroke-dasharray="4,3" stroke-opacity="0.30"/>
+        <circle cx="480" cy="120" r="2" fill="#1c1b19"/>
+
+        <!-- ============ Legend ============ -->
+        <line x1="40" y1="516" x2="1240" y2="516" stroke="#1c1b19" stroke-width="0.8" stroke-opacity="0.10"/>
+        <text x="40" y="548" fill="#4f4b44" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">LEGEND</text>
+
+        <rect x="120" y="538" width="16" height="12" rx="2" fill="#a2572c" stroke="#a2572c" stroke-width="1" fill-opacity="0.08"/>
+        <text x="144" y="548" fill="#4f4b44" font-size="8" font-family="'Geist Mono', ui-monospace, monospace">Vaultry's gate (focal)</text>
+
+        <rect x="300" y="538" width="16" height="12" rx="2" fill="#a2572c" stroke="#a2572c" stroke-width="1" stroke-dasharray="4,4" fill-opacity="0.05" stroke-opacity="0.50"/>
+        <text x="324" y="548" fill="#4f4b44" font-size="8" font-family="'Geist Mono', ui-monospace, monospace">Trust boundary</text>
+
+        <line x1="440" y1="544" x2="468" y2="544" stroke="#8a4a24" stroke-width="1.6" marker-end="url(#d-02-snap-overview-arrow-link)"/>
+        <text x="476" y="548" fill="#4f4b44" font-size="8" font-family="'Geist Mono', ui-monospace, monospace">Crosses the boundary</text>
+
+        <line x1="620" y1="544" x2="648" y2="544" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#d-02-snap-overview-arrow)"/>
+        <text x="656" y="548" fill="#4f4b44" font-size="8" font-family="'Geist Mono', ui-monospace, monospace">Request or call</text>
+
+        <line x1="780" y1="544" x2="804" y2="544" stroke="#6b665c" stroke-width="1.2" stroke-dasharray="4,3"/>
+        <line x1="806" y1="538" x2="806" y2="550" stroke="#1c1b19" stroke-width="2"/>
+        <text x="816" y="548" fill="#4f4b44" font-size="8" font-family="'Geist Mono', ui-monospace, monospace">Blocked before it reaches Snap</text>
+
+        <rect x="1020" y="538" width="16" height="12" rx="2" fill="#1c1b19" stroke="#4f4b44" stroke-width="1" fill-opacity="0.05"/>
+        <text x="1044" y="548" fill="#4f4b44" font-size="8" font-family="'Geist Mono', ui-monospace, monospace">Data store</text>
+      </svg>

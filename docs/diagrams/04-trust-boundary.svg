@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1280" height="880" viewBox="0 0 1280 880" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="trust-boundary-title trust-boundary-desc" id="d-04-trust-boundary-root">
+<title id="trust-boundary-title">Where each control sits: Snap and Vaultry</title>
+<desc id="trust-boundary-desc">Control catalog for the Snap integration: controls grouped by where they are enforced (Snap on Vercel, Vaultry&#x27;s CloudFront and WAF edge, the Vaultry intake API, and a CI guardrail), with the Vercel to AWS trust boundary and the OIDC-authenticated call into Vaultry as the focal path.</desc>
+<defs>
+      <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
+      #d-04-trust-boundary-root { --color-paper: #f3f1ec;
+      --color-ink: #1c1b19;
+      --color-muted: #4f4b44;
+      --color-soft: #6b665c;
+      --color-rule: rgba(28,27,25,0.12);
+      --color-accent: #a2572c;
+      --font-sans: 'Geist', system-ui, sans-serif;
+      --font-serif: 'Instrument Serif', 'Noto Serif', serif;
+      --font-mono: 'Geist Mono', ui-monospace, monospace; }
+      #d-04-trust-boundary-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #d-04-trust-boundary-root .diagram-container { width: 100%; overflow-x: auto; }
+      #d-04-trust-boundary-root .subtitle { color: var(--color-muted); font-size: 0.95rem; margin-bottom: 1.5rem; max-width: 60rem; }
+      #d-04-trust-boundary-root .card-header { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.6rem; }
+      #d-04-trust-boundary-root .card-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+      #d-04-trust-boundary-root .card-dot.ink { background: var(--color-ink); }
+      #d-04-trust-boundary-root .card-dot.coral { background: var(--color-accent); }
+      #d-04-trust-boundary-root .card-dot.soft { background: var(--color-soft); }
+      #d-04-trust-boundary-root code { font-family: var(--font-mono); font-size: 0.78rem; color: var(--color-muted); }
+      @media print {
+#d-04-trust-boundary-root .diagram-container { overflow-x: visible; }
+}</style>
+<marker id="d-04-trust-boundary-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f4b44"/></marker>
+<marker id="d-04-trust-boundary-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#a2572c"/></marker>
+<marker id="d-04-trust-boundary-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#8a4a24"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#f3f1ec"/>
+<rect x="40" y="40" width="1200" height="104" rx="8" fill="#1c1b19" stroke="#c4bfb4" stroke-width="1" fill-opacity="0.03"/>
+<text x="56" y="64" fill="#6b665c" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">01 · VERCEL</text>
+<text x="56" y="84" fill="#1c1b19" font-size="14" font-weight="600" font-family="'Geist', system-ui, sans-serif">Snap</text>
+<text x="56" y="102" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">Next.js on Vercel</text>
+<text x="56" y="114" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">by: code + a person</text>
+<text x="56" y="126" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">when: every request</text>
+<rect x="40" y="216" width="1200" height="236" rx="8" fill="#1c1b19" stroke="#c4bfb4" stroke-width="1" fill-opacity="0.03"/>
+<text x="56" y="240" fill="#6b665c" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">02 · AWS EDGE</text>
+<text x="56" y="260" fill="#1c1b19" font-size="14" font-weight="600" font-family="'Geist', system-ui, sans-serif">CloudFront + WAF</text>
+<text x="56" y="278" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">app.vaultry.app</text>
+<text x="56" y="290" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">by: platform config</text>
+<text x="56" y="302" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">when: every request</text>
+<rect x="40" y="492" width="1200" height="184" rx="8" fill="#1c1b19" stroke="#c4bfb4" stroke-width="1" fill-opacity="0.03"/>
+<text x="56" y="516" fill="#6b665c" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">03 · AWS</text>
+<text x="56" y="536" fill="#1c1b19" font-size="14" font-weight="600" font-family="'Geist', system-ui, sans-serif">Vaultry intake API</text>
+<text x="56" y="554" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">/api/v1/intake, ECS</text>
+<text x="56" y="566" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">by: code + operator</text>
+<text x="56" y="578" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">when: every request</text>
+<rect x="40" y="700" width="1200" height="100" rx="8" fill="#1c1b19" stroke="#c4bfb4" stroke-width="1" fill-opacity="0.03"/>
+<text x="56" y="724" fill="#6b665c" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">04 · CI</text>
+<text x="56" y="744" fill="#1c1b19" font-size="14" font-weight="600" font-family="'Geist', system-ui, sans-serif">Build guardrail</text>
+<text x="56" y="762" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">vaultry-infra tests</text>
+<text x="56" y="774" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">when: every PR, push</text>
+<text x="56" y="786" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">runs before deploy</text>
+<line x1="40" y1="180" x2="1240" y2="180" stroke="#6b665c" stroke-width="1" stroke-dasharray="6,4"/>
+<rect x="52" y="174" width="100" height="12" rx="2" fill="#f3f1ec"/>
+<text x="102" y="183" fill="#6b665c" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">TRUST BOUNDARY</text>
+<text x="232" y="244" fill="#6b665c" font-size="9" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace">/snap/* to Vercel</text>
+<text x="576" y="244" fill="#6b665c" font-size="9" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace">/api/v1/intake/*</text>
+<text x="920" y="244" fill="#6b665c" font-size="9" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace">all paths</text>
+<line x1="384" y1="252" x2="384" y2="128" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#d-04-trust-boundary-arrow)"/>
+<rect x="392" y="150" width="80" height="12" rx="2" fill="#f3f1ec"/>
+<text x="432" y="159" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">PAGE REQUESTS</text>
+<line x1="728" y1="128" x2="728" y2="252" stroke="#a2572c" stroke-width="1.6" marker-end="url(#d-04-trust-boundary-arrow-accent)"/>
+<rect x="736" y="150" width="64" height="12" rx="2" fill="#f3f1ec"/>
+<text x="768" y="159" fill="#a2572c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">OIDC TOKEN</text>
+<line x1="728" y1="372" x2="728" y2="508" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#d-04-trust-boundary-arrow)"/>
+<rect x="736" y="464" width="64" height="12" rx="2" fill="#f3f1ec"/>
+<text x="768" y="473" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">IF ALLOWED</text>
+<text x="744" y="205" fill="#4f4b44" font-size="14" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', serif">No stored secret: Vaultry checks who signed the token.</text>
+<rect x="232" y="56" width="304" height="72" rx="6" fill="#f3f1ec"/>
+<rect x="232" y="56" width="304" height="72" rx="6" fill="#ffffff" stroke="#c4bfb4" stroke-width="1"/>
+<text x="244" y="76" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Origin secret check</text>
+<rect x="504" y="65" width="24" height="12" rx="2" fill="none" stroke="#6b665c" stroke-width="0.8"/>
+<text x="516" y="74" fill="#6b665c" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">403</text>
+<text x="244" y="94" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">proxy.ts, timing-safe compare</text>
+<text x="244" y="106" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">secret unset: 503, fails closed</text>
+<text x="244" y="118" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">direct visit: 308 to app.vaultry.app/snap</text>
+<rect x="576" y="56" width="304" height="72" rx="6" fill="#f3f1ec"/>
+<rect x="576" y="56" width="304" height="72" rx="6" fill="#ffffff" stroke="#c4bfb4" stroke-width="1"/>
+<text x="588" y="76" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">OIDC token per call</text>
+<text x="588" y="94" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">lib/vaultry.ts, the only caller of Vaultry</text>
+<text x="588" y="106" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">Vercel-issued, audience vaultry-intake</text>
+<text x="588" y="118" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">no secret stored on either side</text>
+<rect x="920" y="56" width="304" height="72" rx="6" fill="#f3f1ec"/>
+<rect x="920" y="56" width="304" height="72" rx="6" fill="#ffffff" stroke="#c4bfb4" stroke-width="1"/>
+<text x="932" y="76" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">A person confirms each write</text>
+<rect x="1176" y="65" width="40" height="12" rx="2" fill="#1c1b19" stroke="none" stroke-width="0.8" fill-opacity="0.08"/>
+<text x="1196" y="74" fill="#4f4b44" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">PERSON</text>
+<text x="932" y="94" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">the model only proposes fields</text>
+<text x="932" y="106" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">create waits for the confirm step</text>
+<text x="932" y="118" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">Idempotency-Key = workflow run id</text>
+<rect x="232" y="252" width="304" height="56" rx="6" fill="#f3f1ec"/>
+<rect x="232" y="252" width="304" height="56" rx="6" fill="#ffffff" stroke="#c4bfb4" stroke-width="1"/>
+<text x="244" y="272" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Snap&#x27;s own origin secret</text>
+<text x="244" y="288" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">CloudFront adds x-snap-origin-verify</text>
+<text x="244" y="300" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">never the secret that guards the API</text>
+<rect x="232" y="316" width="304" height="56" rx="6" fill="#f3f1ec"/>
+<rect x="232" y="316" width="304" height="56" rx="6" fill="#ffffff" stroke="#c4bfb4" stroke-width="1"/>
+<text x="244" y="336" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Only snap_session forwarded</text>
+<text x="244" y="352" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">origin request policy: cookie allow list</text>
+<text x="244" y="364" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">every header except Host</text>
+<rect x="232" y="380" width="304" height="56" rx="6" fill="#f3f1ec"/>
+<rect x="232" y="380" width="304" height="56" rx="6" fill="#ffffff" stroke="#c4bfb4" stroke-width="1"/>
+<text x="244" y="400" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Edge function strips the rest</text>
+<text x="244" y="416" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">SnapEdgeFn deletes every other cookie</text>
+<text x="244" y="428" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">second layer if the policy changes</text>
+<rect x="576" y="252" width="304" height="56" rx="6" fill="#f3f1ec"/>
+<rect x="576" y="252" width="304" height="56" rx="6" fill="#ffffff" stroke="#c4bfb4" stroke-width="1"/>
+<text x="588" y="272" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">IntakeRequiresBearer</text>
+<rect x="848" y="261" width="24" height="12" rx="2" fill="none" stroke="#6b665c" stroke-width="0.8"/>
+<text x="860" y="270" fill="#6b665c" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">403</text>
+<text x="588" y="288" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">blocks unless Authorization: Bearer ey...</text>
+<text x="588" y="300" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">path URL-decoded, lowercased first</text>
+<rect x="576" y="316" width="304" height="56" rx="6" fill="#f3f1ec"/>
+<rect x="576" y="316" width="304" height="56" rx="6" fill="#ffffff" stroke="#c4bfb4" stroke-width="1"/>
+<text x="588" y="336" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Common Rule Set + SQLi</text>
+<rect x="848" y="325" width="24" height="12" rx="2" fill="none" stroke="#6b665c" stroke-width="0.8"/>
+<text x="860" y="334" fill="#6b665c" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">403</text>
+<text x="588" y="352" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">every intake request except one:</text>
+<text x="588" y="364" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">multipart POST .../items/&lt;uuid&gt;/photos</text>
+<rect x="920" y="252" width="304" height="56" rx="6" fill="#f3f1ec"/>
+<rect x="920" y="252" width="304" height="56" rx="6" fill="#ffffff" stroke="#c4bfb4" stroke-width="1"/>
+<text x="932" y="272" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Host guard</text>
+<rect x="1192" y="261" width="24" height="12" rx="2" fill="none" stroke="#6b665c" stroke-width="0.8"/>
+<text x="1204" y="270" fill="#6b665c" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">403</text>
+<text x="932" y="288" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">CloudFront Function: Host must be</text>
+<text x="932" y="300" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">app.vaultry.app, not *.cloudfront.net</text>
+<rect x="920" y="316" width="304" height="56" rx="6" fill="#f3f1ec"/>
+<rect x="920" y="316" width="304" height="56" rx="6" fill="#ffffff" stroke="#c4bfb4" stroke-width="1"/>
+<text x="932" y="336" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Per-IP rate limit</text>
+<rect x="1192" y="325" width="24" height="12" rx="2" fill="none" stroke="#6b665c" stroke-width="0.8"/>
+<text x="1204" y="334" fill="#6b665c" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">403</text>
+<text x="932" y="352" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">WAF rule: 2,000 per 5 min per IP</text>
+<text x="932" y="364" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">gap: Vercel egress reads as one IP</text>
+<rect x="232" y="508" width="304" height="88" rx="6" fill="#f3f1ec"/>
+<rect x="232" y="508" width="304" height="88" rx="6" fill="#ffffff" stroke="#c4bfb4" stroke-width="1"/>
+<text x="244" y="528" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">One demo tenant only</text>
+<rect x="504" y="517" width="24" height="12" rx="2" fill="none" stroke="#6b665c" stroke-width="0.8"/>
+<text x="516" y="526" fill="#6b665c" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">503</text>
+<text x="244" y="546" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">is_demo, demo_kind = snap, exactly one</text>
+<text x="244" y="558" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">a customer tenant can never match</text>
+<text x="244" y="570" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">handlers run under its own RLS</text>
+<text x="244" y="582" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">its item and photo caps apply</text>
+<rect x="576" y="508" width="304" height="88" rx="6" fill="#f3f1ec"/>
+<rect x="576" y="508" width="304" height="88" rx="6" fill="#a2572c" stroke="#a2572c" stroke-width="1.2" fill-opacity="0.08"/>
+<text x="588" y="528" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">OIDC check, no shared secret</text>
+<rect x="848" y="517" width="24" height="12" rx="2" fill="none" stroke="#a2572c" stroke-width="0.8"/>
+<text x="860" y="526" fill="#a2572c" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">401</text>
+<text x="588" y="546" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">RS256 signature via the issuer&#x27;s JWKS</text>
+<text x="588" y="558" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">iss, exp, aud = vaultry-intake</text>
+<text x="588" y="570" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">Vercel team id + project id pinned</text>
+<text x="588" y="582" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">environment = production only</text>
+<rect x="920" y="508" width="304" height="88" rx="6" fill="#f3f1ec"/>
+<rect x="920" y="508" width="304" height="88" rx="6" fill="#ffffff" stroke="#c4bfb4" stroke-width="1"/>
+<text x="932" y="528" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Two kill switches</text>
+<rect x="1192" y="517" width="24" height="12" rx="2" fill="none" stroke="#6b665c" stroke-width="0.8"/>
+<text x="1204" y="526" fill="#6b665c" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">404</text>
+<rect x="1140" y="517" width="48" height="12" rx="2" fill="#1c1b19" stroke="none" stroke-width="0.8" fill-opacity="0.08"/>
+<text x="1164" y="526" fill="#4f4b44" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">OPERATOR</text>
+<text x="932" y="546" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">INTAKE_API_ENABLED, set at deploy</text>
+<text x="932" y="558" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">disable-snap at runtime:</text>
+<text x="932" y="570" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">takes effect within 30 s</text>
+<rect x="232" y="604" width="304" height="56" rx="6" fill="#f3f1ec"/>
+<rect x="232" y="604" width="304" height="56" rx="6" fill="#ffffff" stroke="#c4bfb4" stroke-width="1"/>
+<text x="244" y="624" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">30 requests a minute, shared</text>
+<rect x="504" y="613" width="24" height="12" rx="2" fill="none" stroke="#6b665c" stroke-width="0.8"/>
+<text x="516" y="622" fill="#6b665c" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">429</text>
+<text x="244" y="640" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">one budget for the whole surface</text>
+<text x="244" y="652" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">counted in Postgres, not per IP</text>
+<rect x="576" y="604" width="304" height="56" rx="6" fill="#f3f1ec"/>
+<rect x="576" y="604" width="304" height="56" rx="6" fill="#ffffff" stroke="#c4bfb4" stroke-width="1"/>
+<text x="588" y="624" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Audit row per call</text>
+<text x="588" y="640" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">intake_api activity row, reads too</text>
+<text x="588" y="652" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">records the verified caller + env</text>
+<rect x="920" y="604" width="304" height="56" rx="6" fill="#f3f1ec"/>
+<rect x="920" y="604" width="304" height="56" rx="6" fill="#ffffff" stroke="#c4bfb4" stroke-width="1"/>
+<text x="932" y="624" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Idempotency table</text>
+<rect x="1172" y="613" width="44" height="12" rx="2" fill="none" stroke="#6b665c" stroke-width="0.8"/>
+<text x="1194" y="622" fill="#6b665c" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">409/422</text>
+<text x="932" y="640" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">key claimed in intake_requests first</text>
+<text x="932" y="652" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">a retry gets the first item back</text>
+<rect x="232" y="716" width="648" height="56" rx="6" fill="#f3f1ec"/>
+<rect x="232" y="716" width="648" height="56" rx="6" fill="#ffffff" stroke="#c4bfb4" stroke-width="1"/>
+<text x="244" y="736" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">No third-party origin gets a Vaultry cookie</text>
+<rect x="808" y="725" width="64" height="12" rx="2" fill="none" stroke="#6b665c" stroke-width="0.8"/>
+<text x="840" y="734" fill="#6b665c" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">FAILS BUILD</text>
+<text x="244" y="752" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">cdn-stack-third-party-cookies.test.ts, for each non-AWS origin behavior:</text>
+<text x="244" y="764" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">a cookie allow list with no Vaultry cookie, plus an edge-function strip</text>
+<line x1="40" y1="812" x2="1240" y2="812" stroke="#1c1b19" stroke-width="0.8" stroke-opacity="0.12"/>
+<text x="40" y="836" fill="#4f4b44" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">LEGEND</text>
+<line x1="112" y1="833" x2="140" y2="833" stroke="#a2572c" stroke-width="1.6" marker-end="url(#d-04-trust-boundary-arrow-accent)"/>
+<text x="148" y="836" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">the call into Vaultry</text>
+<line x1="293.18" y1="833" x2="321.18" y2="833" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#d-04-trust-boundary-arrow)"/>
+<text x="329.18" y="836" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">forwarded request</text>
+<line x1="452.04" y1="833" x2="480.04" y2="833" stroke="#6b665c" stroke-width="1" stroke-dasharray="6,4"/>
+<text x="488.04" y="836" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">trust boundary</text>
+<rect x="594.1600000000001" y="827" width="20" height="12" rx="2" fill="#a2572c" stroke="#a2572c" stroke-width="1" fill-opacity="0.08"/>
+<text x="622.1600000000001" y="836" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">focal check</text>
+<rect x="711" y="827" width="24" height="12" rx="2" fill="none" stroke="#6b665c" stroke-width="0.8"/>
+<text x="723" y="836" fill="#6b665c" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">403</text>
+<text x="743" y="836" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">returned when it fails</text>
+<rect x="893" y="827" width="40" height="12" rx="2" fill="#1c1b19" stroke="none" stroke-width="0.8" fill-opacity="0.08"/>
+<text x="913" y="836" fill="#4f4b44" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">PERSON</text>
+<text x="941" y="836" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">enforcer, if not the band&#x27;s</text>
+</svg>
