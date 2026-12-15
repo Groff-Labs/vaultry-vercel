@@ -1,12 +1,18 @@
 import { z } from 'zod';
 import { CardProposalSchema } from './card';
 import { CoinProposalSchema } from './coin';
+import { ComicProposalSchema } from './comic';
+import { BookProposalSchema } from './book';
 
 /** The fields a person confirms: the proposal minus Snap's own bookkeeping. */
 export const ConfirmedCoinSchema = CoinProposalSchema.omit({ inferred: true }).strict();
 export const ConfirmedCardSchema = CardProposalSchema.omit({ inferred: true })
   .extend({ coverImageUrl: z.url().nullable().optional() })
   .strict();
+export const ConfirmedComicSchema = ComicProposalSchema.omit({ inferred: true })
+  .extend({ coverImageUrl: z.url().nullable().optional() })
+  .strict();
+export const ConfirmedBookSchema = BookProposalSchema.omit({ inferred: true }).strict();
 
 /**
  * What the confirm screen sends to resume the run. Checked by the hook
@@ -15,6 +21,6 @@ export const ConfirmedCardSchema = CardProposalSchema.omit({ inferred: true })
  */
 export const ConfirmSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('discard') }),
-  z.object({ action: z.literal('save'), fields: z.union([ConfirmedCoinSchema, ConfirmedCardSchema]) }),
+  z.object({ action: z.literal('save'), fields: z.union([ConfirmedCoinSchema, ConfirmedCardSchema, ConfirmedComicSchema, ConfirmedBookSchema]) }),
 ]);
 export type Confirmation = z.infer<typeof ConfirmSchema>;

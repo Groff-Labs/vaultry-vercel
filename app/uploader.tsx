@@ -8,8 +8,9 @@ import { useState } from 'react';
 
 const SAMPLES = [
   { file: 'coin-1878-cc-morgan-dollar.jpg', label: '1878-CC Morgan dollar' },
-  { file: 'coin-1909-lincoln-wheat-cent.jpg', label: '1909 Lincoln cent' },
   { file: 'card-t206-willie-keeler.jpg', label: 'T206 Willie Keeler card' },
+  { file: 'comic-whiz-comics-2.jpg', label: 'Whiz Comics #2 (1940)' },
+  { file: 'book-huckleberry-finn-1885.jpg', label: 'Huckleberry Finn (1885)' },
 ];
 
 const LONG_EDGE = 1600;
@@ -115,7 +116,7 @@ export function Uploader() {
             <span className="block h-full bg-primary transition-all" style={{ width: `${phase.percent}%` }} />
           </span>
         ) : (
-          <span className="text-sm text-text-secondary">One coin or one card, front facing the camera. JPEG, PNG or WebP.</span>
+          <span className="text-sm text-text-secondary">One coin, card, comic or book, front or cover facing the camera. JPEG, PNG or WebP.</span>
         )}
         <input
           type="file"
@@ -123,7 +124,7 @@ export function Uploader() {
           capture="environment"
           className="sr-only"
           disabled={busy}
-          aria-label="Photo of a coin or a trading card"
+          aria-label="Photo of a coin, a trading card, a comic or a book"
           onChange={(e) => {
             const f = e.target.files?.[0];
             if (f) void begin(f);
@@ -142,8 +143,8 @@ export function Uploader() {
       ) : null}
 
       <div className="space-y-3">
-        <p className="text-sm font-medium text-text-secondary">No coin to hand? Try a public-domain sample:</p>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <p className="text-sm font-medium text-text-secondary">Nothing to hand? Try a public-domain sample:</p>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {SAMPLES.map((s) => (
             <button
               key={s.file}

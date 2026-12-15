@@ -1,5 +1,6 @@
 import { generateText, Output } from 'ai';
-import { CardProposalSchema, CoinProposalSchema, ITEM_KINDS, type ItemKind } from '@/lib/schemas';
+import type { z } from 'zod';
+import { BookProposalSchema, CardProposalSchema, CoinProposalSchema, ComicProposalSchema, ITEM_KINDS, type ItemKind } from '@/lib/schemas';
 import { MODELS, gatewayOptions } from './models';
 
 export interface Photo {
@@ -49,7 +50,7 @@ export async function classifyPhoto(photo: Photo, tenant?: string): Promise<{ ki
     messages: [{
       role: 'user',
       content: [
-        { type: 'text', text: 'Is this a coin, a trading card (sports or game), or something else? Answer coin, trading_card or other.' },
+        { type: 'text', text: 'Is this a coin, a trading card (sports or game), a comic book (a periodical with an issue number), a book, or something else? Answer coin, trading_card, comic_book, book or other.' },
         { type: 'file', mediaType: photo.mediaType, data: photo.data },
       ],
     }],
@@ -60,40 +61,34 @@ export async function classifyPhoto(photo: Photo, tenant?: string): Promise<{ ki
   return { kind: result.output, call: callInfo(MODELS.classify, started, result) };
 }
 
-export async function extractCoin(photo: Photo, tenant?: string) {
+/** One extract call: the photo, a schema and an instruction. Same model, options and telemetry for every kind. */
+async function extract<T extends z.ZodType>(schema: T, instruction: string, photo: Photo, tenant?: string) {
   const started = Date.now();
   const result = await generateText({
     model: MODELS.extract,
     system: SYSTEM,
-    output: Output.object({ schema: CoinProposalSchema }),
+    output: Output.object({ schema }),
     messages: [{
       role: 'user',
       content: [
-        { type: 'text', text: 'Propose catalog fields for this coin. Read the date and mint mark from the coin itself; list in `inferred` every field you did not read in the photo.' },
+        { type: 'text', text: instruction },
         { type: 'file', mediaType: photo.mediaType, data: photo.data },
       ],
     }],
     providerOptions: gatewayOptions('extract', tenant),
     telemetry: { functionId: 'snap.extract', recordInputs: false, recordOutputs: false },
   });
-  return { proposal: result.output, call: callInfo(MODELS.extract, started, result) };
+  return { proposal: result.output as z.infer<T>, call: callInfo(MODELS.extract, started, result) };
 }
 
-export async function extractCard(photo: Photo, tenant?: string) {
-  const started = Date.now();
-  const result = await generateText({
-    model: MODELS.extract,
-    system: SYSTEM,
-    output: Output.object({ schema: CardProposalSchema }),
-    messages: [{
-      role: 'user',
-      content: [
-        { type: 'text', text: 'Propose catalog fields for this trading card. Read names and numbers from the card itself; list in `inferred` every field you did not read in the photo.' },
-        { type: 'file', mediaType: photo.mediaType, data: photo.data },
-      ],
-    }],
-    providerOptions: gatewayOptions('extract', tenant),
-    telemetry: { functionId: 'snap.extract', recordInputs: false, recordOutputs: false },
-  });
-  return { proposal: result.output, call: callInfo(MODELS.extract, started, result) };
-}
+export const extractCoin = (photo: Photo, tenant?: string) =>
+  extract(CoinProposalSchema, 'Propose catalog fields for this coin. Read the date and mint mark from the coin itself; list in `inferred` every field you did not read in the photo.', photo, tenant);
+
+export const extractCard = (photo: Photo, tenant?: string) =>
+  extract(CardProposalSchema, 'Propose catalog fields for this trading card. Read names and numbers from the card itself; list in `inferred` every field you did not read in the photo.', photo, tenant);
+
+export const extractComic = (photo: Photo, tenant?: string) =>
+  extract(ComicProposalSchema, 'Propose catalog fields for this comic book. Read the series, issue number, cover date and publisher from the cover itself; list in `inferred` every field you did not read in the photo.', photo, tenant);
+
+export const extractBook = (photo: Photo, tenant?: string) =>
+  extract(BookProposalSchema, 'Propose catalog fields for this book. Read the title, author, publisher and any ISBN from the photo itself; list in `inferred` every field you did not read in the photo.', photo, tenant);

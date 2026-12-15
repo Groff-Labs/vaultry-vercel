@@ -3,11 +3,14 @@
  *
  *   pnpm tsx --env-file=.env.local evals/run-evals.mts
  *   SNAP_EXTRACT_MODEL=anthropic/claude-haiku-5.5 pnpm tsx --env-file=.env.local evals/run-evals.mts
+ *   EVAL_ONLY=comic-,book- pnpm tsx --env-file=.env.local evals/run-evals.mts   # only files starting with these
  *
- * Uses the app's own classifyPhoto / extractCoin / extractCard, so it
+ * Uses the app's own classifyPhoto and extract functions, so it
  * measures what production runs (same prompts, schemas, Gateway options).
  * Paid: about one cent per photo on the default models. Writes
- * evals/results/<model-slug>.json and prints a summary.
+ * evals/results/<model-slug>.json (a filtered run writes
+ * <model-slug>.only-<prefixes>.json, so it never replaces a full run) and
+ * prints a summary.
  *
  * Scoring rules live in labels.json (`_policy`) and below; see README.md.
  */
@@ -15,7 +18,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gateway } from 'ai';
-import { classifyPhoto, extractCard, extractCoin, type CallInfo } from '@/lib/ai/vision';
+import { classifyPhoto, extractBook, extractCard, extractCoin, extractComic, type CallInfo } from '@/lib/ai/vision';
 import { MODELS } from '@/lib/ai/models';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -29,8 +32,12 @@ type Rule =
   | { range: [number, number] }
   | { null: true };
 
+const EXTRACT = { coin: extractCoin, trading_card: extractCard, comic_book: extractComic, book: extractBook } as const;
+/** The per-field key prefix in the summary. */
+const PREFIX = { coin: 'coin', trading_card: 'card', comic_book: 'comic', book: 'book' } as const;
+
 interface Label {
-  kind: 'coin' | 'trading_card';
+  kind: keyof typeof EXTRACT;
   fields: Record<string, Rule>;
 }
 
@@ -151,7 +158,7 @@ async function evalPhoto(file: string, label: Label): Promise<Omit<PhotoResult, 
     classifyCall = c.call;
     // Extract with the expected kind's schema even if classify was wrong, so
     // the two steps are scored independently.
-    const e = label.kind === 'coin' ? await extractCoin(photo, 'eval') : await extractCard(photo, 'eval');
+    const e = await EXTRACT[label.kind](photo, 'eval');
     proposal = e.proposal as Record<string, unknown>;
     extractCall = e.call;
   } catch (err) {
@@ -168,7 +175,8 @@ async function evalPhoto(file: string, label: Label): Promise<Omit<PhotoResult, 
 
 async function main() {
   const labels = JSON.parse(await readFile(join(HERE, 'labels.json'), 'utf8')) as { photos: Record<string, Label> };
-  const entries = Object.entries(labels.photos);
+  const only = (process.env.EVAL_ONLY ?? '').split(',').map((p) => p.trim()).filter(Boolean);
+  const entries = Object.entries(labels.photos).filter(([file]) => only.length === 0 || only.some((p) => file.startsWith(p)));
   const started = Date.now();
 
   const partial: Awaited<ReturnType<typeof evalPhoto>>[] = [];
@@ -190,7 +198,7 @@ async function main() {
   const perField: Record<string, { correct: number; total: number }> = {};
   for (const r of results) {
     for (const [name, f] of Object.entries(r.fields)) {
-      const key = `${r.expectedKind === 'coin' ? 'coin' : 'card'}.${name}`;
+      const key = `${PREFIX[r.expectedKind]}.${name}`;
       perField[key] ??= { correct: 0, total: 0 };
       perField[key].total += 1;
       if (f.correct) perField[key].correct += 1;
@@ -217,7 +225,7 @@ async function main() {
     wallClockMs: Date.now() - started,
   };
 
-  const slug = MODELS.extract.replace(/[^a-z0-9.]+/gi, '-');
+  const slug = MODELS.extract.replace(/[^a-z0-9.]+/gi, '-') + (only.length ? `.only-${only.map((p) => p.replace(/[^a-z0-9]+/gi, '')).join('-')}` : '');
   await mkdir(join(HERE, 'results'), { recursive: true });
   await writeFile(join(HERE, 'results', `${slug}.json`), `${JSON.stringify({ at: new Date().toISOString(), summary, results }, null, 2)}\n`);
 

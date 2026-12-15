@@ -11,7 +11,7 @@ const VAULTRY_URL = 'https://app.vaultry.app/';
 
 export const metadata: Metadata = {
   title: { template: '%s | Snap for Vaultry', default: 'Snap for Vaultry' },
-  description: 'Add a coin or a trading card to Vaultry from a photo.',
+  description: 'Add a coin, a trading card, a comic or a book to Vaultry from a photo.',
   robots: { index: false, follow: false },
 };
 

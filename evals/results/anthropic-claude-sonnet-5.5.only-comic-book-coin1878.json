@@ -1,0 +1,645 @@
+{
+  "at": "2026-12-15T06:28:15.029Z",
+  "summary": {
+    "extractModel": "anthropic/claude-sonnet-5.5",
+    "classifyModel": "anthropic/claude-haiku-5.5",
+    "photos": 9,
+    "classification": {
+      "correct": 9,
+      "total": 9
+    },
+    "perField": {
+      "coin.denomination": {
+        "correct": 1,
+        "total": 1
+      },
+      "coin.year": {
+        "correct": 1,
+        "total": 1
+      },
+      "coin.mintMark": {
+        "correct": 1,
+        "total": 1
+      },
+      "coin.series": {
+        "correct": 1,
+        "total": 1
+      },
+      "comic.series": {
+        "correct": 4,
+        "total": 4
+      },
+      "comic.issueNumber": {
+        "correct": 4,
+        "total": 4
+      },
+      "comic.publisher": {
+        "correct": 4,
+        "total": 4
+      },
+      "comic.year": {
+        "correct": 4,
+        "total": 4
+      },
+      "book.title": {
+        "correct": 4,
+        "total": 4
+      },
+      "book.author": {
+        "correct": 4,
+        "total": 4
+      },
+      "book.publisher": {
+        "correct": 3,
+        "total": 4
+      },
+      "book.year": {
+        "correct": 3,
+        "total": 4
+      },
+      "book.isbn": {
+        "correct": 4,
+        "total": 4
+      }
+    },
+    "allFields": {
+      "correct": 38,
+      "total": 40
+    },
+    "fieldAccuracy": 0.95,
+    "totalCostUsd": 0.0952289,
+    "meanCostPerItemUsd": 0.010580988888888889,
+    "pricedItems": 9,
+    "meanLatencyMs": 4639,
+    "fallbackUsed": 0,
+    "errors": [],
+    "wallClockMs": 28948
+  },
+  "results": [
+    {
+      "photo": "coin-1878-cc-morgan-dollar.jpg",
+      "expectedKind": "coin",
+      "predictedKind": "coin",
+      "fields": {
+        "denomination": {
+          "expected": {
+            "cents": 100
+          },
+          "predicted": "$1",
+          "correct": true
+        },
+        "year": {
+          "expected": {
+            "equals": 1878
+          },
+          "predicted": 1878,
+          "correct": true
+        },
+        "mintMark": {
+          "expected": {
+            "equals": "CC"
+          },
+          "predicted": "CC",
+          "correct": true
+        },
+        "series": {
+          "expected": {
+            "contains": [
+              "morgan"
+            ]
+          },
+          "predicted": "Morgan Dollar",
+          "correct": true
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9W65F79EDYV59RAFG22SJV2",
+        "inputTokens": 2096,
+        "outputTokens": 11,
+        "ms": 2039,
+        "costUsd": 0.0004401
+      },
+      "extract": {
+        "requestedModel": "anthropic/claude-sonnet-5.5",
+        "servedModel": "anthropic/claude-sonnet-5.5",
+        "generationId": "gen_01M9W65H0AVMNEH81K4RPXTPM6",
+        "inputTokens": 2896,
+        "outputTokens": 147,
+        "ms": 1787,
+        "costUsd": 0.007487000000000001
+      }
+    },
+    {
+      "photo": "comic-whiz-comics-2.jpg",
+      "expectedKind": "comic_book",
+      "predictedKind": "comic_book",
+      "fields": {
+        "series": {
+          "expected": {
+            "contains": [
+              "whiz"
+            ]
+          },
+          "predicted": "Whiz Comics",
+          "correct": true
+        },
+        "issueNumber": {
+          "expected": {
+            "oneOf": [
+              "2",
+              "1"
+            ]
+          },
+          "predicted": "2",
+          "correct": true
+        },
+        "publisher": {
+          "expected": {
+            "contains": [
+              "fawcett"
+            ]
+          },
+          "predicted": "Fawcett",
+          "correct": true
+        },
+        "year": {
+          "expected": {
+            "equals": 1940
+          },
+          "predicted": 1940,
+          "correct": true
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9W65F9QZS64R7Q8W63BH5JR",
+        "inputTokens": 2792,
+        "outputTokens": 13,
+        "ms": 2085,
+        "costUsd": 0.0005107
+      },
+      "extract": {
+        "requestedModel": "anthropic/claude-sonnet-5.5",
+        "servedModel": "anthropic/claude-sonnet-5.5",
+        "generationId": "gen_01M9W65H7GRX6BEKY12D5W51A2",
+        "inputTokens": 3929,
+        "outputTokens": 548,
+        "ms": 6566,
+        "costUsd": 0.013562999999999999
+      }
+    },
+    {
+      "photo": "comic-planet-comics-1.jpg",
+      "expectedKind": "comic_book",
+      "predictedKind": "comic_book",
+      "fields": {
+        "series": {
+          "expected": {
+            "contains": [
+              "planet"
+            ]
+          },
+          "predicted": "Planet Comics",
+          "correct": true
+        },
+        "issueNumber": {
+          "expected": {
+            "equals": "1"
+          },
+          "predicted": "1",
+          "correct": true
+        },
+        "publisher": {
+          "expected": {
+            "contains": [
+              "fiction house"
+            ]
+          },
+          "predicted": "Fiction House",
+          "correct": true
+        },
+        "year": {
+          "expected": {
+            "equals": 1940
+          },
+          "predicted": 1940,
+          "correct": true
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9W65FCS95Z5X4J0CPKPZQK1",
+        "inputTokens": 2792,
+        "outputTokens": 13,
+        "ms": 2018,
+        "costUsd": 0.0005107
+      },
+      "extract": {
+        "requestedModel": "anthropic/claude-sonnet-5.5",
+        "servedModel": "anthropic/claude-sonnet-5.5",
+        "generationId": "gen_01M9W65H2TA1KNDZDD5G6T86QC",
+        "inputTokens": 3929,
+        "outputTokens": 244,
+        "ms": 4511,
+        "costUsd": 0.010523
+      }
+    },
+    {
+      "photo": "comic-wings-comics-1.jpg",
+      "expectedKind": "comic_book",
+      "predictedKind": "comic_book",
+      "fields": {
+        "series": {
+          "expected": {
+            "contains": [
+              "wings"
+            ]
+          },
+          "predicted": "Wings Comics",
+          "correct": true
+        },
+        "issueNumber": {
+          "expected": {
+            "equals": "1"
+          },
+          "predicted": "1",
+          "correct": true
+        },
+        "publisher": {
+          "expected": {
+            "contains": [
+              "fiction house"
+            ]
+          },
+          "predicted": "Fiction House",
+          "correct": true
+        },
+        "year": {
+          "expected": {
+            "equals": 1940
+          },
+          "predicted": 1940,
+          "correct": true
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9W65QJG4JGYF2P1HSQQZ5WV",
+        "inputTokens": 2792,
+        "outputTokens": 13,
+        "ms": 991,
+        "costUsd": 0.0005107
+      },
+      "extract": {
+        "requestedModel": "anthropic/claude-sonnet-5.5",
+        "servedModel": "anthropic/claude-sonnet-5.5",
+        "generationId": "gen_01M9W65RC273SDXR7VZQW0KG04",
+        "inputTokens": 3929,
+        "outputTokens": 215,
+        "ms": 2701,
+        "costUsd": 0.010232999999999999
+      }
+    },
+    {
+      "photo": "comic-fight-comics-29.jpg",
+      "expectedKind": "comic_book",
+      "predictedKind": "comic_book",
+      "fields": {
+        "series": {
+          "expected": {
+            "contains": [
+              "fight"
+            ]
+          },
+          "predicted": "Fight Comics",
+          "correct": true
+        },
+        "issueNumber": {
+          "expected": {
+            "equals": "29"
+          },
+          "predicted": "29",
+          "correct": true
+        },
+        "publisher": {
+          "expected": {
+            "contains": [
+              "fiction house"
+            ]
+          },
+          "predicted": "Fiction House",
+          "correct": true
+        },
+        "year": {
+          "expected": {
+            "equals": 1943
+          },
+          "predicted": 1943,
+          "correct": true
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9W65QFW2WJJZBD5ZWXN0SWH",
+        "inputTokens": 2734,
+        "outputTokens": 13,
+        "ms": 1241,
+        "costUsd": 0.0005049
+      },
+      "extract": {
+        "requestedModel": "anthropic/claude-sonnet-5.5",
+        "servedModel": "anthropic/claude-sonnet-5.5",
+        "generationId": "gen_01M9W65RKDSV0K5BNQTMM69P5T",
+        "inputTokens": 3871,
+        "outputTokens": 144,
+        "ms": 1908,
+        "costUsd": 0.009406999999999999
+      }
+    },
+    {
+      "photo": "book-great-gatsby-1925.jpg",
+      "expectedKind": "book",
+      "predictedKind": "book",
+      "fields": {
+        "title": {
+          "expected": {
+            "contains": [
+              "great gatsby"
+            ]
+          },
+          "predicted": "The Great Gatsby",
+          "correct": true
+        },
+        "author": {
+          "expected": {
+            "contains": [
+              "fitzgerald"
+            ]
+          },
+          "predicted": "F. Scott Fitzgerald",
+          "correct": true
+        },
+        "publisher": {
+          "expected": {
+            "contains": [
+              "scribner"
+            ]
+          },
+          "predicted": "Charles Scribner's Sons",
+          "correct": true
+        },
+        "year": {
+          "expected": {
+            "equals": 1925
+          },
+          "predicted": 1925,
+          "correct": true
+        },
+        "isbn": {
+          "expected": {
+            "null": true
+          },
+          "predicted": null,
+          "correct": true
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9W65QP0478GXXPDSKBC07KS",
+        "inputTokens": 2792,
+        "outputTokens": 10,
+        "ms": 1017,
+        "costUsd": 0.0005092
+      },
+      "extract": {
+        "requestedModel": "anthropic/claude-sonnet-5.5",
+        "servedModel": "anthropic/claude-sonnet-5.5",
+        "generationId": "gen_01M9W65RG688PKMH8CJ4M9TPA5",
+        "inputTokens": 3733,
+        "outputTokens": 200,
+        "ms": 4058,
+        "costUsd": 0.009691
+      }
+    },
+    {
+      "photo": "book-huckleberry-finn-1885.jpg",
+      "expectedKind": "book",
+      "predictedKind": "book",
+      "fields": {
+        "title": {
+          "expected": {
+            "contains": [
+              "huckleberry finn"
+            ]
+          },
+          "predicted": "Adventures of Huckleberry Finn (Tom Sawyer's Comrade)",
+          "correct": true
+        },
+        "author": {
+          "expected": {
+            "oneOf": [
+              "mark twain",
+              "samuel clemens",
+              "samuel l clemens",
+              "samuel langhorne clemens"
+            ]
+          },
+          "predicted": "Mark Twain",
+          "correct": true
+        },
+        "publisher": {
+          "expected": {
+            "contains": [
+              "webster"
+            ]
+          },
+          "predicted": "Charles L. Webster & Co.",
+          "correct": true
+        },
+        "year": {
+          "expected": {
+            "range": [
+              1884,
+              1885
+            ]
+          },
+          "predicted": 1885,
+          "correct": true
+        },
+        "isbn": {
+          "expected": {
+            "null": true
+          },
+          "predicted": null,
+          "correct": true
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9W65WM0MD10VR12RTE7PVQN",
+        "inputTokens": 3488,
+        "outputTokens": 10,
+        "ms": 1204,
+        "costUsd": 0.0005788
+      },
+      "extract": {
+        "requestedModel": "anthropic/claude-sonnet-5.5",
+        "servedModel": "anthropic/claude-sonnet-5.5",
+        "generationId": "gen_01M9W65XKAYCK62WEPAQ4KDDWV",
+        "inputTokens": 4429,
+        "outputTokens": 211,
+        "ms": 2888,
+        "costUsd": 0.011193
+      }
+    },
+    {
+      "photo": "book-moby-dick-1851-title.jpg",
+      "expectedKind": "book",
+      "predictedKind": "book",
+      "fields": {
+        "title": {
+          "expected": {
+            "contains": [
+              "moby dick"
+            ]
+          },
+          "predicted": "Moby-Dick; or, The Whale",
+          "correct": true
+        },
+        "author": {
+          "expected": {
+            "contains": [
+              "melville"
+            ]
+          },
+          "predicted": "Herman Melville",
+          "correct": true
+        },
+        "publisher": {
+          "expected": {
+            "contains": [
+              "harper"
+            ]
+          },
+          "predicted": "Harper & Brothers",
+          "correct": true
+        },
+        "year": {
+          "expected": {
+            "equals": 1851
+          },
+          "predicted": 1851,
+          "correct": true
+        },
+        "isbn": {
+          "expected": {
+            "null": true
+          },
+          "predicted": null,
+          "correct": true
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9W65WD9FSD5BK81GT0487V8",
+        "inputTokens": 2444,
+        "outputTokens": 10,
+        "ms": 1007,
+        "costUsd": 0.0004744
+      },
+      "extract": {
+        "requestedModel": "anthropic/claude-sonnet-5.5",
+        "servedModel": "anthropic/claude-sonnet-5.5",
+        "generationId": "gen_01M9W65XB9NRSX9RJWH6SSFW28",
+        "inputTokens": 3385,
+        "outputTokens": 170,
+        "ms": 2283,
+        "costUsd": 0.008695
+      }
+    },
+    {
+      "photo": "book-wizard-of-oz-1900.jpg",
+      "expectedKind": "book",
+      "predictedKind": "book",
+      "fields": {
+        "title": {
+          "expected": {
+            "contains": [
+              "wizard of oz"
+            ]
+          },
+          "predicted": "The Wonderful Wizard of Oz",
+          "correct": true
+        },
+        "author": {
+          "expected": {
+            "contains": [
+              "baum"
+            ]
+          },
+          "predicted": "L. Frank Baum",
+          "correct": true
+        },
+        "publisher": {
+          "expected": {
+            "contains": [
+              "hill"
+            ]
+          },
+          "predicted": null,
+          "correct": false
+        },
+        "year": {
+          "expected": {
+            "equals": 1900
+          },
+          "predicted": null,
+          "correct": false
+        },
+        "isbn": {
+          "expected": {
+            "null": true
+          },
+          "predicted": null,
+          "correct": true
+        }
+      },
+      "error": null,
+      "classify": {
+        "requestedModel": "anthropic/claude-haiku-5.5",
+        "servedModel": "anthropic/claude-haiku-5.5",
+        "generationId": "gen_01M9W65WFP22QT9KF3B73T5AXV",
+        "inputTokens": 3024,
+        "outputTokens": 10,
+        "ms": 1258,
+        "costUsd": 0.0005323999999999999
+      },
+      "extract": {
+        "requestedModel": "anthropic/claude-sonnet-5.5",
+        "servedModel": "anthropic/claude-sonnet-5.5",
+        "generationId": "gen_01M9W65XNZEJ896XMD940A7A8X",
+        "inputTokens": 3965,
+        "outputTokens": 171,
+        "ms": 2192,
+        "costUsd": 0.009864999999999999
+      }
+    }
+  ]
+}

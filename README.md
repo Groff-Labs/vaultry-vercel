@@ -1,6 +1,6 @@
 # Snap for Vaultry
 
-Snap adds an item to a Vaultry collection from a photo. Take a picture of a coin or a trading card, check and edit the fields it proposes, and save: the item lands in Vaultry with your photo. [Vaultry](https://vaultry.app) is a live multi-tenant SaaS for collectors that runs on AWS; adding items by hand is the slowest part of its onboarding. Snap is the first slice of Vaultry on Vercel: it runs beside the AWS stack and crosses into it through one narrow, OIDC-authenticated API.
+Snap adds an item to a Vaultry collection from a photo. Take a picture of a coin, a trading card, a comic book or a book, check and edit the fields it proposes, and save: the item lands in Vaultry with your photo. [Vaultry](https://vaultry.app) is a live multi-tenant SaaS for collectors that runs on AWS; adding items by hand is the slowest part of its onboarding. Snap is the first slice of Vaultry on Vercel: it runs beside the AWS stack and crosses into it through one narrow, OIDC-authenticated API.
 
 The full write-up for Vaultry's engineering lead is in [docs/SUBMISSION.md](docs/SUBMISSION.md).
 
@@ -10,7 +10,7 @@ The full write-up for Vaultry's engineering lead is in [docs/SUBMISSION.md](docs
 - **Snap login:** username `reviewer`; the password is sent separately.
 - **Vaultry login,** to see the item land: `vercel-interviewer`, with a password and a TOTP key sent separately.
 
-The demo writes only to a dedicated Vaultry demo tenant with made-up coins and cards.
+The demo writes only to a dedicated Vaultry demo tenant with made-up coins, cards, comics and books.
 
 ## How it works
 
@@ -28,7 +28,7 @@ The demo writes only to a dedicated Vaultry demo tenant with made-up coins and c
 |---|---|
 | `workflows/intake.ts` | The durable run: every side effect is a step |
 | `lib/ai/` | Model choices, Gateway routing options, classify and extract |
-| `lib/schemas/` | What the model proposes for a coin or a card, and what a person confirms |
+| `lib/schemas/` | What the model proposes for each kind (coin, card, comic, book), and what a person confirms |
 | `lib/vaultry.ts` | The only code that calls Vaultry: a Vercel OIDC token, no shared secret |
 | `app/` | Pages and API routes: sign-in, upload, start a run, stream it, confirm |
 | `evals/` | Labeled sample photos and the accuracy and cost evaluation ([evals/README.md](evals/README.md)) |

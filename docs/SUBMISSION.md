@@ -9,9 +9,8 @@ Vaultry is a live multi-tenant SaaS for collectors, with paying customers and a 
 Three problems, in order of business cost:
 
 1. **Adding items by hand is the slowest part of onboarding.** A coin has dozens of numismatic fields and a trading card has its own set. Trials convert when they reach activation, and typing every field is where they stall.
-   - Median time to add an item by hand: **TODO (Michael)**
-   - Share of trials that add fewer than N items: **TODO (Michael)**
-   - Trial conversion: **TODO (Michael)**
+   - Time to add one item by hand: 30 seconds for a common coin to 15 minutes for a rare one, most of it spent searching for the catalog details.
+   - Trial activation and conversion rates: kept private.
 2. **The frontend and the API ship as one unit.** Every UI change is a container build and a rolling deploy. Rollback means redeploying an older image, and no pull request gets a preview.
 3. **There is nowhere to try a change except production.** A full AWS Dev environment cost about $99 a month in its own account from June to August 2026, before any share of the shared network account. About half of that was the always-on Aurora database; the load balancer, logging, secrets and keys made up most of the rest, and the container itself was about $6. It has been hibernated since September at about $15 a month.
 
@@ -73,7 +72,7 @@ Two arrows cross the boundary, and Vaultry controls both. Going in, the person r
 | Choice | Why | Trade-off, and the alternative |
 |---|---|---|
 | **Workflow** for each photo's run | Every side effect is a step whose result is recorded, so a crash or redeploy resumes from the last finished step: no second paid model call, no second item. The run pauses on a hook while a person checks the fields, and waits up to 24 hours using no compute. | The alternative is a queue plus a state table plus a scheduler for the timeout, which Vaultry would have to build and operate. The cost: workflow code must be deterministic (all I/O in steps), and its streams can only be written from steps. |
-| **AI SDK structured output** (zod schemas) | Classify uses a closed choice (coin, card, other); extract uses one schema per type whose field names match Vaultry's detail fields. Every field the photo may not show is nullable, and the model lists the fields it inferred rather than read, so the confirm screen can flag them. | AI SDK 7 also ships experimental Extractions; it has no boolean or enum field types, which card fields need, so the stable API won. |
+| **AI SDK structured output** (zod schemas) | Classify uses a closed choice (coin, card, comic, book, other); extract uses one schema per type whose field names match Vaultry's detail fields. Every field the photo may not show is nullable, and the model lists the fields it inferred rather than read, so the confirm screen can flag them. | AI SDK 7 also ships experimental Extractions; it has no boolean or enum field types, which card fields need, so the stable API won. |
 | **AI Gateway** | One API for three models. Haiku classifies (cheap), Sonnet extracts (reads fine print), and Gemini 3.7 Flash is a different-provider fallback. Every call sets zero data retention and no prompt training, because collectors' photos can show their homes. The Gateway's own record of each generation gives the measured cost per item, and the tenant is passed as the Gateway `user` for spend attribution. | Zero data retention narrows the providers that can serve a request; if none qualifies, the request fails rather than routing elsewhere. |
 | **Private Blob, client upload** | The browser resizes the photo to 1600 px and uploads it straight to private storage with a short-lived token that only a signed-in session gets. The upload never passes through a function, so the 4.5 MB body limit doesn't apply; the run reads the photo back from Blob when it attaches it in Vaultry. | The alternative is a presigned S3 upload into Vaultry's bucket. That keeps photos in AWS (see the curveball notes) but needs a signing endpoint in Vaultry. |
 | **Vercel OIDC instead of a shared secret** | Vaultry's intake API verifies the token's signature against the Vercel team issuer, a custom audience (`vaultry-intake`, so a token minted for anything else can't be replayed), the Vercel team and project ids (ids, not slugs, which can be renamed or reclaimed) and the environment. No secret exists on either side to leak or rotate. | Trust depends on Vercel's issuer and keys being reachable; if they aren't, intake answers 401. |
@@ -85,13 +84,13 @@ Two arrows cross the boundary, and Vaultry controls both. Going in, the person r
 
 - **App:** https://app.vaultry.app/snap
 - **Snap login:** username `reviewer`; the password is sent separately.
-- **Vaultry login** (to see the item land): `vercel-interviewer`, with a password and a TOTP key sent separately. It is a member of a dedicated demo tenant that holds made-up coins and cards only.
+- **Vaultry login** (to see the item land): `vercel-interviewer`, with a password and a TOTP key sent separately. It is a member of a dedicated demo tenant that holds made-up coins, cards, comics and books only.
 - **Code:** this repository. The Vaultry side is a private repository; its design is summarized below and in Vaultry's ADR-025.
 
 **Two-minute walkthrough:**
 
-1. Start in Vaultry: sign in as the reviewer and press **Add from photo** in the sidebar, which opens Snap at `/snap` on the same domain. (Or open Snap directly at the demo URL.) Sign in to Snap, then take a photo of a coin or a card, or pick one of the three public-domain samples.
-2. Watch the run: *Identify the item*, *Read the details*, *Match a catalog card*. For a Magic or Pokemon card, the match comes from Vaultry's own Scryfall or Pokemon TCG lookup through the intake API; coins and sports cards skip it.
+1. Start in Vaultry: sign in as the reviewer and press **Add from photo** in the sidebar, which opens Snap at `/snap` on the same domain. (Or open Snap directly at the demo URL.) Sign in to Snap, then take a photo of a coin, a card, a comic or a book, or pick one of the four public-domain samples.
+2. Watch the run: *Identify the item*, *Read the details*, *Match Vaultry's catalog*. The match comes from Vaultry's own lookups through the intake API: Scryfall or Pokemon TCG for a Magic or Pokemon card, Comic Vine for a comic, and the ISBN lookup for a book whose photo shows an ISBN. Coins, sports cards and books without an ISBN skip it.
 3. Check the fields. Ones marked **check** came from collecting knowledge, not from the photo. Edit anything, then press **Save to Vaultry**. Nothing is written before this.
 4. Open the link to the item in Vaultry: it has your edits, your photo captioned "Added by Snap", and Snap as its creator.
 5. The cost panel shows each model call, which model answered (and whether the fallback was used), its latency and its measured cost.
@@ -120,8 +119,8 @@ This also answers "nowhere to try a change" for the frontend: every UI pull requ
 
 | Kind | Measure | Today | Target or result |
 |---|---|---|---|
-| Business | Time to add a coin or card | **TODO (Michael)** by hand | About 4 s from confirm to saved on a preview (including a simulated retry), plus the person's check; target under 30 s in all |
-| Business | Trials reaching activation | **TODO (Michael)** | Measure after launch; no number claimed |
+| Business | Time to add an item | 30 s to 15 min by hand, including research | About 4 s from confirm to saved on a preview (including a simulated retry), plus the person's check; target under 30 s in all |
+| Business | Trials reaching activation | Kept private | Measure after launch; no number claimed |
 | Technical | Fields filled correctly | | 72 of 72 scored fields on 18 labeled public-domain photos with Sonnet 5.5, and the same with the Gemini fallback; Haiku 91.7%. A smoke test on museum photos, not a benchmark (below) |
 | Technical | AI cost per item | | Measured $0.0079 to $0.0089 (classify about $0.0004, extract $0.0075 to $0.0084); target under $0.02 |
 | Technical | Latency | | Classify 1.3 to 2.5 s; extract 2 to 4 s |
@@ -136,7 +135,7 @@ This also answers "nowhere to try a change" for the frontend: every UI pull requ
 | Gemini 3.7 Flash (fallback) | 18 of 18 | 72 of 72 | $0.0038 | 5.9 s |
 | Haiku 5.5 | 18 of 18 | 66 of 72 | $0.0014 | 5.7 s |
 
-Haiku read every coin field correctly; its six misses were card fields left empty (set, brand, year on vintage cards), never a wrong value. So if the AI budget were halved, the answer is to route by what classify returns: Haiku for coins, Sonnet for cards, about $0.0043 per item on this set with no measured loss. The fallback matching the default means a provider outage costs latency, not accuracy. These are museum photos, both sides of each coin, and three were used while writing the prompts; 30 or more phone photos of real coins, slabs and modern cards come before any of these numbers is trusted in production.
+Haiku read every coin field correctly; its six misses were card fields left empty (set, brand, year on vintage cards), never a wrong value. So if the AI budget were halved, the answer is to route by what classify returns: Haiku for coins, Sonnet for cards, about $0.0043 per item on this set with no measured loss. The fallback matching the default means a provider outage costs latency, not accuracy. A second set added with comics and books (4 Golden Age covers, 4 books from 1851 to 1925) scored 34 of 36 on each of the three models, at $0.0109 an item on Sonnet; the misses were fields left empty on a cover that doesn't print them, plus one comic year off by one on Haiku, and no model invented an ISBN. These are museum photos, both sides of each coin, and three were used while writing the prompts; 30 or more phone photos of real coins, slabs and modern cards come before any of these numbers is trusted in production.
 
 ## 7. Known limitations and risks
 

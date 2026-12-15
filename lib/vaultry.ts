@@ -13,7 +13,7 @@ import { getVercelOidcToken } from '@vercel/oidc';
 import { FatalError, RetryableError } from 'workflow';
 import { log } from '@/lib/log';
 import { recordVaultryCall } from '@/lib/metrics';
-import type { CardCandidate } from '@/lib/run-events';
+import type { BookRecord, CardCandidate, ComicCandidate } from '@/lib/run-events';
 
 const AUDIENCE = process.env.VAULTRY_INTAKE_AUDIENCE ?? 'vaultry-intake';
 
@@ -98,4 +98,9 @@ export const vaultry = {
 
   searchCards: (source: 'scryfall' | 'pokemon-tcg', q: string) =>
     call<CardCandidate[]>(`/lookups/${source}?q=${encodeURIComponent(q)}`),
+
+  searchComics: (q: string) => call<ComicCandidate[]>(`/lookups/comic-vine?q=${encodeURIComponent(q)}`),
+
+  /** One record, or a FatalError when Vaultry has none (404): the enrich step treats both as optional. */
+  lookupBook: (isbn: string) => call<BookRecord>(`/lookups/isbn/${encodeURIComponent(isbn)}`),
 };
