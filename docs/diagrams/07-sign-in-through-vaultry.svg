@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1280" height="836" viewBox="0 0 1280 836" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="07-sign-in-title 07-sign-in-desc" id="d-07-sign-in-through-vaultry-root">
+        <title id="07-sign-in-title">Signing in to Snap through Vaultry</title>
+        <desc id="07-sign-in-desc">A designed, not yet built flow from Vaultry ADR-026: Snap sends a person without a Snap session to Vaultry's launch route with a state value; Vaultry signs them in with two-factor if needed and redirects to Snap's fixed callback with a 60-second one-time code; Snap redeems the code server to server with its Vercel OIDC token and gets a 30-minute grant signed by Vaultry; every later intake call carries both the token and the grant, and the tenant comes only from the grant. Vaultry's session cookie never leaves Vaultry.</desc>
+        <defs>
+      <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
+      #d-07-sign-in-through-vaultry-root { --color-paper:   #f3f1ec;
+      --color-ink:     #1c1b19;
+      --color-muted:   #4f4b44;
+      --color-accent:  #a2572c;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace; }
+      #d-07-sign-in-through-vaultry-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #d-07-sign-in-through-vaultry-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#d-07-sign-in-through-vaultry-root .diagram-container { overflow-x: visible; }
+}</style>
+          <marker id="d-07-sign-in-through-vaultry-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f4b44"/></marker>
+          <marker id="d-07-sign-in-through-vaultry-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#a2572c"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f3f1ec"/>
+        <line x1="40" y1="240" x2="1240" y2="240" stroke="#1c1b19" stroke-width="0.8" stroke-opacity="0.1"/>
+        <line x1="40" y1="416" x2="1240" y2="416" stroke="#1c1b19" stroke-width="0.8" stroke-opacity="0.1"/>
+        <line x1="40" y1="636" x2="1240" y2="636" stroke="#1c1b19" stroke-width="0.8" stroke-opacity="0.1"/>
+        <rect x="40" y="500" width="720" height="84" fill="#a2572c" fill-opacity="0.08"/>
+        <line x1="40" y1="500" x2="760" y2="500" stroke="#a2572c" stroke-width="1" stroke-dasharray="4,3"/>
+        <line x1="40" y1="584" x2="760" y2="584" stroke="#a2572c" stroke-width="1" stroke-dasharray="4,3"/>
+        <rect x="96" y="252" width="420" height="80" rx="4" fill="#1c1b19" stroke="#1c1b19" stroke-width="1" fill-opacity="0.02" stroke-opacity="0.22"/>
+        <rect x="96" y="252" width="40" height="16" rx="2" fill="#f3f1ec" stroke="#1c1b19" stroke-width="1" stroke-opacity="0.22"/>
+        <text x="116" y="264" fill="#4f4b44" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.12em">OPT</text>
+        <text x="146" y="264" fill="#4f4b44" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.04em">[no Vaultry session yet]</text>
+        <line x1="120" y1="96" x2="120" y2="768" stroke="#1c1b19" stroke-width="1" stroke-dasharray="3,3" stroke-opacity="0.2"/>
+        <line x1="304" y1="96" x2="304" y2="768" stroke="#1c1b19" stroke-width="1" stroke-dasharray="3,3" stroke-opacity="0.2"/>
+        <line x1="488" y1="96" x2="488" y2="768" stroke="#1c1b19" stroke-width="1" stroke-dasharray="3,3" stroke-opacity="0.2"/>
+        <line x1="672" y1="96" x2="672" y2="768" stroke="#1c1b19" stroke-width="1" stroke-dasharray="3,3" stroke-opacity="0.2"/>
+        <rect x="300" y="132" width="8" height="40" fill="#1c1b19" stroke="#4f4b44" stroke-width="0.8" fill-opacity="0.06"/>
+        <rect x="484" y="204" width="8" height="192" fill="#1c1b19" stroke="#4f4b44" stroke-width="0.8" fill-opacity="0.06"/>
+        <rect x="300" y="444" width="8" height="168" fill="#1c1b19" stroke="#4f4b44" stroke-width="0.8" fill-opacity="0.06"/>
+        <rect x="668" y="516" width="8" height="56" fill="#1c1b19" stroke="#4f4b44" stroke-width="0.8" fill-opacity="0.06"/>
+        <rect x="300" y="664" width="8" height="92" fill="#1c1b19" stroke="#4f4b44" stroke-width="0.8" fill-opacity="0.06"/>
+        <rect x="668" y="664" width="8" height="92" fill="#1c1b19" stroke="#4f4b44" stroke-width="0.8" fill-opacity="0.06"/>
+        <line x1="120" y1="136" x2="300" y2="136" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#d-07-sign-in-through-vaultry-arrow)"/>
+        <rect x="146" y="119" width="131" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="212" y="128" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">GET /SNAP · NO SESSION</text>
+        <line x1="304" y1="168" x2="124" y2="168" stroke="#4f4b44" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#d-07-sign-in-through-vaultry-arrow)"/>
+        <rect x="144" y="151" width="137" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="212" y="160" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">303 + SNAP_STATE COOKIE</text>
+        <line x1="120" y1="208" x2="484" y2="208" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#d-07-sign-in-through-vaultry-arrow)"/>
+        <rect x="328" y="191" width="137" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="396" y="200" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">GET /API/V1/SNAP/LAUNCH</text>
+        <rect x="370" y="213" width="53" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="396" y="222" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">?STATE=S</text>
+        <line x1="488" y1="292" x2="124" y2="292" stroke="#4f4b44" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#d-07-sign-in-through-vaultry-arrow)"/>
+        <rect x="174" y="275" width="75" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="212" y="284" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">SIGN-IN PAGE</text>
+        <line x1="120" y1="320" x2="484" y2="320" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#d-07-sign-in-through-vaultry-arrow)"/>
+        <rect x="325" y="303" width="142" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="396" y="312" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">CREDENTIALS + TWO-FACTOR</text>
+        <path d="M492 346 h32 v16 h-28" fill="none" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#d-07-sign-in-through-vaultry-arrow)"/>
+        <rect x="401" y="341" width="81" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="478" y="350" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end" letter-spacing="0.06em">MAY USE SNAP?</text>
+        <rect x="323" y="355" width="159" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="478" y="364" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end" letter-spacing="0.06em">CODE: 60 S, ONE USE, HASHED</text>
+        <line x1="488" y1="392" x2="124" y2="392" stroke="#4f4b44" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#d-07-sign-in-through-vaultry-arrow)"/>
+        <rect x="144" y="375" width="137" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="212" y="384" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">303 /SNAP/AUTH/CALLBACK</text>
+        <rect x="166" y="397" width="92" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="212" y="406" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">?CODE=C&amp;STATE=S</text>
+        <line x1="120" y1="448" x2="300" y2="448" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#d-07-sign-in-through-vaultry-arrow)"/>
+        <rect x="144" y="431" width="137" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="212" y="440" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">GET CALLBACK?CODE&amp;STATE</text>
+        <path d="M308 466 h32 v16 h-28" fill="none" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#d-07-sign-in-through-vaultry-arrow)"/>
+        <rect x="344" y="461" width="92" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="348" y="470" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.06em">STATE = COOKIE?</text>
+        <line x1="304" y1="524" x2="668" y2="524" stroke="#a2572c" stroke-width="1.6" marker-end="url(#d-07-sign-in-through-vaultry-arrow-accent)"/>
+        <rect x="503" y="507" width="154" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="580" y="516" fill="#a2572c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">POST /INTAKE/GRANTS/REDEEM</text>
+        <rect x="506" y="529" width="148" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="580" y="538" fill="#a2572c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">OIDC TOKEN + CODE + STATE</text>
+        <line x1="672" y1="568" x2="308" y2="568" stroke="#a2572c" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#d-07-sign-in-through-vaultry-arrow-accent)"/>
+        <rect x="512" y="551" width="137" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="580" y="560" fill="#a2572c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">GRANT · SIGNED · 30 MIN</text>
+        <line x1="304" y1="608" x2="124" y2="608" stroke="#4f4b44" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#d-07-sign-in-through-vaultry-arrow)"/>
+        <rect x="149" y="591" width="126" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="212" y="600" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">303 /SNAP · SIGNED IN</text>
+        <rect x="149" y="613" width="126" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="212" y="622" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">GRANT IN SNAP_SESSION</text>
+        <line x1="304" y1="672" x2="668" y2="672" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#d-07-sign-in-through-vaultry-arrow)"/>
+        <rect x="526" y="655" width="109" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="580" y="664" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">POST /INTAKE/ITEMS</text>
+        <rect x="503" y="677" width="154" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="580" y="686" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">BEARER OIDC + GRANT HEADER</text>
+        <path d="M676 700 h32 v16 h-28" fill="none" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#d-07-sign-in-through-vaultry-arrow)"/>
+        <rect x="535" y="695" width="131" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="662" y="704" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end" letter-spacing="0.06em">TENANT FROM GRANT ONLY</text>
+        <rect x="529" y="709" width="137" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="662" y="718" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end" letter-spacing="0.06em">USER ACTIVE? AUDIT BOTH</text>
+        <line x1="672" y1="752" x2="308" y2="752" stroke="#4f4b44" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#d-07-sign-in-through-vaultry-arrow)"/>
+        <rect x="565" y="735" width="30" height="12" rx="2" fill="#f3f1ec"/>
+        <text x="580" y="744" fill="#6b665c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">ITEM</text>
+        <rect x="40" y="40" width="160" height="56" rx="6" fill="#f3f1ec"/>
+        <rect x="40" y="40" width="160" height="56" rx="6" fill="#4f4b44" stroke="#6b665c" stroke-width="1" fill-opacity="0.10"/>
+        <rect x="48" y="48" width="34" height="12" rx="2" fill="none" stroke="#1c1b19" stroke-width="0.8" stroke-opacity="0.3"/>
+        <text x="65" y="57" fill="#4f4b44" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">USER</text>
+        <text x="120" y="74" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Person</text>
+        <text x="120" y="88" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">browser</text>
+        <rect x="224" y="40" width="160" height="56" rx="6" fill="#f3f1ec"/>
+        <rect x="224" y="40" width="160" height="56" rx="6" fill="#ffffff" stroke="#1c1b19" stroke-width="1"/>
+        <rect x="232" y="48" width="28" height="12" rx="2" fill="none" stroke="#1c1b19" stroke-width="0.8" stroke-opacity="0.3"/>
+        <text x="246" y="57" fill="#4f4b44" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">APP</text>
+        <text x="304" y="74" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Snap</text>
+        <text x="304" y="88" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Next.js on Vercel · /snap</text>
+        <rect x="408" y="40" width="160" height="56" rx="6" fill="#f3f1ec"/>
+        <rect x="408" y="40" width="160" height="56" rx="6" fill="#1c1b19" stroke="#1c1b19" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.3"/>
+        <rect x="416" y="48" width="28" height="12" rx="2" fill="none" stroke="#1c1b19" stroke-width="0.8" stroke-opacity="0.3"/>
+        <text x="430" y="57" fill="#4f4b44" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">API</text>
+        <text x="488" y="74" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Vaultry API</text>
+        <text x="488" y="88" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">app.vaultry.app · session</text>
+        <rect x="592" y="40" width="160" height="56" rx="6" fill="#f3f1ec"/>
+        <rect x="592" y="40" width="160" height="56" rx="6" fill="#1c1b19" stroke="#1c1b19" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.3"/>
+        <rect x="600" y="48" width="28" height="12" rx="2" fill="none" stroke="#1c1b19" stroke-width="0.8" stroke-opacity="0.3"/>
+        <text x="614" y="57" fill="#4f4b44" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">API</text>
+        <text x="672" y="74" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Vaultry intake API</text>
+        <text x="672" y="88" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">/api/v1/intake</text>
+        <text x="792" y="56" fill="#1c1b19" font-size="14" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', serif">Vaultry's session cookie never leaves Vaultry:</text>
+        <text x="792" y="74" fill="#1c1b19" font-size="14" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', serif">Snap gets a 30-minute grant, not the session.</text>
+        <rect x="792" y="84" width="196" height="14" rx="2" fill="none" stroke="#a2572c" stroke-width="0.8"/>
+        <text x="890" y="94" fill="#a2572c" font-size="7.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.1em">DESIGNED, NOT BUILT · ADR-026</text>
+        <text x="792" y="136" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">1 · Start at Snap</text>
+        <text x="792" y="156" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">A person opens /snap without a Snap session. Snap sets</text>
+        <text x="792" y="170" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">snap_state (random, HttpOnly, Path=/snap, 5 minutes) and</text>
+        <text x="792" y="184" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">sends the browser to Vaultry's launch route with it.</text>
+        <text x="792" y="272" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">2 · Vaultry signs the person in, issues a code</text>
+        <text x="792" y="292" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">The launch route uses Vaultry's own session, so a signed-in</text>
+        <text x="792" y="306" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">person passes straight through; anyone else gets the usual</text>
+        <text x="792" y="320" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">sign-in with two-factor first. Vaultry checks the person may</text>
+        <text x="792" y="334" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">use Snap (for now, a member of the Snap demo tenant), stores</text>
+        <text x="792" y="348" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">a hashed one-time code bound to user, tenant and state, good</text>
+        <text x="792" y="362" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">for 60 seconds and one use, and redirects to Snap's fixed</text>
+        <text x="792" y="376" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">callback. No redirect parameter means no other destination.</text>
+        <text x="792" y="448" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">3 · Two keys: the token and the code</text>
+        <text x="792" y="468" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">Snap checks the state against its cookie, then redeems the</text>
+        <text x="792" y="482" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">code server to server with its Vercel OIDC token: the token</text>
+        <text x="792" y="496" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">proves Snap's production deployment is calling, the code</text>
+        <text x="792" y="510" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">proves which person sent it. Intake uses a code once; an</text>
+        <text x="792" y="524" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">unknown, expired, used or mismatched code is a 401. Back</text>
+        <text x="792" y="538" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">comes a grant signed by Vaultry for 30 minutes, naming user,</text>
+        <text x="792" y="552" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">tenant and collections. The callback redirects at once, with</text>
+        <text x="792" y="566" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">Referrer-Policy: no-referrer, so the code goes no further.</text>
+        <text x="792" y="668" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">4 · Every intake call after</text>
+        <text x="792" y="688" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">Each call carries both: the OIDC token (Snap is calling) and</text>
+        <text x="792" y="702" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">the grant (on whose behalf). The tenant comes only from the</text>
+        <text x="792" y="716" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">grant, and for now must still be the Snap demo tenant. Intake</text>
+        <text x="792" y="730" fill="#4f4b44" font-size="10" font-family="'Geist', system-ui, sans-serif">checks the user is still active there and audits both.</text>
+        <line x1="40" y1="784" x2="1240" y2="784" stroke="#1c1b19" stroke-width="0.8" stroke-opacity="0.1"/>
+        <text x="40" y="810" fill="#4f4b44" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">LEGEND</text>
+        <line x1="120" y1="806" x2="144" y2="806" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#d-07-sign-in-through-vaultry-arrow)"/>
+        <text x="156" y="810" fill="#4f4b44" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Call</text>
+        <line x1="224" y1="806" x2="248" y2="806" stroke="#4f4b44" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#d-07-sign-in-through-vaultry-arrow)"/>
+        <text x="260" y="810" fill="#4f4b44" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Reply or redirect</text>
+        <path d="M372 800 h18 v10 h-14" fill="none" stroke="#4f4b44" stroke-width="1.2" marker-end="url(#d-07-sign-in-through-vaultry-arrow)"/>
+        <text x="400" y="810" fill="#4f4b44" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Check inside one party</text>
+        <line x1="532" y1="806" x2="556" y2="806" stroke="#a2572c" stroke-width="1.6" marker-end="url(#d-07-sign-in-through-vaultry-arrow-accent)"/>
+        <text x="568" y="810" fill="#4f4b44" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Redeem: token and code checked together</text>
+        <rect x="768" y="800" width="28" height="16" rx="2" fill="#1c1b19" stroke="#1c1b19" stroke-width="1" fill-opacity="0.02" stroke-opacity="0.22"/>
+        <text x="772" y="811" fill="#4f4b44" font-size="7" font-family="'Geist Mono', ui-monospace, monospace">OPT</text>
+        <text x="804" y="810" fill="#4f4b44" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Only when it applies</text>
+      </svg>

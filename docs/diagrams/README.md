@@ -1,6 +1,6 @@
 # Diagrams
 
-Six diagrams of Vaultry and Snap. The first shows Vaultry on AWS as it runs today. The other five show what Snap adds and where Vercel fits. Each one has an SVG, shown below, and an HTML page with notes that would crowd the figure. Open an HTML file in a browser for the full version.
+Seven diagrams of Vaultry and Snap. The first shows Vaultry on AWS as it runs today. The next five show what Snap adds and where Vercel fits. The seventh is designed but not built: how Snap would sign people in through Vaultry. Each one has an SVG, shown below, and an HTML page with notes that would crowd the figure. Open an HTML file in a browser for the full version.
 
 They were drawn with [diagram-design](https://github.com/cathrynlavery/diagram-design) (MIT) in its Graphite style, set by [`.diagram-design`](../../.diagram-design) at the repo root. Every label was checked against the code in this repo or in Vaultry's app and infra repos.
 
@@ -39,3 +39,9 @@ Snap's traces, logs and metrics on Vercel. Each run is one trace. Prompts and ph
 ![How a change reaches production](06-delivery-path.svg)
 
 How a change ships in each repo. Snap gets a preview deployment for every pull request and instant rollback. Vaultry's app and infra repos ship through CI with no preview. That gap is the main delivery argument in the [write-up](../SUBMISSION.md). [HTML version](06-delivery-path.html)
+
+## 7. Signing in to Snap through Vaultry
+
+![Signing in to Snap through Vaultry](07-sign-in-through-vaultry.svg)
+
+Designed, not built: ADR-026 in Vaultry's repo. Today Snap has its own shared login and writes as one demo user. In this design a person goes from Snap to Vaultry's own sign-in, and Vaultry hands Snap a one-time code good for 60 seconds. Snap redeems it server to server with its Vercel OIDC token and gets a 30-minute grant signed by Vaultry. After that, every intake call carries both: the token says Snap is calling, the grant says on whose behalf, and the tenant comes only from the grant. Vaultry's session cookie never leaves Vaultry. [HTML version](07-sign-in-through-vaultry.html)
