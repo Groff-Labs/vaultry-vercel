@@ -6,11 +6,23 @@ The full write-up for Vaultry's engineering lead is in [docs/SUBMISSION.md](docs
 
 ## Try it
 
-- **App:** https://app.vaultry.app/snap
-- **Snap login:** username `reviewer`; the password is sent separately.
-- **Vaultry login,** to see the item land: `vercel-interviewer`, with a password and a TOTP key sent separately.
+**1. Snap, the new app on Vercel**
 
-The demo writes only to a dedicated Vaultry demo tenant with made-up items of each of these kinds.
+- URL: https://app.vaultry.app/snap
+- Username: `reviewer`
+- Password: sent separately
+
+Pick one of the 16 public-domain samples (coins, cards, comics, books, stamps, bullion) or photograph something of your own, check the fields, and save. **History** in the header lists every run on this login.
+
+**2. Vaultry, the existing app on AWS, to see the item land**
+
+- URL: https://app.vaultry.app
+- Username: `vercel-interviewer`
+- Password and two-factor key: sent separately. Add the key to any authenticator app.
+
+After you save in Snap, **Open in Vaultry** takes you to the new item, with its photo. **Add from photo** in Vaultry's sidebar brings you back to Snap.
+
+Both logins reach only a dedicated Vaultry demo tenant with made-up items, so feel free to try anything.
 
 ## How it works
 
