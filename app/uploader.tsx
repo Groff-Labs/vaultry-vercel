@@ -141,19 +141,29 @@ export function Uploader() {
     if (source.size > MAX_SOURCE_BYTES) throw new Error('That photo is too large. Try one under 30 MB.');
   }
 
-  function addToTray(files: FileList | null) {
+  /**
+   * Prepare picked photos as they are added: checked and resized now, so the
+   * preview shows the image Snap will upload (never the picked file itself),
+   * a photo the browser can't open fails here rather than at Start, and Start
+   * doesn't resize twice.
+   */
+  async function addToTray(files: FileList | null) {
     setError(null);
-    const picked = Array.from(files ?? []);
-    try {
-      picked.forEach(check);
-    } catch (e) {
-      setError(friendly(e instanceof Error ? e.message : 'Something went wrong. Try again.'));
-      return;
-    }
     const current = tray ?? [];
     const room = Math.max(0, PHOTO_MAX_COUNT - current.length);
+    const picked = Array.from(files ?? []);
     if (picked.length > room) setError(`Up to ${PHOTO_MAX_COUNT} photos of one item. The extra ones were left out.`);
-    setTray([...current, ...picked.slice(0, room).map((blob) => ({ blob, url: URL.createObjectURL(blob) }))]);
+    try {
+      const prepared: { blob: Blob; url: string }[] = [];
+      for (const file of picked.slice(0, room)) {
+        check(file);
+        const blob = await resize(file);
+        prepared.push({ blob, url: URL.createObjectURL(blob) });
+      }
+      setTray([...current, ...prepared]);
+    } catch (e) {
+      setError(friendly(e instanceof Error ? e.message : 'Something went wrong. Try again.'));
+    }
   }
 
   function removeFromTray(index: number) {
@@ -171,18 +181,21 @@ export function Uploader() {
     });
   }
 
-  /** One photo (the drop zone or a sample) or several (the tray): resize, upload, start one run. */
-  async function begin(sources: Blob | Blob[]) {
+  /**
+   * One photo (the drop zone or a sample) or several (the tray): resize,
+   * upload, start one run. Tray photos arrive already resized (`prepared`).
+   */
+  async function begin(sources: Blob | Blob[], prepared = false) {
     const list = Array.isArray(sources) ? sources : [sources];
     const many = list.length > 1;
     setError(null);
     try {
-      list.forEach(check);
+      if (!prepared) list.forEach(check);
       const pathnames: string[] = [];
       for (const [i, source] of list.entries()) {
         const of = many ? ` ${i + 1} of ${list.length}` : '';
         setPhase({ label: many ? `Preparing photo${of}` : 'Preparing the photo' });
-        const photo = await resize(source);
+        const photo = prepared ? source : await resize(source);
         if (i === 0) setPreview(URL.createObjectURL(photo));
         setPhase({ label: `Uploading${of}`, percent: 0 });
         const blob = await upload('snap/photo.jpg', photo, {
@@ -307,7 +320,7 @@ export function Uploader() {
             <button
               type="button"
               disabled={busy || tray.length === 0}
-              onClick={() => void begin(tray.map((item) => item.blob))}
+              onClick={() => void begin(tray.map((item) => item.blob), true)}
               className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-hover disabled:opacity-50"
             >
               {tray.length > 1 ? `Start with ${tray.length} photos` : 'Start'}
@@ -333,8 +346,10 @@ export function Uploader() {
         tabIndex={-1}
         aria-hidden
         onChange={(e) => {
-          addToTray(e.target.files);
-          e.target.value = '';
+          const files = e.target.files;
+          void addToTray(files).finally(() => {
+            e.target.value = '';
+          });
         }}
       />
 
