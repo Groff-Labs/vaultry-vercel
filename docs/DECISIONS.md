@@ -200,6 +200,7 @@ How to read an entry: **Decision** is what was chosen, **Why** is the reason, **
 - **Why:** Snap should feel like part of Vaultry, not a separate site.
 - **Alternatives:** Snap's own look.
 - **Where:** [#11](https://github.com/Groff-Labs/vaultry-vercel/pull/11), `lib/theme.ts`, `app/globals.css`.
+- **Later (2026-12-15):** Snap gained its own theme switcher in the header, because changing the theme meant going back to Vaultry. It writes the same `vaultry-theme` entry Vaultry reads, changing only `state.theme` and keeping every other field, so Vaultry still defines the format and a choice made in either app shows in both. Vaultry reads the entry when it loads, so an open Vaultry tab picks up a change on its next reload.
 
 ### D22. More kinds, each earning its way in with evals
 
