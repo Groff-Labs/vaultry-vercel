@@ -1,6 +1,6 @@
 /**
- * One durable run per photo: classify, extract, enrich, wait for a person to
- * confirm, then create the item in Vaultry and attach the photo.
+ * One durable run per item: classify, extract, enrich, wait for a person to
+ * confirm, then create the item in Vaultry and attach its photos (one to four).
  *
  * Every side effect is a step, so the runtime records its result and a crash
  * or redeploy resumes from the last finished step instead of starting over
@@ -21,15 +21,18 @@ import { log } from '@/lib/log';
 import { recordModelCall, recordModelCost, recordRun } from '@/lib/metrics';
 import type { RunEvent, Stage } from '@/lib/run-events';
 import { toAttributes, type RunLabels } from '@/lib/run-labels';
+import { runPhotos, type RunPhoto } from '@/lib/run-input';
 import type { BookProposal, CardProposal, CoinProposal, ComicProposal, StampProposal, BullionProposal, VehicleProposal, SupportedKind } from '@/lib/schemas';
 import { ConfirmSchema } from '@/lib/schemas/confirm';
 import { vaultry, vaultryUrl } from '@/lib/vaultry';
 import { COLLECTION_TYPE, toVaultryItem } from '@/lib/vaultry-mapping';
 
 export interface IntakeInput {
-  /** Private Blob pathname of the uploaded photo. */
-  photoPathname: string;
-  contentType: string;
+  /** The item's photos in private Blob, first one first (one to four). */
+  photos?: RunPhoto[];
+  /** Runs started before multi-photo support: one photo. runPhotos() reads both shapes. */
+  photoPathname?: string;
+  contentType?: string;
   /** For AI Gateway spend attribution. */
   tenant: string;
   /** Demo switch: lose Vaultry's first create response, to show the retry replays the same item. */
@@ -59,8 +62,10 @@ async function runIntake(input: IntakeInput, at: { stage: Stage }) {
   // The run id is Vaultry's Idempotency-Key: a retried create returns the
   // item this run already made.
   const { workflowRunId } = getWorkflowMetadata();
+  const photos = runPhotos(input);
 
-  const classified = await classifyStep(input);
+  // The first photo is enough to tell what the item is; the rest help read it.
+  const classified = await classifyStep(photos[0], input.tenant);
   if (classified.kind === 'other') {
     await finish({ type: 'done', outcome: 'not_supported' });
     return { outcome: 'not_supported' as const, kind: 'other' as const };
@@ -68,7 +73,7 @@ async function runIntake(input: IntakeInput, at: { stage: Stage }) {
   const kind = classified.kind;
 
   at.stage = 'extract';
-  const extracted = await extractStep(input, kind);
+  const extracted = await extractStep(photos, input.tenant, kind);
   at.stage = 'enrich';
   // Pricing and the catalog lookup don't depend on each other.
   const [enriched] = await Promise.all([
@@ -101,23 +106,35 @@ async function runIntake(input: IntakeInput, at: { stage: Stage }) {
   at.stage = 'create';
   const created = await createStep(kind, decision.fields, workflowRunId, input.simulateLostResponse === true);
   at.stage = 'photo';
-  await photoStep(created.id, input.photoPathname, input.contentType);
+  // Each photo is its own step, in order, so the first becomes the item's
+  // primary photo. The first behaves as it always has; a later one Vaultry
+  // refuses (its photo cap, say) is reported, and never undoes the save.
+  await photoStep(created.id, photos[0], photos.length === 1 ? 'Photo attached' : `Photo 1 of ${photos.length} attached`);
+  let refused = 0;
+  for (let i = 1; i < photos.length; i += 1) {
+    try {
+      await photoStep(created.id, photos[i], `Photo ${i + 1} of ${photos.length} attached`);
+    } catch {
+      refused += 1;
+    }
+  }
+  if (refused > 0) await photosSummaryStep(photos.length - refused, photos.length);
   await finish({ type: 'done', outcome: 'created', item: created });
   return { outcome: 'created' as const, kind, name: created.name, item: created };
 }
 
 // ---------------------------------------------------------------- steps
 
-async function loadPhoto(pathname: string, contentType: string): Promise<Photo> {
+async function loadPhoto({ pathname, contentType }: RunPhoto): Promise<Photo> {
   const result = await get(pathname, { access: 'private' });
   if (!result || result.statusCode !== 200) throw new FatalError(`Photo ${pathname} is not in Blob`);
   return { data: new Uint8Array(await new Response(result.stream).arrayBuffer()), mediaType: contentType };
 }
 
-async function classifyStep(input: IntakeInput) {
+async function classifyStep(photo: RunPhoto, tenant: string) {
   'use step';
   await emit({ type: 'stage', stage: 'classify', status: 'running' });
-  const { kind, call } = await classifyPhoto(await loadPhoto(input.photoPathname, input.contentType), input.tenant);
+  const { kind, call } = await classifyPhoto(await loadPhoto(photo), tenant);
   recordModelCall('classify', call);
   log.info('snap.classified', { kind, model: call.servedModel, ms: call.ms });
   const label = KIND_LABEL[kind];
@@ -141,12 +158,13 @@ const KIND_LABEL: Record<SupportedKind | 'other', string> = {
 
 type Proposal = CoinProposal | CardProposal | ComicProposal | BookProposal | StampProposal | BullionProposal | VehicleProposal;
 
-async function extractStep(input: IntakeInput, kind: SupportedKind) {
+async function extractStep(photos: RunPhoto[], tenant: string, kind: SupportedKind) {
   'use step';
   const { attempt } = getStepMetadata();
   await emit({ type: 'stage', stage: 'extract', status: attempt > 1 ? 'retrying' : 'running' });
-  const photo = await loadPhoto(input.photoPathname, input.contentType);
-  const { proposal, call } = await EXTRACT_BY_KIND[kind](photo, input.tenant);
+  const loaded = await Promise.all(photos.map(loadPhoto));
+  // One photo goes in alone, exactly as before multi-photo support.
+  const { proposal, call } = await EXTRACT_BY_KIND[kind](loaded.length === 1 ? loaded[0] : loaded, tenant);
   const fellBack = call.servedModel !== call.requestedModel;
   recordModelCall('extract', call);
   log.info('snap.extracted', { kind, model: call.servedModel, fallback: fellBack, ms: call.ms, attempt, inferredFields: proposal.inferred.length });
@@ -363,17 +381,24 @@ async function createStep(kind: SupportedKind, fields: Record<string, unknown>, 
   return { id: created.item.id, name: created.item.name, url: vaultryUrl(created.item.path), replayed: created.replayed };
 }
 
-async function photoStep(itemId: string, pathname: string, contentType: string) {
+async function photoStep(itemId: string, source: RunPhoto, doneDetail: string) {
   'use step';
   await emit({ type: 'stage', stage: 'photo', status: 'running' });
-  const photo = await loadPhoto(pathname, contentType);
-  const ext = contentType === 'image/png' ? 'png' : contentType === 'image/webp' ? 'webp' : 'jpg';
-  await vaultry.attachPhoto(itemId, new Blob([photo.data], { type: contentType }), `snap.${ext}`);
-  await emit({ type: 'stage', stage: 'photo', status: 'done', detail: 'Photo attached' });
+  const photo = await loadPhoto(source);
+  const ext = source.contentType === 'image/png' ? 'png' : source.contentType === 'image/webp' ? 'webp' : 'jpg';
+  await vaultry.attachPhoto(itemId, new Blob([photo.data], { type: source.contentType }), `snap.${ext}`);
+  await emit({ type: 'stage', stage: 'photo', status: 'done', detail: doneDetail });
 }
 // Vaultry's photo route isn't idempotent: one retry only, so a lost
 // response can add at most one duplicate photo.
 photoStep.maxRetries = 1;
+
+/** When Vaultry refused a later photo: say how many made it. The item is saved either way. */
+async function photosSummaryStep(attached: number, total: number) {
+  'use step';
+  log.warn('snap.photos_refused', { attached, total });
+  await emit({ type: 'stage', stage: 'photo', status: 'done', detail: `${attached} of ${total} photos attached; Vaultry refused the rest` });
+}
 
 /** The page's last word on a run that failed for good. Kept short: no stack, no internal detail beyond the message. */
 async function reportFailure(stage: Stage, message: string) {

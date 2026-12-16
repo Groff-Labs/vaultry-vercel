@@ -263,7 +263,8 @@ function stageStates(events: Event[]): Map<Stage, StageState> {
   return states;
 }
 
-export function RunView({ runId, photo }: { runId: string; photo: string | null }) {
+export function RunView({ runId, photos }: { runId: string; photos: string[] }) {
+  const [photo, ...morePhotos] = photos;
   const { events, connected } = useRunEvents(runId);
 
   const stages = useMemo(() => stageStates(events), [events]);
@@ -302,6 +303,16 @@ export function RunView({ runId, photo }: { runId: string; photo: string | null 
         {photo ? (
           // eslint-disable-next-line @next/next/no-img-element -- a private, session-only image
           <img src={withBase(`/api/photo?pathname=${encodeURIComponent(photo)}`)} alt="The photo being read" className="w-full rounded-lg border border-border" />
+        ) : null}
+        {morePhotos.length > 0 ? (
+          <ul className="flex gap-2" aria-label="More photos of this item">
+            {morePhotos.map((p, i) => (
+              <li key={p} className="h-20 w-20 overflow-hidden rounded-md border border-border bg-bg-secondary">
+                {/* eslint-disable-next-line @next/next/no-img-element -- a private, session-only image */}
+                <img src={withBase(`/api/photo?pathname=${encodeURIComponent(p)}`)} alt={`Photo ${i + 2} of ${photos.length}`} className="h-full w-full object-cover" />
+              </li>
+            ))}
+          </ul>
         ) : null}
         <section aria-labelledby="progress-heading" className="space-y-3">
           <h2 id="progress-heading" className="text-sm font-semibold uppercase tracking-wide text-text-secondary">
