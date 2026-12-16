@@ -124,7 +124,7 @@
         <text x="744" y="333" fill="#1c1b19" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">ALERTS</text>
         <text x="720" y="352" fill="#1c1b19" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif">Vercel monitors</text>
         <text x="720" y="370" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">failed production run · 15 min</text>
-        <text x="720" y="384" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">Vaultry intake non-2xx · 15 min</text>
+        <text x="720" y="384" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">Vaultry intake errors · 15 min</text>
         <text x="720" y="398" fill="#4f4b44" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">AI spend over $2 a day</text>
 
         <!-- Node: Vaultry on AWS (external) -->

@@ -25,7 +25,19 @@ export function recordModelCost(step: string, model: string, usd: number) {
   metric('snap.ai.cost_usd', usd, { step, model });
 }
 
+/**
+ * What a call to Vaultry meant, for alerting: `ok` (2xx), `miss` (a catalog
+ * lookup's 404: the provider has no record, an expected answer the run skips
+ * past) or `error` (everything else, including network failures). The
+ * "Vaultry intake errors" monitor counts `error` only.
+ */
+export function vaultryOutcome(operation: string, status: number): 'ok' | 'miss' | 'error' {
+  if (status >= 200 && status < 300) return 'ok';
+  if (operation === 'lookup' && status === 404) return 'miss';
+  return 'error';
+}
+
 export function recordVaultryCall(operation: string, status: number, ms: number) {
   const statusClass = status === 0 ? 'network' : `${Math.floor(status / 100)}xx`;
-  metric('snap.vaultry.duration_ms', ms, { operation, status: statusClass });
+  metric('snap.vaultry.duration_ms', ms, { operation, status: statusClass, outcome: vaultryOutcome(operation, status) });
 }

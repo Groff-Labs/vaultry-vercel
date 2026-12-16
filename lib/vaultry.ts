@@ -12,7 +12,7 @@
 import { getVercelOidcToken } from '@vercel/oidc';
 import { FatalError, RetryableError } from 'workflow';
 import { log } from '@/lib/log';
-import { recordVaultryCall } from '@/lib/metrics';
+import { recordVaultryCall, vaultryOutcome } from '@/lib/metrics';
 import type { BookRecord, CardCandidate, ComicCandidate, PsaRecord, VinRecord } from '@/lib/run-events';
 
 const AUDIENCE = process.env.VAULTRY_INTAKE_AUDIENCE ?? 'vaultry-intake';
@@ -56,7 +56,12 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   const body = (await res.json().catch(() => ({}))) as { data?: T; error?: string; code?: string };
   if (res.ok) return body.data as T;
 
-  log.warn('vaultry.call_rejected', { operation, status: res.status, code: body.code ?? null, ms });
+  if (vaultryOutcome(operation, res.status) === 'miss') {
+    // No record at the provider: expected, and the run carries on without it.
+    log.info('vaultry.lookup_miss', { status: res.status, ms });
+  } else {
+    log.warn('vaultry.call_rejected', { operation, status: res.status, code: body.code ?? null, ms });
+  }
   const message = `Vaultry ${res.status} on ${method} ${path}: ${body.error ?? 'no body'}`;
   if (res.status === 409 || res.status === 429 || res.status >= 500) {
     const retryAfter = Number(res.headers.get('retry-after'));
