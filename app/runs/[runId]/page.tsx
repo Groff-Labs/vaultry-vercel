@@ -8,7 +8,9 @@ export const metadata: Metadata = { title: 'Your item' };
 async function Run({ params, searchParams }: { params: PageProps<'/runs/[runId]'>['params']; searchParams: PageProps<'/runs/[runId]'>['searchParams'] }) {
   const { runId } = await params;
   const { photo } = await searchParams;
-  return <RunView runId={runId} photo={typeof photo === 'string' ? photo : null} />;
+  // One `photo` per uploaded image, first one first.
+  const photos = (Array.isArray(photo) ? photo : photo ? [photo] : []).slice(0, 4);
+  return <RunView runId={runId} photos={photos} />;
 }
 
 export default function RunPage({ params, searchParams }: PageProps<'/runs/[runId]'>) {

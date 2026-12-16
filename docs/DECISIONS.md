@@ -34,6 +34,7 @@ How to read an entry: **Decision** is what was chosen, **Why** is the reason, **
 | D24 | 2026-12-15 | Release through Rolling Releases | [#15](https://github.com/Groff-Labs/vaultry-vercel/pull/15), [#17](https://github.com/Groff-Labs/vaultry-vercel/pull/17) |
 | D25 | 2026-12-15 | Per-user sign-in designed, not built | [#17](https://github.com/Groff-Labs/vaultry-vercel/pull/17) |
 | D26 | 2026-12-15 | Run history from plaintext run attributes | this PR |
+| D27 | 2026-12-15 | Up to four photos of one item | this PR |
 
 ## Entries
 
@@ -241,4 +242,11 @@ How to read an entry: **Decision** is what was chosen, **Why** is the reason, **
 - **Why:** on Vercel, Workflow encrypts each run's input, output and stream with a per-run key, so a run list can't read an item's name from them. Attributes are the documented plaintext metadata for listing and filtering runs. They hold demo data only: kind, name, outcome, the Vaultry link and the photo's Blob path, never the fields a person edited. The Storage API shows a run the moment it starts; the Analytics API serves a plan-limited window that trails the live state by a few seconds. Writes are best effort, so a label can never fail a run.
 - **Alternatives:** decrypting each run's output with `getRun` (one call per row and only for finished runs), a table of runs in Vaultry or Blob (a second store to keep in step), or the Analytics API.
 - **Where:** this PR: `lib/run-labels.ts`, `lib/history.ts`, `app/runs/page.tsx`, the label writes in `workflows/intake.ts`. Runs from before it show as "Finished" with no name.
+
+### D27. Up to four photos of one item
+
+- **Decision:** a run takes one to four photos of the same item. Classify reads only the first photo; extract reads all of them in one model call, told they show one item from different sides; after the save, each photo is attached as its own step, in order, so the first is the item's primary photo. One photo sends exactly what Snap sent before, and the drop zone and samples still start a run in one click; several photos go through a separate "Add up to 4 photos" tray.
+- **Why:** the back of a card, a coin's reverse, a bar's assay card or an ISBN on a copyright page often holds the fields the front lacks. One extract call lets the model reconcile the photos itself, at about the cost of one longer call. Classifying the first photo is enough to tell what the item is, and keeps that call cheap. One attach per step keeps each upload retried on its own; the first behaves as it always has, and a later one Vaultry refuses (its photo cap, say) is reported without undoing the save.
+- **Alternatives:** one extract call per photo and a merge in code (more calls, and conflicting fields to settle by rule), or classifying every photo (more cost for the same answer).
+- **Where:** `lib/run-input.ts` (accepts the old one-photo input too), `lib/ai/vision.ts`, `workflows/intake.ts`, `app/api/runs/route.ts`, `app/uploader.tsx`, the run page.
 
