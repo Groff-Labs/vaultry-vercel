@@ -19,10 +19,18 @@
  *   Vercel's own deployment protection.
  * - The header is removed before the request reaches the app, so it never
  *   lands in logs or traces.
+ *
+ * It also sends a signed-out visitor straight to /login before a page
+ * renders. Without that, the page's prerendered shell (header, title,
+ * "How it works") painted for a moment before the session check in the
+ * streamed part redirected. This is for the experience only: every page
+ * and route still checks the session itself (lib/session.ts), so a gap
+ * here can't open anything.
  */
 import { timingSafeEqual } from 'node:crypto';
 import { NextResponse, type NextRequest } from 'next/server';
 import { BASE_PATH } from '@/lib/base-path';
+import { SESSION_COOKIE, isValidSession } from '@/lib/session';
 
 const HEADER = 'x-snap-origin-verify';
 
@@ -38,9 +46,38 @@ function appPath(request: NextRequest): string {
   return p.startsWith(BASE_PATH) ? p.slice(BASE_PATH.length) || '/' : p;
 }
 
+/** Pages that need a session. API routes answer 401 themselves; /login is public. */
+function isProtectedPage(path: string): boolean {
+  return path === '/' || path === '/runs' || path.startsWith('/runs/');
+}
+
+/**
+ * A protected page requested without a valid session goes to /login at
+ * once, before anything renders. That includes an in-app navigation after a
+ * session expires; the router then loads the login page in full.
+ */
+function signInFirst(request: NextRequest): Response | null {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return null;
+  if (!isProtectedPage(appPath(request))) return null;
+  if (isValidSession(request.cookies.get(SESSION_COOKIE)?.value)) return null;
+  return NextResponse.redirect(loginUrl(request), 307);
+}
+
+/**
+ * Where /login lives for this visitor. A proxy redirect must be absolute.
+ * In production that is the canonical address (SNAP_PUBLIC_URL), because the
+ * host this deployment sees is the vercel.app origin CloudFront calls, not
+ * app.vaultry.app. Elsewhere, the request's own origin.
+ */
+function loginUrl(request: NextRequest): string {
+  const canonical = process.env.VERCEL_ENV === 'production' ? process.env.SNAP_PUBLIC_URL : undefined;
+  if (canonical) return `${canonical.replace(/\/$/, '')}/login`;
+  return `${request.nextUrl.origin}${BASE_PATH}/login`;
+}
+
 export function proxy(request: NextRequest) {
-  if (process.env.VERCEL_ENV !== 'production') return NextResponse.next();
   if (appPath(request).startsWith('/.well-known/workflow/')) return NextResponse.next();
+  if (process.env.VERCEL_ENV !== 'production') return signInFirst(request) ?? NextResponse.next();
 
   const expected = process.env.SNAP_ORIGIN_VERIFY;
   if (!expected) {
@@ -50,6 +87,8 @@ export function proxy(request: NextRequest) {
 
   const presented = request.headers.get(HEADER) ?? '';
   if (presented && safeEqual(presented, expected)) {
+    const signIn = signInFirst(request);
+    if (signIn) return signIn;
     const headers = new Headers(request.headers);
     headers.delete(HEADER);
     return NextResponse.next({ request: { headers } });

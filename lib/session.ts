@@ -2,7 +2,8 @@
  * Demo sign-in (decision D4): one shared test user, so a reviewer can reach
  * the app without an account. The session is an HMAC-signed cookie
  * ("<expiry>.<signature>"), checked in every route and page that needs it,
- * not in a proxy, so a matcher mistake can't open a route.
+ * not only in a proxy, so a matcher mistake can't open a route. proxy.ts
+ * also redirects a signed-out page load early, for the experience only.
  */
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { io } from 'next/cache';
