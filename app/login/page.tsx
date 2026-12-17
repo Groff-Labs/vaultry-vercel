@@ -31,9 +31,9 @@ export default function LoginPage({ searchParams }: PageProps<'/login'>) {
           <input name="password" type="password" autoComplete="current-password" required className="w-full rounded-lg border border-border bg-bg-primary px-3 py-2 text-sm text-text-primary placeholder:text-text-muted focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary" />
         </label>
         <label className="block space-y-1 text-sm font-medium text-text-primary">
-          <span>Your name</span>
+          <span>Your name <span className="font-normal text-text-secondary">(optional)</span></span>
           <input name="name" autoComplete="name" maxLength={40} aria-describedby="name-help" className="w-full rounded-lg border border-border bg-bg-primary px-3 py-2 text-sm text-text-primary placeholder:text-text-muted focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary" />
-          <span id="name-help" className="block text-xs font-normal text-text-secondary">Optional. Shown next to your runs in History so the team can tell reviewers apart.</span>
+          <span id="name-help" className="block text-xs font-normal text-text-secondary">Shown next to your runs in History so the team can tell reviewers apart.</span>
         </label>
         <Suspense fallback={null}>
           <ErrorNote searchParams={searchParams as Promise<{ error?: string }>} />

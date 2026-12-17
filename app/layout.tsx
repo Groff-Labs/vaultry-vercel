@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
+import { Suspense } from 'react';
 import { ThemeSync } from './components/theme-sync';
 import { THEME_SCRIPT } from '@/lib/theme';
 import { ThemeSelect } from './components/theme-select';
+import { SignOut } from './components/sign-out';
 import './globals.css';
 
 const REPO_URL = 'https://github.com/Groff-Labs/vaultry-vercel';
@@ -45,28 +47,31 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           Skip to content
         </a>
         <header className="border-b border-border bg-bg-secondary">
-          <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6">
+          <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6">
             <Link href="/" aria-label="Vaultry Snap, home" className="flex items-center gap-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-white">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-white">
                 <CameraGlyph />
               </span>
               <span className="hidden text-lg font-semibold text-text-primary sm:inline">Vaultry</span>
               <span className="hidden rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-link sm:inline">Snap</span>
             </Link>
-            <nav aria-label="Snap" className="flex items-center gap-1.5 sm:gap-2">
+            <nav aria-label="Snap" className="flex items-center gap-1 sm:gap-2">
               <ThemeSelect />
               <Link
                 href="/runs"
-                className="rounded-lg px-2 py-1.5 text-sm font-medium text-text-primary transition-colors hover:bg-bg-tertiary sm:px-2.5"
+                className="rounded-lg px-1.5 py-1.5 text-sm font-medium text-text-primary transition-colors hover:bg-bg-tertiary sm:px-2.5"
               >
                 History
               </Link>
               <a
                 href={VAULTRY_URL}
-                className="rounded-lg border border-border bg-bg-primary px-2.5 py-1.5 text-sm font-medium text-text-primary transition-colors hover:bg-bg-tertiary sm:px-3"
+                className="rounded-lg border border-border bg-bg-primary px-2 py-1.5 text-sm font-medium text-text-primary transition-colors hover:bg-bg-tertiary sm:px-3"
               >
                 <span className="hidden sm:inline">Back to </span>Vaultry
               </a>
+              <Suspense fallback={null}>
+                <SignOut />
+              </Suspense>
             </nav>
           </div>
         </header>

@@ -34,7 +34,7 @@ export function ThemeSelect() {
         value={choice}
         onChange={(e) => writeThemeChoice(e.target.value as ThemeChoice)}
         title="Theme, shared with Vaultry"
-        className="rounded-lg border border-border bg-bg-primary py-1.5 pl-2 pr-6 text-sm sm:pl-2.5 sm:pr-7 font-medium text-text-primary transition-colors hover:bg-bg-tertiary focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+        className="w-[6.25rem] rounded-lg border border-border bg-bg-primary py-1.5 pl-2 pr-6 text-sm sm:w-auto sm:pl-2.5 sm:pr-7 font-medium text-text-primary transition-colors hover:bg-bg-tertiary focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
       >
         {THEME_CHOICES.map((c) => (
           <option key={c.value} value={c.value}>
