@@ -5,7 +5,8 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { withBase } from '@/lib/base-path';
 import { PHOTO_MAX_COUNT } from '@/lib/photos';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { CameraCapture, canUseCamera } from './components/camera-capture';
 
 /**
  * Public-domain or CC0 samples, grouped by kind. Each is one of the eval
@@ -62,6 +63,12 @@ const SAMPLE_GROUPS = [
   },
 ];
 
+/** Whether this browser can open a camera; false during server rendering, so there's no mismatch. */
+const noSubscribe = () => () => {};
+function useCameraAvailable(): boolean {
+  return useSyncExternalStore(noSubscribe, canUseCamera, () => false);
+}
+
 const slug = (kind: string) => kind.toLowerCase().replace(/\s+/g, '-');
 
 const LONG_EDGE = 1600;
@@ -112,6 +119,10 @@ export function Uploader() {
   // person hasn't asked for more than one: then a single photo starts at once.
   const [tray, setTray] = useState<{ blob: Blob; url: string }[] | null>(null);
   const trayInput = useRef<HTMLInputElement>(null);
+  const mainInput = useRef<HTMLInputElement>(null);
+  // The in-page camera: for one photo (starts the run) or for the tray.
+  const [camera, setCamera] = useState<'single' | 'tray' | null>(null);
+  const cameraAvailable = useCameraAvailable();
   const busy = phase !== null;
 
   // With Cache Components, Next.js keeps this page mounted but hidden (React
@@ -131,6 +142,8 @@ export function Uploader() {
         for (const item of items ?? []) URL.revokeObjectURL(item.url);
         return null;
       });
+      // The camera dialog turns its own stream off as it hides; close it too.
+      setCamera(null);
     };
   }, []);
 
@@ -147,11 +160,10 @@ export function Uploader() {
    * a photo the browser can't open fails here rather than at Start, and Start
    * doesn't resize twice.
    */
-  async function addToTray(files: FileList | null) {
+  async function addToTray(picked: Blob[]) {
     setError(null);
     const current = tray ?? [];
     const room = Math.max(0, PHOTO_MAX_COUNT - current.length);
-    const picked = Array.from(files ?? []);
     if (picked.length > room) setError(`Up to ${PHOTO_MAX_COUNT} photos of one item. The extra ones were left out.`);
     try {
       const prepared: { blob: Blob; url: string }[] = [];
@@ -250,6 +262,7 @@ export function Uploader() {
           <span className="text-sm text-text-secondary">One item, its front, cover, label or VIN plate facing the camera. JPEG, PNG or WebP.</span>
         )}
         <input
+          ref={mainInput}
           type="file"
           accept="image/jpeg,image/png,image/webp,image/heic"
           capture="environment"
@@ -264,6 +277,21 @@ export function Uploader() {
           }}
         />
       </label>
+
+      {cameraAvailable && tray === null ? (
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => setCamera('single')}
+          className="flex items-center gap-2 rounded-lg border border-border bg-bg-primary px-4 py-2 text-sm font-medium text-text-primary transition-colors hover:bg-bg-tertiary disabled:opacity-50"
+        >
+          <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.75">
+            <path d="M4 8h3l2-3h6l2 3h3v11H4z" strokeLinejoin="round" />
+            <circle cx="12" cy="13" r="3.5" />
+          </svg>
+          Use camera
+        </button>
+      ) : null}
 
       {tray === null ? (
         <p className="text-sm text-text-secondary">
@@ -317,6 +345,16 @@ export function Uploader() {
                 {tray.length === 0 ? 'Choose photos' : 'Add another photo: the back, reverse, label or ISBN'}
               </button>
             ) : null}
+            {cameraAvailable && tray.length < PHOTO_MAX_COUNT ? (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => setCamera('tray')}
+                className="rounded-lg border border-border bg-bg-primary px-4 py-2 text-sm font-medium text-text-primary transition-colors hover:bg-bg-tertiary disabled:opacity-50"
+              >
+                Take a photo
+              </button>
+            ) : null}
             <button
               type="button"
               disabled={busy || tray.length === 0}
@@ -346,12 +384,24 @@ export function Uploader() {
         tabIndex={-1}
         aria-hidden
         onChange={(e) => {
-          const files = e.target.files;
+          const files = Array.from(e.target.files ?? []);
           void addToTray(files).finally(() => {
             e.target.value = '';
           });
         }}
       />
+
+      {camera ? (
+        <CameraCapture
+          title={camera === 'single' ? 'Take a photo of the item' : `Photo ${(tray?.length ?? 0) + 1} of up to ${PHOTO_MAX_COUNT}`}
+          onClose={() => setCamera(null)}
+          onCapture={(photo) => {
+            if (camera === 'tray') void addToTray([photo]);
+            else void begin(photo);
+          }}
+          onChooseFile={() => (camera === 'tray' ? trayInput.current : mainInput.current)?.click()}
+        />
+      ) : null}
 
       <div aria-live="polite" className="sr-only">
         {phase ? `${phase.label}${phase.percent !== undefined ? ` ${phase.percent} percent` : ''}` : ''}

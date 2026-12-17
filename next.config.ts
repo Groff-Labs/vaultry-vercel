@@ -11,6 +11,11 @@ const nextConfig: NextConfig = {
     // The bare vercel.app root has nothing under the base path.
     return [{ source: '/', destination: BASE_PATH, basePath: false, permanent: false }];
   },
+  // The camera is for Snap's own pages only (the in-page photo capture);
+  // microphone and location are never used, so they're off.
+  async headers() {
+    return [{ source: '/:path*', headers: [{ key: 'Permissions-Policy', value: 'camera=(self), microphone=(), geolocation=()' }] }];
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
