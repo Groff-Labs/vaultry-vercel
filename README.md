@@ -28,6 +28,7 @@ Both logins reach only a dedicated Vaultry demo tenant with made-up items, so fe
 
 - Snap is served at `/snap` on the Vaultry app's own domain, through Vaultry's CloudFront and WAF; in Vaultry's demo tenant, "Add from photo" opens it. Snap answers only requests that carry CloudFront's origin secret, and CloudFront forwards only Snap's session cookie and Vercel's canary cookie, never Vaultry's.
 - The browser resizes the photo to 1600 px and uploads it straight to private Vercel Blob with a short-lived token. Up to four photos of one item work too (front, back, a label or an ISBN): they are read together and all attached.
+- **Use camera** takes the photo in the page, on a phone or a laptop webcam, with a retake before anything uploads; it works in the multi-photo tray too.
 - A durable Workflow run classifies the photo (Haiku 5.5), then extracts typed fields (Sonnet 5.5, with Gemini 3.7 Flash as a different-provider fallback), all through AI Gateway with zero data retention.
 - Where Vaultry has a catalog lookup, the run asks it for matches: Scryfall and Pokemon TCG for cards, a PSA cert on a slab, Comic Vine for comics, an ISBN for books, and NHTSA for a VIN.
 - The run pauses until a person checks the fields; fields the model inferred rather than read are flagged. Nothing is written before the person saves.

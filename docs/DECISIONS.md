@@ -36,6 +36,7 @@ How to read an entry: **Decision** is what was chosen, **Why** is the reason, **
 | D26 | 2026-12-15 | Run history from plaintext run attributes | [#24](https://github.com/Groff-Labs/vaultry-vercel/pull/24) |
 | D27 | 2026-12-15 | Up to four photos of one item | [#28](https://github.com/Groff-Labs/vaultry-vercel/pull/28) |
 | D28 | 2026-12-16 | A sign-in audit trail on the shared login | [#30](https://github.com/Groff-Labs/vaultry-vercel/pull/30) |
+| D29 | 2026-12-16 | Take photos with the camera in the page | this PR |
 
 ## Entries
 
@@ -257,3 +258,13 @@ How to read an entry: **Decision** is what was chosen, **Why** is the reason, **
 - **Why:** everyone signs in as `reviewer`, so the login alone can't tell reviewers apart, and the person running the demo wants to know who has looked. The name and id go inside the existing cookie because CloudFront forwards only Snap's session cookie (and Vercel's canary cookie) to Snap; a new cookie would never arrive. The IP address and browser are logged because they are what distinguishes visitors without accounts, and the form says so under the button. Nothing is stored beyond Vercel's own log retention, and the password and cookie are never logged.
 - **Alternatives:** a login per reviewer (accounts to issue and revoke for a short demo), a separate audit table (a store to run for a handful of rows), or logging nothing and guessing from run times.
 - **Where:** [#30](https://github.com/Groff-Labs/vaultry-vercel/pull/30): `lib/session.ts` (the `v2` format, `readSession`, `cleanName`), `lib/audit.ts`, `app/api/login/route.ts`, `app/api/logout/route.ts`, `app/login/page.tsx`, the `by` and `session` labels in `lib/run-labels.ts` and `app/api/runs/route.ts`, and History. Sessions in the older format are refused, so everyone signs in once more after this ships.
+
+### D29. Take photos with the camera in the page
+
+- **Decision:** a "Use camera" button opens a dialog with a live preview from the browser's own `getUserMedia` (rear camera first on phones, Switch camera when there is more than one), Take photo, then Use photo or Retake. The shot is a JPEG from a canvas and goes through the same pipeline as a chosen file: one photo starts the run; in the multi-photo tray it adds a photo, so a person can shoot the front and the back.
+- **Why:** on a laptop the file picker can't reach the webcam, and on a phone the picker's camera mode varies by browser. A dialog gives one flow everywhere, with a retake before anything uploads.
+- **Alternatives:** a scanning library such as html5-qrcode (a dependency for something the browser does natively; barcode scanning is a separate follow-up), or relying on the file input's `capture` attribute alone (kept as is: the drop zone still offers it).
+- **The camera turns off whenever it isn't needed:** after each shot, on Cancel or Escape, when the page is hidden (React Activity) or unmounted. A stream that arrives after the dialog closed is stopped at once.
+- **Headers:** nothing blocked the camera: CloudFront's `/snap` behaviors set no Permissions-Policy, and Vaultry's own policy (`camera=(self)`) is set by Vaultry's API on its own responses, not on Snap's. Snap now sends `Permissions-Policy: camera=(self), microphone=(), geolocation=()` on every response: the camera for Snap's own pages only, the rest off.
+- **Where:** this PR: `app/components/camera-capture.tsx`, `app/uploader.tsx`, `next.config.ts`.
+
