@@ -10,9 +10,26 @@
  * The visitor's IP address. Behind Vaultry's CloudFront the first entry of
  * x-forwarded-for is the viewer; later entries are proxies.
  */
+/**
+ * Set by Vaultry's CloudFront edge function from the visitor's own address.
+ * proxy.ts keeps it only on requests that carry Snap's origin secret and
+ * removes it from every other request, so a visitor can't supply it.
+ */
+export const VIEWER_IP_HEADER = 'x-snap-viewer-ip';
+
+/** An IPv4 or IPv6 address, nothing else, so a header can't inject text into a log line. */
+const IP = /^[0-9A-Fa-f:.]{2,45}$/;
+
+/**
+ * The visitor's IP. Behind CloudFront, Vercel sees CloudFront as the client,
+ * so x-forwarded-for starts with an edge address; the edge function's header
+ * carries the real one. Elsewhere (previews, local), x-forwarded-for.
+ */
 export function clientIp(headers: Headers): string | null {
+  const viewer = headers.get(VIEWER_IP_HEADER)?.trim();
+  if (viewer && IP.test(viewer)) return viewer;
   const first = headers.get('x-forwarded-for')?.split(',')[0]?.trim();
-  return first || null;
+  return first && IP.test(first) ? first : null;
 }
 
 /** The viewer's country, only if an edge in front of Snap sends one. */
