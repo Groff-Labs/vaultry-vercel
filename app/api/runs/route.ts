@@ -4,7 +4,7 @@ import { start } from 'workflow/api';
 import { z } from 'zod';
 import { log } from '@/lib/log';
 import { RUN_LABEL, short } from '@/lib/run-labels';
-import { hasSession } from '@/lib/session';
+import { currentSession } from '@/lib/session';
 import { intakeWorkflow } from '@/workflows/intake';
 import { PHOTO_MAX_BYTES, PHOTO_MAX_COUNT, PHOTO_PATHNAME, PHOTO_TYPES } from '@/lib/photos';
 
@@ -20,7 +20,9 @@ const StartSchema = z
 
 /** Start one intake run for one to four photos of an item, already in Blob. */
 export async function POST(request: Request) {
-  if (!(await hasSession())) return NextResponse.json({ error: 'Sign in first' }, { status: 401 });
+  const session = await currentSession();
+  if (!session) return NextResponse.json({ error: 'Sign in first' }, { status: 401 });
+  const by = session.name || 'reviewer';
   const parsed = StartSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: 'Invalid request' }, { status: 400 });
 
@@ -41,10 +43,12 @@ export async function POST(request: Request) {
     simulateLostResponse: parsed.data.simulateLostResponse === true,
   }], {
     // Plaintext, for the history page: the run's own input is encrypted.
-    attributes: { [RUN_LABEL.photo]: short(blob.pathname) },
+    attributes: { [RUN_LABEL.photo]: short(blob.pathname), [RUN_LABEL.by]: short(by), [RUN_LABEL.session]: session.id },
   });
   log.info('snap.run_started', {
     runId: run.runId,
+    by,
+    session: session.id,
     contentType: blob.contentType,
     bytes: blobs.reduce((sum, b) => sum + b!.size, 0),
     photos: photos.length,

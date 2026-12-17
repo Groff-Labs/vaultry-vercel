@@ -58,6 +58,7 @@ function Row({ run, now }: { run: HistoryRun; now: number }) {
           <span className={`rounded px-1.5 py-0.5 font-semibold ${state.className}`}>{state.label}</span>
           {run.kind && run.name ? <span>{KIND[run.kind] ?? run.kind}</span> : null}
           <time dateTime={run.createdAt}>{ago(run.createdAt, now)}</time>
+          {run.by ? <span>by {run.by}</span> : null}
         </p>
       </div>
       <div className="flex w-full justify-end gap-4 text-sm sm:w-auto sm:shrink-0">
