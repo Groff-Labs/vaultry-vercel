@@ -31,6 +31,7 @@ import { timingSafeEqual } from 'node:crypto';
 import { NextResponse, type NextRequest } from 'next/server';
 import { BASE_PATH } from '@/lib/base-path';
 import { SESSION_COOKIE, isValidSession } from '@/lib/session';
+import { VIEWER_IP_HEADER } from '@/lib/audit';
 
 const HEADER = 'x-snap-origin-verify';
 
@@ -77,7 +78,12 @@ function loginUrl(request: NextRequest): string {
 
 export function proxy(request: NextRequest) {
   if (appPath(request).startsWith('/.well-known/workflow/')) return NextResponse.next();
-  if (process.env.VERCEL_ENV !== 'production') return signInFirst(request) ?? NextResponse.next();
+  if (process.env.VERCEL_ENV !== 'production') {
+    // Not behind CloudFront: nothing vouches for a viewer IP header, so drop any a visitor sent.
+    const headers = new Headers(request.headers);
+    headers.delete(VIEWER_IP_HEADER);
+    return signInFirst(request) ?? NextResponse.next({ request: { headers } });
+  }
 
   const expected = process.env.SNAP_ORIGIN_VERIFY;
   if (!expected) {
@@ -89,6 +95,8 @@ export function proxy(request: NextRequest) {
   if (presented && safeEqual(presented, expected)) {
     const signIn = signInFirst(request);
     if (signIn) return signIn;
+    // The origin secret proves CloudFront sent this, so its viewer IP header
+    // (set from the visitor's address at the edge) is kept for the audit log.
     const headers = new Headers(request.headers);
     headers.delete(HEADER);
     return NextResponse.next({ request: { headers } });
