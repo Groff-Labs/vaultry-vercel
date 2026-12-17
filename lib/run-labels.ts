@@ -6,8 +6,9 @@
  * attributes are the documented exception: plaintext metadata meant for
  * listing and filtering runs. Snap writes only what the history page shows,
  * all of it demo data: the kind, the item's name, where the run is, how it
- * ended, the Vaultry link and the photo's Blob pathname. Nothing secret, and
- * never the fields a person edited.
+ * ended, the Vaultry link, the photo's Blob pathname, and who started it
+ * (the optional name from the sign-in form and the sign-in's session id).
+ * Nothing secret, and never the fields a person edited.
  */
 export const RUN_LABEL = {
   kind: 'kind',
@@ -19,6 +20,10 @@ export const RUN_LABEL = {
   item: 'item',
   failedAt: 'failedAt',
   photo: 'photo',
+  /** The name typed at sign-in, or "reviewer" when none was given. */
+  by: 'by',
+  /** The sign-in's random session id, matching the `snap.login` log line. */
+  session: 'session',
 } as const;
 
 const MAX_BYTES = 256;

@@ -35,6 +35,7 @@ How to read an entry: **Decision** is what was chosen, **Why** is the reason, **
 | D25 | 2026-12-15 | Per-user sign-in designed, not built | [#17](https://github.com/Groff-Labs/vaultry-vercel/pull/17) |
 | D26 | 2026-12-15 | Run history from plaintext run attributes | this PR |
 | D27 | 2026-12-15 | Up to four photos of one item | this PR |
+| D28 | 2026-12-16 | A sign-in audit trail on the shared login | this PR |
 
 ## Entries
 
@@ -250,3 +251,9 @@ How to read an entry: **Decision** is what was chosen, **Why** is the reason, **
 - **Alternatives:** one extract call per photo and a merge in code (more calls, and conflicting fields to settle by rule), or classifying every photo (more cost for the same answer).
 - **Where:** `lib/run-input.ts` (accepts the old one-photo input too), `lib/ai/vision.ts`, `workflows/intake.ts`, `app/api/runs/route.ts`, `app/uploader.tsx`, the run page.
 
+### D28. A sign-in audit trail on the shared login
+
+- **Decision:** the sign-in form has an optional "Your name" field. The name and a random session id live inside the signed `snap_session` value (format `v2`, HMAC over every field), and every sign-in attempt writes one `snap.login` log line with the outcome, the IP address (the first `x-forwarded-for` entry) and a short browser label, plus the name and session id on success, and counts toward the `snap.logins` metric by outcome. Each run carries the name and session id as run attributes, so History shows who ran what.
+- **Why:** everyone signs in as `reviewer`, so the login alone can't tell reviewers apart, and the person running the demo wants to know who has looked. The name and id go inside the existing cookie because CloudFront forwards only Snap's session cookie (and Vercel's canary cookie) to Snap; a new cookie would never arrive. The IP address and browser are logged because they are what distinguishes visitors without accounts, and the form says so under the button. Nothing is stored beyond Vercel's own log retention, and the password and cookie are never logged.
+- **Alternatives:** a login per reviewer (accounts to issue and revoke for a short demo), a separate audit table (a store to run for a handful of rows), or logging nothing and guessing from run times.
+- **Where:** this PR: `lib/session.ts` (the `v2` format, `readSession`, `cleanName`), `lib/audit.ts`, `app/api/login/route.ts`, `app/api/logout/route.ts`, `app/login/page.tsx`, the `by` and `session` labels in `lib/run-labels.ts` and `app/api/runs/route.ts`, and History. Sessions in the older format are refused, so everyone signs in once more after this ships.

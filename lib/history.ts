@@ -16,6 +16,8 @@ export interface HistoryRun {
   itemUrl: string | null;
   /** The photo's Blob pathname, only if it matches Snap's upload pattern. */
   photo: string | null;
+  /** Who started it: the name from the sign-in form, or "reviewer". */
+  by: string | null;
   createdAt: string;
 }
 
@@ -77,6 +79,7 @@ export function toHistoryRun(run: ListedRun): HistoryRun {
     name: attrs[RUN_LABEL.name] ?? null,
     itemUrl: item && /^https:\/\//.test(item) ? item : null,
     photo: photo && PHOTO_PATHNAME.test(photo) ? photo : null,
+    by: attrs[RUN_LABEL.by] || null,
     createdAt: new Date(run.createdAt).toISOString(),
   };
 }

@@ -41,3 +41,8 @@ export function recordVaultryCall(operation: string, status: number, ms: number)
   const statusClass = status === 0 ? 'network' : `${Math.floor(status / 100)}xx`;
   metric('snap.vaultry.duration_ms', ms, { operation, status: statusClass, outcome: vaultryOutcome(operation, status) });
 }
+
+/** One sign-in attempt, by outcome (bounded: ok, bad_credentials, invalid_name). */
+export function recordLogin(outcome: 'ok' | 'bad_credentials' | 'invalid_name') {
+  metric('snap.logins', 1, { outcome });
+}

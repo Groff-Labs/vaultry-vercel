@@ -70,6 +70,7 @@ pnpm tsx --env-file=.env.local scripts/try-extract.mts evals/photos/*.jpg
 - **Traces:** one trace per run (`WORKFLOW_TRACE_MODE=continuous`), from the request that starts it through each model call, the person's pause and the two calls into Vaultry. Model spans keep model, tokens and timing, never the photo or the proposed fields. `vercel traces search --project vaultry-snap`.
 - **Logs:** one JSON line per event, each with the run id: `vercel logs --query snap`.
 - **Metrics:** `snap.runs` by outcome, `snap.ai.cost_usd` and `snap.ai.duration_ms` by step and model, `snap.ai.fallback`, `snap.vaultry.duration_ms` by operation and status. `vercel metrics schema snap`.
+- **Sign-ins:** every sign-in attempt writes one `snap.login` line (outcome, the optional name, a session id, IP address, browser) and counts toward `snap.logins` by outcome; runs carry the same name and session id, and History shows who ran what. Read the trail with `vercel logs --environment production --since 7d --query snap.login`, or count it with `vercel metrics snap.logins --aggregation count --group-by outcome --since 7d`.
 - **Alerts:** a failed production run, an error from Vaultry (a catalog lookup that finds no record is a normal answer, not an error), and AI spend over $2 a day.
 
 ## More
